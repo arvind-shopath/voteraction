@@ -63,6 +63,22 @@ export default async function RootLayout({
 
   return (
     <html lang="hi">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `
+          if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+            if ('serviceWorker' in navigator) {
+              navigator.serviceWorker.getRegistrations().then(function(regs) {
+                for (var i = 0; i < regs.length; i++) { regs[i].unregister(); }
+              });
+            }
+            if ('caches' in window) {
+              caches.keys().then(function(keys) {
+                keys.forEach(function(k) { caches.delete(k); });
+              });
+            }
+          }
+        `}} />
+      </head>
       <body className={`${inter.variable} ${noto.variable}`}>
         <Providers session={session}>
           <ServiceWorkerRegister />

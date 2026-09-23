@@ -7,6 +7,22 @@ export default function ServiceWorkerRegister() {
     useEffect(() => {
         if (typeof window === 'undefined') return;
 
+        if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.getRegistrations().then((registrations) => {
+                    for (const reg of registrations) {
+                        reg.unregister();
+                    }
+                });
+            }
+            if ('caches' in window) {
+                caches.keys().then((keys) => {
+                    keys.forEach((k) => caches.delete(k));
+                });
+            }
+            return;
+        }
+
         const isApp = isInstalledOrNativeApp();
         const isAdmin = window.location.pathname.startsWith('/admin');
 

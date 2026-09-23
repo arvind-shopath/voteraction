@@ -88,9 +88,13 @@ export default function NotificationListener() {
 
     useEffect(() => {
         if ('serviceWorker' in navigator && session?.user) {
-            navigator.serviceWorker.register('/sw.js').then(registration => {
-                subscribeToPush(registration);
-            });
+            if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+                // Do not register service worker on localhost
+            } else {
+                navigator.serviceWorker.register('/sw.js').then(registration => {
+                    subscribeToPush(registration);
+                });
+            }
         }
     }, [session]);
 
