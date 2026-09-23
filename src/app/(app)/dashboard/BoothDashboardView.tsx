@@ -401,115 +401,298 @@ export default function BoothDashboardView({ userId, lang, assemblyId, isMobile,
                 </div>
             )}
 
-            {/* ── 3. KPI CARDS ── */}
-            <div className="kpi-grid" style={{ gap: '16px', marginBottom: '24px' }}>
-                <div className="kpi-card" style={{ background: 'linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)', color: 'white', borderRadius: '18px', padding: '18px' }}>
-                    <div className="kpi-label" style={{ color: 'rgba(255,255,255,0.85)', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{t.voters}</div>
-                    <div className="kpi-value" style={{ color: 'white', fontSize: '28px', fontWeight: '900', marginTop: '4px' }}>{stats.voters ?? 0}</div>
-                    <div style={{ color: 'rgba(255,255,255,0.8)', fontSize: '11px', marginTop: '2px' }}>कुल पंजीकृत मतदाता</div>
-                </div>
-                <div className="kpi-card" style={{ background: 'linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%)', color: 'white', borderRadius: '18px', padding: '18px' }}>
-                    <div className="kpi-label" style={{ color: 'rgba(255,255,255,0.85)', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{t.panna}</div>
-                    <div className="kpi-value" style={{ color: 'white', fontSize: '28px', fontWeight: '900', marginTop: '4px' }}>{stats.pannaPramukhs ?? 0}</div>
-                    <div style={{ color: 'rgba(255,255,255,0.8)', fontSize: '11px', marginTop: '2px' }}>सक्रिय पन्ना प्रमुख</div>
-                </div>
-                <div className="kpi-card" style={{ background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)', color: 'white', borderRadius: '18px', padding: '18px' }}>
-                    <div className="kpi-label" style={{ color: 'rgba(255,255,255,0.85)', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{t.tasks}</div>
-                    <div className="kpi-value" style={{ color: 'white', fontSize: '28px', fontWeight: '900', marginTop: '4px' }}>{stats.tasks ?? 0}</div>
-                    <div style={{ color: 'rgba(255,255,255,0.8)', fontSize: '11px', marginTop: '2px' }}>सफलतापूर्वक पूर्ण</div>
-                </div>
-                <div className="kpi-card" style={{ background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)', color: 'white', borderRadius: '18px', padding: '18px' }}>
-                    <div className="kpi-label" style={{ color: 'rgba(255,255,255,0.85)', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{t.sentiment}</div>
-                    <div className="kpi-value" style={{ color: 'white', fontSize: '28px', fontWeight: '900', marginTop: '4px' }}>
-                        {Math.round(((sentiment.support || 0) / (stats.voters || 1)) * 100)}% +
-                    </div>
-                    <div style={{ color: 'rgba(255,255,255,0.8)', fontSize: '11px', marginTop: '2px' }}>समर्थक वोटर</div>
-                </div>
-            </div>
-
-            {/* ── 4. BOOTH READINESS BANNER ── */}
-            <div style={{ background: 'linear-gradient(135deg, #1E293B 0%, #0F172A 100%)', borderRadius: '20px', padding: '22px', marginBottom: '24px', color: 'white' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
-                    <div>
-                        <div style={{ fontSize: '12px', fontWeight: '800', color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '6px' }}>⚡ बूथ चुनावी तैयारी (Booth Readiness)</div>
-                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px' }}>
-                            <div style={{ fontSize: '48px', fontWeight: '900', color: readiness.score === null ? '#94A3B8' : readiness.score >= 70 ? '#10B981' : readiness.score >= 40 ? '#F59E0B' : '#EF4444', lineHeight: 1 }}>
-                                {readiness.score !== null ? `${readiness.score}%` : '—'}
-                            </div>
-                            <div style={{ fontSize: '13px', color: '#94A3B8' }}>
-                                {(readiness.score ?? 0) >= 70 ? '🟢 ऑन ट्रैक' : (readiness.score ?? 0) >= 40 ? '🟡 ध्यान दें' : '🔴 कमजोर स्थिति'}
-                            </div>
-                        </div>
-                    </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4, 1fr)', gap: '10px', flex: 1, minWidth: '240px' }}>
-                        {readinessComponents.map((c: any, i: number) => (
-                            <div key={i} style={{ background: 'rgba(255,255,255,0.07)', borderRadius: '12px', padding: '10px 12px' }}>
-                                <div style={{ fontSize: '11px', color: '#94A3B8', marginBottom: '4px' }}>{c.icon} {c.label}</div>
-                                <div style={{ fontSize: '16px', fontWeight: '900', color: c.score === null ? '#475569' : c.score >= 70 ? '#10B981' : c.score >= 40 ? '#F59E0B' : '#EF4444' }}>
-                                    {c.score !== null ? `${c.score}%` : 'लंबित'}
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-
-            {/* ── 5. TODAY'S SNAPSHOT (SCOPED TO BOOTH) ── */}
-            <div style={{ marginBottom: '24px' }}>
-                <div style={{ fontSize: '13px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '12px' }}>📅 आज की स्थिति (Today's Snapshot)</div>
-                <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(5, 1fr)', gap: '12px' }}>
+            {/* ── 3. UNIFIED 8 STATS CARDS NESTLED IN A CARVED SUNKEN CLAY TRAY (Matches Candidate Dashboard) ── */}
+            <div style={{
+                background: 'linear-gradient(160deg, rgba(218, 235, 227, 0.75) 0%, rgba(253, 232, 211, 0.75) 45%, rgba(247, 245, 240, 0.85) 100%)',
+                backdropFilter: 'blur(8px)',
+                borderRadius: isMobile ? '20px' : '28px',
+                padding: isMobile ? '8px' : '14px',
+                marginBottom: isMobile ? '16px' : '24px',
+                border: '1.5px solid rgba(255, 255, 255, 0.85)',
+                boxShadow: 'inset 3px 4px 8px rgba(90, 75, 60, 0.16), inset -2px -2px 6px rgba(255, 255, 255, 0.95), 0 4px 12px rgba(0, 0, 0, 0.04)'
+            }}>
+                <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(4, 1fr)',
+                    gap: isMobile ? '6px' : '12px'
+                }}>
                     {[
-                        { label: 'आज के कार्यक्रम', value: safeData.todayEventsCount ?? 0, icon: '🎯', color: '#2563EB', link: '/events' },
-                        { label: 'बूथ में Visits', value: safeData.todayVisits ?? 0, icon: '🚪', color: '#10B981', link: `/households?booth=${booth.number}` },
-                        { label: 'सक्रिय पन्ना प्रमुख', value: stats.pannaPramukhs ?? 0, icon: '👥', color: '#8B5CF6', link: '/workers' },
-                        { label: 'पेंडिंग कार्य', value: safeData.pendingTasksCount ?? 0, icon: '📋', color: '#F59E0B', link: '/tasks' },
-                        { label: 'Revisit Required', value: householdStats.revisit ?? 0, icon: '🔄', color: '#EF4444', link: `/households?booth=${booth.number}` },
+                        // पंक्ति १: कोर बूथ आंकड़े (४ कार्ड)
+                        {
+                            label: t.voters,
+                            value: (stats.voters ?? 0).toLocaleString('hi-IN'),
+                            icon: '👥',
+                            color: '#1E4620',
+                            bg: 'linear-gradient(155deg, #FFFFFF 20%, #F0FDF4 100%)',
+                            link: `/voters?booth=${booth.number}`
+                        },
+                        {
+                            label: t.panna,
+                            value: (stats.pannaPramukhs ?? 0).toLocaleString('hi-IN'),
+                            icon: '📋',
+                            color: '#5D2919',
+                            bg: 'linear-gradient(155deg, #FFFFFF 20%, #FFF8F3 100%)',
+                            link: '/workers'
+                        },
+                        {
+                            label: t.tasks,
+                            value: (stats.tasks ?? 0).toLocaleString('hi-IN'),
+                            icon: '✅',
+                            color: '#78350F',
+                            bg: 'linear-gradient(155deg, #FFFFFF 20%, #FFFDF0 100%)',
+                            link: '/tasks'
+                        },
+                        {
+                            label: t.sentiment,
+                            value: `${Math.round(((sentiment.support || 0) / (stats.voters || 1)) * 100)}% +`,
+                            icon: '🎯',
+                            color: '#7E22CE',
+                            bg: 'linear-gradient(155deg, #FFFFFF 20%, #FAF5FF 100%)',
+                            link: `/voters?booth=${booth.number}`
+                        },
+
+                        // पंक्ति २: दैनिक फील्ड व एक्शन आंकड़े (४ कार्ड)
+                        {
+                            label: 'आज के कार्यक्रम',
+                            value: (safeData.todayEventsCount ?? 0).toLocaleString('hi-IN'),
+                            icon: '🎯',
+                            color: '#1D4ED8',
+                            bg: 'linear-gradient(155deg, #FFFFFF 20%, #EFF6FF 100%)',
+                            link: '/events'
+                        },
+                        {
+                            label: 'बूथ में Visits',
+                            value: (safeData.todayVisits ?? 0).toLocaleString('hi-IN'),
+                            icon: '🚪',
+                            color: '#15803D',
+                            bg: 'linear-gradient(155deg, #FFFFFF 20%, #F0FDF4 100%)',
+                            link: `/households?booth=${booth.number}`
+                        },
+                        {
+                            label: 'लंबित कार्य',
+                            value: (safeData.pendingTasksCount ?? 0).toLocaleString('hi-IN'),
+                            icon: '📋',
+                            color: '#B45309',
+                            bg: 'linear-gradient(155deg, #FFFFFF 20%, #FFFBEB 100%)',
+                            link: '/tasks'
+                        },
+                        {
+                            label: 'पुनः संपर्क (Revisit)',
+                            value: (householdStats.revisit ?? 0).toLocaleString('hi-IN'),
+                            icon: '🔄',
+                            color: '#DC2626',
+                            bg: 'linear-gradient(155deg, #FFFFFF 20%, #FEF2F2 100%)',
+                            link: `/households?booth=${booth.number}`
+                        },
                     ].map((item, i) => (
                         <Link key={i} href={item.link} style={{ textDecoration: 'none' }}>
-                            <div style={{ background: 'white', border: '1px solid #E2E8F0', borderRadius: '16px', padding: '14px', textAlign: 'center', transition: 'all 0.2s', cursor: 'pointer' }}>
-                                <div style={{ fontSize: '20px', marginBottom: '4px' }}>{item.icon}</div>
-                                <div style={{ fontSize: '24px', fontWeight: '900', color: item.color }}>{item.value}</div>
-                                <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700', marginTop: '2px' }}>{item.label}</div>
+                            <div className="clay-tile-hover" style={{
+                                background: item.bg,
+                                borderRadius: isMobile ? '14px' : '20px',
+                                padding: isMobile ? '8px 4px 10px 4px' : '16px 12px',
+                                cursor: 'pointer',
+                                transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+                                textAlign: 'center',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                boxShadow: '0 12px 24px -3px rgba(80, 65, 50, 0.2), 0 3px 6px rgba(0, 0, 0, 0.05), inset 0 2.5px 2px #FFFFFF, inset 0 -2.5px 3px rgba(140, 120, 100, 0.14)',
+                                border: '1.5px solid rgba(255, 255, 255, 0.95)',
+                                position: 'relative'
+                            }}>
+                                {/* Indented Thumb-Dish holding Icon */}
+                                <div style={{
+                                    width: isMobile ? '28px' : '38px',
+                                    height: isMobile ? '28px' : '38px',
+                                    borderRadius: isMobile ? '8px' : '12px',
+                                    background: 'linear-gradient(145deg, #ECE7DD, #F5F1E9)',
+                                    boxShadow: 'inset 1.5px 2px 3.5px rgba(110, 95, 80, 0.14), inset -1.5px -1.5px 3px #FFFFFF',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    fontSize: isMobile ? '14px' : '20px',
+                                    marginBottom: isMobile ? '3px' : '6px'
+                                }}>
+                                    {item.icon}
+                                </div>
+
+                                {/* Bold Numerical Value */}
+                                <div style={{
+                                    fontSize: isMobile ? '16px' : '26px',
+                                    fontWeight: '950',
+                                    color: item.color,
+                                    lineHeight: 1.1
+                                }}>
+                                    {item.value}
+                                </div>
+
+                                {/* Label with 3D Spherical Clay Bead */}
+                                <div style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    gap: '4px',
+                                    marginTop: isMobile ? '3px' : '6px',
+                                    maxWidth: '100%',
+                                    padding: '0 2px'
+                                }}>
+                                    <div style={{
+                                        width: isMobile ? '4.5px' : '6px',
+                                        height: isMobile ? '4.5px' : '6px',
+                                        borderRadius: '50%',
+                                        background: `radial-gradient(circle at 35% 30%, #FFFFFF 0%, ${item.color} 55%, #1F2937 100%)`,
+                                        boxShadow: '0 1px 2px rgba(0, 0, 0, 0.25)',
+                                        flexShrink: 0
+                                    }} />
+                                    <span style={{
+                                        fontSize: isMobile ? '9.5px' : '11.5px',
+                                        color: '#657166',
+                                        fontWeight: '800',
+                                        lineHeight: 1.2,
+                                        wordBreak: 'break-word'
+                                    }}>
+                                        {item.label}
+                                    </span>
+                                </div>
                             </div>
                         </Link>
                     ))}
                 </div>
             </div>
 
-            {/* ── 6. HOUSEHOLD COVERAGE FOR THIS BOOTH ── */}
-            <div style={{ background: 'white', border: '1px solid #E2E8F0', borderRadius: '20px', padding: '22px', marginBottom: '24px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                    <h3 style={{ fontSize: '16px', fontWeight: '900', color: '#0F172A', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <Home size={18} color="#2563EB" /> बूथ हाउसहोल्ड / डोर-टू-डोर कवरेज
-                    </h3>
-                    <Link href={`/households?booth=${booth.number}`} style={{ fontSize: '12px', fontWeight: '800', color: '#2563EB', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        हाउसहोल्ड सूची <ChevronRight size={14} />
-                    </Link>
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4, 1fr)', gap: '10px', marginBottom: '14px' }}>
-                    {[
-                        { label: 'कुल Households', value: householdStats.total, color: '#1E293B' },
-                        { label: 'Visit हुए', value: householdStats.visited, color: '#10B981' },
-                        { label: 'Pending', value: householdStats.pending, color: '#F59E0B' },
-                        { label: 'Revisit Required', value: householdStats.revisit, color: '#EF4444' },
-                    ].map((item, i) => (
-                        <div key={i} style={{ background: '#F8FAFC', borderRadius: '12px', padding: '12px', textAlign: 'center' }}>
-                            <div style={{ fontSize: '22px', fontWeight: '900', color: item.color }}>{item.value}</div>
-                            <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700', marginTop: '2px' }}>{item.label}</div>
-                        </div>
-                    ))}
-                </div>
-                {householdStats.total > 0 && (
+            {/* ── 4 & 5. BOOTH READINESS & HOUSEHOLD COVERAGE (SIDE-BY-SIDE 50%-50% HALF SCREEN GRID) ── */}
+            <div style={{
+                display: 'grid',
+                gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',
+                gap: isMobile ? '16px' : '20px',
+                marginBottom: isMobile ? '16px' : '24px',
+                alignItems: 'stretch'
+            }}>
+                {/* ── LEFT HALF: बूथ चुनावी तैयारी (Booth Readiness) ── */}
+                <div style={{
+                    background: 'linear-gradient(160deg, #FFFFFF 0%, #FAF8F5 100%)',
+                    borderRadius: isMobile ? '20px' : '26px',
+                    padding: isMobile ? '14px 16px' : '20px 22px',
+                    color: '#1E2B20',
+                    boxShadow: '0 18px 40px -6px rgba(70, 55, 40, 0.18), 0 4px 12px rgba(0, 0, 0, 0.05), inset 0 2.5px 2px #FFFFFF, inset 0 -2.5px 3.5px rgba(160, 145, 130, 0.16)',
+                    border: '1.5px solid rgba(255, 255, 255, 0.9)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between'
+                }}>
                     <div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                            <span style={{ fontSize: '12px', fontWeight: '800', color: '#64748B' }}>कवरेज प्रोग्रेस</span>
-                            <span style={{ fontSize: '12px', fontWeight: '900', color: '#10B981' }}>{Math.round((householdStats.visited / householdStats.total) * 100)}%</span>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <div style={{
+                                    width: '8px',
+                                    height: '8px',
+                                    borderRadius: '50%',
+                                    background: 'radial-gradient(circle at 35% 30%, #FFFFFF 0%, #D97706 60%, #78350F 100%)',
+                                    boxShadow: '0 1.5px 3px rgba(0,0,0,0.25)'
+                                }} />
+                                <span style={{ fontSize: '13px', fontWeight: '950', color: '#1E2B20', letterSpacing: '0.3px' }}>⚡ बूथ चुनावी तैयारी (Readiness)</span>
+                            </div>
+                            <span style={{ fontSize: '11px', fontWeight: '900', color: (readiness.score ?? 0) >= 70 ? '#15803D' : ((readiness.score ?? 0) >= 40 ? '#D97706' : '#DC2626'), background: (readiness.score ?? 0) >= 70 ? '#DCFCE7' : ((readiness.score ?? 0) >= 40 ? '#FEF3C7' : '#FEE2E2'), padding: '3px 10px', borderRadius: '10px' }}>
+                                {(readiness.score ?? 0) >= 70 ? '🟢 ऑन ट्रैक' : (readiness.score ?? 0) >= 40 ? '🟡 ध्यान दें' : '🔴 कमजोर'}
+                            </span>
                         </div>
-                        <div style={{ height: '8px', background: '#E2E8F0', borderRadius: '10px', overflow: 'hidden' }}>
-                            <div style={{ width: `${Math.min(100, Math.round((householdStats.visited / householdStats.total) * 100))}%`, height: '100%', background: '#10B981', borderRadius: '10px' }}></div>
+
+                        {/* Score & Status Highlight in Well */}
+                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', marginBottom: '14px', background: 'linear-gradient(150deg, #ECE8DF 0%, #F4F0E8 100%)', padding: '10px 14px', borderRadius: '16px', boxShadow: 'inset 1.5px 2px 4px rgba(110, 95, 80, 0.12), inset -1.5px -1.5px 3px #FFFFFF' }}>
+                            <div style={{ fontSize: isMobile ? '32px' : '40px', fontWeight: '950', color: readiness.score === null ? '#94A3B8' : readiness.score >= 70 ? '#15803D' : readiness.score >= 40 ? '#D97706' : '#DC2626', lineHeight: 1 }}>
+                                {readiness.score !== null ? `${readiness.score}%` : '—'}
+                            </div>
+                            <div>
+                                <div style={{ fontSize: '13px', fontWeight: '850', color: (readiness.score ?? 0) >= 70 ? '#15803D' : ((readiness.score ?? 0) >= 40 ? '#D97706' : '#DC2626') }}>
+                                    {(readiness.score ?? 0) >= 70 ? '🟢 मजबूत स्थिति' : ((readiness.score ?? 0) >= 40 ? '🟡 सामान्य तैयारी' : '🔴 ध्यान देने योग्य')}
+                                </div>
+                                <div style={{ fontSize: '11px', color: '#657166', fontWeight: '700', marginTop: '1px' }}>
+                                    बूथ तैयारी स्कोर
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* 4 Metric Components in 2x2 Grid */}
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                            {readinessComponents.map((c: any, i: number) => (
+                                <div key={i} className="clay-tile-hover" style={{
+                                    background: 'linear-gradient(150deg, #ECE8DF 0%, #F4F0E8 100%)',
+                                    borderRadius: '14px',
+                                    padding: '8px 10px',
+                                    boxShadow: 'inset 2px 2.5px 5px rgba(110, 95, 80, 0.14), inset -1.5px -1.5px 3px #FFFFFF'
+                                }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2px' }}>
+                                        <span style={{ fontSize: '10.5px', color: '#657166', fontWeight: '800' }}>{c.icon} {c.label}</span>
+                                        <span style={{ fontSize: '9px', color: '#15803D', background: '#DCFCE7', padding: '1px 5px', borderRadius: '5px', fontWeight: '800' }}>{c.weight}%</span>
+                                    </div>
+                                    <div style={{ fontSize: '16px', fontWeight: '950', color: c.score === null ? '#475569' : c.score >= 60 ? '#15803D' : (c.score >= 35 ? '#D97706' : '#DC2626') }}>
+                                        {c.score !== null ? `${c.score}%` : <span style={{ fontSize: '10px' }}>डेटा लंबित</span>}
+                                    </div>
+                                </div>
+                            ))}
                         </div>
                     </div>
-                )}
+                </div>
+
+                {/* ── RIGHT HALF: बूथ हाउसहोल्ड / डोर-टू-डोर कवरेज ── */}
+                <div style={{
+                    background: 'linear-gradient(160deg, #FFFFFF 0%, #FAF8F5 100%)',
+                    borderRadius: isMobile ? '20px' : '26px',
+                    padding: isMobile ? '14px 16px' : '20px 22px',
+                    color: '#1E2B20',
+                    boxShadow: '0 18px 40px -6px rgba(70, 55, 40, 0.18), 0 4px 12px rgba(0, 0, 0, 0.05), inset 0 2.5px 2px #FFFFFF, inset 0 -2.5px 3.5px rgba(160, 145, 130, 0.16)',
+                    border: '1.5px solid rgba(255, 255, 255, 0.9)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between'
+                }}>
+                    <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'radial-gradient(circle at 35% 30%, #FFFFFF 0%, #2563EB 60%, #1D4ED8 100%)', boxShadow: '0 1.5px 3px rgba(0,0,0,0.25)' }} />
+                                <h3 style={{ fontSize: '13px', fontWeight: '950', color: '#1E2B20', margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                    <Home size={15} color="#2563EB" /> बूथ हाउसहोल्ड कवरेज
+                                </h3>
+                            </div>
+                            <Link href={`/households?booth=${booth.number}`} style={{ fontSize: '11px', fontWeight: '800', color: '#2563EB', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                                सूची <ChevronRight size={13} />
+                            </Link>
+                        </div>
+
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px', marginBottom: '14px' }}>
+                            {[
+                                { label: 'कुल', value: householdStats.total, color: '#1E293B' },
+                                { label: 'Visit', value: householdStats.visited, color: '#10B981' },
+                                { label: 'Pending', value: householdStats.pending, color: '#F59E0B' },
+                                { label: 'Revisit', value: householdStats.revisit, color: '#EF4444' },
+                            ].map((item, i) => (
+                                <div key={i} style={{
+                                    background: 'linear-gradient(150deg, #ECE8DF 0%, #F4F0E8 100%)',
+                                    borderRadius: '12px',
+                                    padding: '8px 4px',
+                                    textAlign: 'center',
+                                    boxShadow: 'inset 1.5px 2px 4px rgba(110, 95, 80, 0.12), inset -1.5px -1.5px 3px #FFFFFF'
+                                }}>
+                                    <div style={{ fontSize: '16px', fontWeight: '950', color: item.color }}>{item.value}</div>
+                                    <div style={{ fontSize: '10px', color: '#657166', fontWeight: '800', marginTop: '2px' }}>{item.label}</div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {householdStats.total > 0 && (
+                            <div style={{ background: 'linear-gradient(150deg, #ECE8DF 0%, #F4F0E8 100%)', padding: '10px 14px', borderRadius: '16px', boxShadow: 'inset 1.5px 2px 4px rgba(110, 95, 80, 0.12), inset -1.5px -1.5px 3px #FFFFFF' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+                                    <span style={{ fontSize: '11px', fontWeight: '800', color: '#657166' }}>कवरेज प्रोग्रेस</span>
+                                    <span style={{ fontSize: '12px', fontWeight: '950', color: '#15803D' }}>{Math.round((householdStats.visited / householdStats.total) * 100)}%</span>
+                                </div>
+                                <div style={{ height: '8px', background: 'rgba(0,0,0,0.08)', borderRadius: '10px', overflow: 'hidden' }}>
+                                    <div style={{ width: `${Math.min(100, Math.round((householdStats.visited / householdStats.total) * 100))}%`, height: '100%', background: 'linear-gradient(90deg, #10B981, #059669)', borderRadius: '10px' }}></div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
             </div>
 
             {/* ── 7. MAP SNAPSHOT ── */}

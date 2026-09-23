@@ -987,7 +987,10 @@ async function getStatsForBooth(booth: any, assemblyId: number, workerId: number
         where: { id: assemblyId },
         select: {
             id: true,
+            number: true,
+            code: true,
             name: true,
+            nameEnglish: true,
             themeColor: true,
             candidateName: true,
             candidateImageUrl: true,

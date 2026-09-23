@@ -23,12 +23,106 @@ interface DigitalIdCardProps {
     assemblyName?: string;
     assembly?: {
         name?: string;
+        nameEnglish?: string;
+        number?: number;
+        code?: string;
         themeColor?: string;
         candidateName?: string;
         candidateImageUrl?: string;
         party?: string;
         logoUrl?: string;
+        id?: number;
     } | null;
+}
+
+// Helper to extract 2-letter assembly prefix (e.g., DE for Demo, SI for Sitapur)
+function getAssemblyPrefix(name?: string, englishName?: string, code?: string): string {
+    if (code && code.trim().length >= 2) {
+        const letters = code.replace(/[^A-Za-z]/g, '').toUpperCase();
+        if (letters.length >= 2) return letters.slice(0, 2);
+    }
+    if (englishName && englishName.trim().length >= 2) {
+        const letters = englishName.replace(/[^A-Za-z]/g, '').toUpperCase();
+        if (letters.length >= 2) return letters.slice(0, 2);
+    }
+    const cleanName = (name || '').trim();
+    const englishLetters = cleanName.replace(/[^A-Za-z]/g, '').toUpperCase();
+    if (englishLetters.length >= 2) {
+        return englishLetters.slice(0, 2);
+    }
+
+    // Common Hindi Assembly sound mappings
+    if (cleanName.startsWith('डेमो') || cleanName.startsWith('डे')) return 'DE';
+    if (cleanName.startsWith('सीतापुर') || cleanName.startsWith('सी')) return 'SI';
+    if (cleanName.startsWith('लखन') || cleanName.startsWith('लखनऊ')) return 'LU';
+    if (cleanName.startsWith('अयोध्या') || cleanName.startsWith('अय')) return 'AY';
+    if (cleanName.startsWith('वाराणसी') || cleanName.startsWith('वा')) return 'VA';
+    if (cleanName.startsWith('कानपुर') || cleanName.startsWith('का')) return 'KA';
+    if (cleanName.startsWith('गोरखपुर') || cleanName.startsWith('गो')) return 'GO';
+    if (cleanName.startsWith('मथुरा') || cleanName.startsWith('मथ')) return 'MA';
+    if (cleanName.startsWith('आगरा') || cleanName.startsWith('आ')) return 'AG';
+    if (cleanName.startsWith('प्रयागराज') || cleanName.startsWith('प्र')) return 'PR';
+    if (cleanName.startsWith('अमरोहा') || cleanName.startsWith('अम')) return 'AM';
+    if (cleanName.startsWith('बरेली') || cleanName.startsWith('बर')) return 'BA';
+    if (cleanName.startsWith('मेरठ') || cleanName.startsWith('मे')) return 'ME';
+    if (cleanName.startsWith('नोएडा') || cleanName.startsWith('नो')) return 'NO';
+    if (cleanName.startsWith('गाजिया') || cleanName.startsWith('गा')) return 'GA';
+    if (cleanName.startsWith('मुरादा') || cleanName.startsWith('मु')) return 'MU';
+    if (cleanName.startsWith('अलीगढ़') || cleanName.startsWith('अ')) return 'AL';
+    if (cleanName.startsWith('झांसी') || cleanName.startsWith('झा')) return 'JH';
+
+    // Transliteration table for Hindi characters
+    const hindiMap: Record<string, string> = {
+        'क': 'K', 'ख': 'KH', 'ग': 'G', 'घ': 'GH',
+        'च': 'CH', 'छ': 'CH', 'ज': 'J', 'झ': 'JH',
+        'ट': 'T', 'ठ': 'TH', 'ड': 'D', 'ढ': 'DH', 'ण': 'N',
+        'त': 'T', 'थ': 'TH', 'द': 'D', 'ध': 'DH', 'न': 'N',
+        'प': 'P', 'फ': 'PH', 'ब': 'B', 'भ': 'BH', 'म': 'M',
+        'य': 'Y', 'र': 'R', 'ल': 'L', 'व': 'V',
+        'श': 'SH', 'ष': 'SH', 'स': 'S', 'ह': 'H',
+        'अ': 'A', 'आ': 'A', 'इ': 'I', 'ई': 'I', 'उ': 'U', 'ऊ': 'U',
+        'ए': 'E', 'ऐ': 'AI', 'ओ': 'O', 'औ': 'AU'
+    };
+
+    let result = '';
+    for (const ch of cleanName) {
+        if (hindiMap[ch]) {
+            result += hindiMap[ch];
+            if (result.length >= 2) return result.slice(0, 2);
+        }
+    }
+
+    return 'DE'; // Default fallback
+}
+
+// Helper to determine standard role code
+function getRoleCode(type?: string): string {
+    if (!type) return 'VK';
+    const t = type.toUpperCase();
+    if (t === 'BOOTH_MANAGER' || t.includes('BOOTH')) return 'BI';
+    if (t === 'POLLING_STATION_INCHARGE') return 'PSI';
+    if (t === 'PANNA_PRAMUKH' || t.includes('PANNA')) return 'PP';
+    if (t === 'FIELD' || t.includes('GROUND') || t.includes('FIELD')) return 'GW';
+    if (t.includes('SOCIAL_MEDIA')) return 'SM';
+    if (t.includes('CALL_CENTER')) return 'CC';
+    if (t.includes('OFFICE') || t.includes('WAR_ROOM')) return 'WR';
+    return 'VK';
+}
+
+// Generate user requested custom ID: [Assembly 2 letters][3-digit Assembly Number]-[Role Code]-[3-digit serial]
+// e.g. DE009-BI-001
+function generateWorkerIdCode(
+    worker: { id?: number; type?: string },
+    assembly?: { name?: string; nameEnglish?: string; number?: number; code?: string; id?: number } | null,
+    assemblyName?: string
+): string {
+    const prefix = getAssemblyPrefix(assembly?.name || assemblyName, assembly?.nameEnglish, assembly?.code);
+    const asmNum = assembly?.number !== undefined && assembly?.number !== null
+        ? String(assembly.number).padStart(3, '0')
+        : (assembly?.id ? String(assembly.id).padStart(3, '0') : '009');
+    const roleCode = getRoleCode(worker.type);
+    const serial = String(worker.id || 1).padStart(3, '0');
+    return `${prefix}${asmNum}-${roleCode}-${serial}`;
 }
 
 // Function to resolve party theme colors, gradients, and logo
@@ -146,7 +240,7 @@ const DigitalIdCard: React.FC<DigitalIdCardProps> = ({ worker, assemblyName, ass
         ? rawBoothName.replace(new RegExp(`^बूथ\\s*#?\\s*${boothNumber}\\s*[-:—–]?\\s*`, 'i'), '').trim()
         : (rawBoothName || '');
 
-    const workerIdCode = `WK-${String(worker.id || 1).padStart(4, '0')}`;
+    const workerIdCode = generateWorkerIdCode(worker, assembly, asmName);
     const qrPayload = JSON.stringify({
         id: workerIdCode,
         name: worker.name,
@@ -164,7 +258,7 @@ const DigitalIdCard: React.FC<DigitalIdCardProps> = ({ worker, assemblyName, ass
 
     // Handle WhatsApp Share
     const handleShare = () => {
-        const text = `🪪 *अधीकृत चुनाव पहचान पत्र (Election ID Pass)*\n` +
+        const text = `🪪 *अधिकृत कार्यकर्ता पहचान पत्र (Official Worker ID)*\n` +
             `👤 नाम: ${worker.name}\n` +
             `🎖️ पद: ${roleName}\n` +
             `🗳️ बूथ: #${boothNumber || 'N/A'} ${cleanedBoothName ? '(' + cleanedBoothName + ')' : ''}\n` +
@@ -193,11 +287,11 @@ const DigitalIdCard: React.FC<DigitalIdCardProps> = ({ worker, assemblyName, ass
                     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
                 }}
             >
-                {/* ── TOP SECTION (Matching Template Geometry) ── */}
-                <div style={{ position: 'relative', width: '100%', height: '215px', background: '#1E293B', overflow: 'hidden' }}>
-                    {/* SVG Waves & Dynamic Party Stripe */}
+                {/* ── TOP SECTION (Matching Template Geometry with Party Color) ── */}
+                <div style={{ position: 'relative', width: '100%', height: '220px', background: partyTheme.gradient || partyTheme.primary, overflow: 'hidden' }}>
+                    {/* SVG Waves & Universal Ribbon Accent */}
                     <svg
-                        viewBox="0 0 360 215"
+                        viewBox="0 0 360 220"
                         width="100%"
                         height="100%"
                         preserveAspectRatio="none"
@@ -208,54 +302,62 @@ const DigitalIdCard: React.FC<DigitalIdCardProps> = ({ worker, assemblyName, ass
                                 <stop offset="0%" stopColor={partyTheme.primary} />
                                 <stop offset="100%" stopColor={partyTheme.dark} />
                             </linearGradient>
-                            <linearGradient id="darkHeaderGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                                <stop offset="0%" stopColor="#2D3748" />
-                                <stop offset="100%" stopColor="#1A202C" />
+                            <linearGradient id="partyAccentTopRight" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.22" />
+                                <stop offset="100%" stopColor="#000000" stopOpacity="0.12" />
                             </linearGradient>
+                            <linearGradient id="universalRibbonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stopColor="#FFFFFF" />
+                                <stop offset="50%" stopColor="#F8FAFC" />
+                                <stop offset="100%" stopColor="#E2E8F0" />
+                            </linearGradient>
+                            <filter id="ribbonShadow" x="-10%" y="-10%" width="120%" height="140%">
+                                <feDropShadow dx="0" dy="2.5" stdDeviation="3" floodColor="#000000" floodOpacity="0.32" />
+                            </filter>
                         </defs>
 
-                        {/* 1. Base Dark Charcoal Header */}
+                        {/* 1. Base Party Color Header */}
                         <path
-                            d="M 0,0 L 360,0 L 360,165 C 305,190 245,182 185,148 C 125,114 60,138 0,168 Z"
-                            fill="url(#darkHeaderGrad)"
-                        />
-
-                        {/* 2. Top-Right Party Accent Corner Wedge (from reference image) */}
-                        <path
-                            d="M 160,0 C 195,40 240,85 360,122 L 360,0 Z"
+                            d="M 0,0 L 360,0 L 360,170 C 305,195 245,187 185,153 C 125,119 60,143 0,173 Z"
                             fill="url(#partyGrad)"
                         />
 
-                        {/* 3. Dark Wave Accent under the stripe */}
+                        {/* 2. Top-Right Party Accent Corner Wedge */}
                         <path
-                            d="M 100,158 C 150,172 215,192 275,182 C 325,172 345,152 360,142 L 360,178 C 305,198 245,190 185,152 C 145,132 120,148 100,158 Z"
-                            fill="#334155"
-                            opacity="0.9"
+                            d="M 160,0 C 195,40 240,85 360,122 L 360,0 Z"
+                            fill="url(#partyAccentTopRight)"
                         />
 
-                        {/* 4. Left Dark Wave Accent */}
+                        {/* 3. Subtle translucent wave accent under the stripe */}
                         <path
-                            d="M 0,168 C 25,155 55,148 85,151 C 45,168 20,184 0,194 Z"
-                            fill="#334155"
-                            opacity="0.75"
+                            d="M 100,163 C 150,177 215,197 275,187 C 325,177 345,157 360,147 L 360,183 C 305,203 245,195 185,157 C 145,137 120,153 100,163 Z"
+                            fill="rgba(0, 0, 0, 0.16)"
                         />
 
-                        {/* 5. Dynamic Party Color Stripe (The sweeping orange/party ribbon) */}
+                        {/* 4. Left Subtle Wave Accent */}
                         <path
-                            d="M -5,168 C 60,138 125,114 185,148 C 245,182 305,190 365,165"
+                            d="M 0,173 C 25,160 55,153 85,156 C 45,173 20,189 0,199 Z"
+                            fill="rgba(0, 0, 0, 0.14)"
+                        />
+
+                        {/* 5. Dynamic Universal Ribbon (Crisp White / Platinum with Drop Shadow that works on any party color) */}
+                        <path
+                            d="M -5,173 C 60,143 125,119 185,153 C 245,187 305,195 365,170"
                             fill="none"
-                            stroke="url(#partyGrad)"
+                            stroke="url(#universalRibbonGrad)"
                             strokeWidth="11"
                             strokeLinecap="round"
+                            filter="url(#ribbonShadow)"
                         />
 
                         {/* 6. Subtle Highlight Glow on the stripe */}
                         <path
-                            d="M -5,166 C 60,136 125,112 185,146 C 245,180 305,188 365,163"
+                            d="M -5,171 C 60,141 125,117 185,151 C 245,185 305,193 365,168"
                             fill="none"
-                            stroke="rgba(255,255,255,0.4)"
+                            stroke="#FFFFFF"
                             strokeWidth="2.5"
                             strokeLinecap="round"
+                            opacity="0.95"
                         />
                     </svg>
 
@@ -361,20 +463,20 @@ const DigitalIdCard: React.FC<DigitalIdCardProps> = ({ worker, assemblyName, ass
                         ELECTION 2026
                     </div>
 
-                    {/* Central Volunteer Circle Photo (Overlapping the S-wave) */}
+                    {/* Central Volunteer Circle Photo (Larger size: 118px) */}
                     <div style={{
                         position: 'absolute',
                         bottom: '2px',
                         left: '50%',
                         transform: 'translateX(-50%)',
-                        width: '106px',
-                        height: '106px',
+                        width: '118px',
+                        height: '118px',
                         borderRadius: '50%',
                         background: '#FFFFFF',
                         padding: '4px',
-                        boxShadow: '0 12px 28px -4px rgba(0, 0, 0, 0.4), 0 4px 10px rgba(0, 0, 0, 0.15)',
+                        boxShadow: '0 14px 30px -4px rgba(0, 0, 0, 0.42), 0 4px 12px rgba(0, 0, 0, 0.18)',
                         zIndex: 30,
-                        border: '3px solid #FFFFFF'
+                        border: '3.5px solid #FFFFFF'
                     }}>
                         <div style={{
                             width: '100%',
@@ -393,7 +495,7 @@ const DigitalIdCard: React.FC<DigitalIdCardProps> = ({ worker, assemblyName, ass
                                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                                 />
                             ) : (
-                                <User size={52} color="#64748B" />
+                                <User size={58} color="#64748B" />
                             )}
                         </div>
                     </div>
@@ -521,8 +623,8 @@ const DigitalIdCard: React.FC<DigitalIdCardProps> = ({ worker, assemblyName, ass
                         gap: '10px'
                     }}>
                         <div style={{ textAlign: 'left' }}>
-                            <div style={{ fontSize: '10px', color: partyTheme.textColor, fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                                अधिकृत निर्वाचन पास
+                            <div style={{ fontSize: '10.5px', color: partyTheme.textColor, fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                                अधिकृत कार्यकर्ता
                             </div>
                             <div style={{ fontSize: '12.5px', fontWeight: '900', color: '#0F172A' }}>
                                 {candidateName}
