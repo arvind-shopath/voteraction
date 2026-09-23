@@ -109,13 +109,15 @@ export default function CandidateDashboardView({
     // 🥧 Pie Chart 0% to 100% radial sweep animation
     const [pieAnimProgress, setPieAnimProgress] = useState(0);
     useEffect(() => {
+        if (!casteData || casteData.length === 0) return;
+        setPieAnimProgress(0);
         let frameId: number;
         let start: number | null = null;
-        const duration = 1000; // 1s smooth draw from 0% to 100%
+        const duration = 1100; // 1.1s smooth draw from 0% to 100%
         const animate = (timestamp: number) => {
             if (!start) start = timestamp;
             const p = Math.min((timestamp - start) / duration, 1);
-            const eased = 1 - Math.pow(1 - p, 4);
+            const eased = 1 - Math.pow(1 - p, 3);
             setPieAnimProgress(eased);
             if (p < 1) {
                 frameId = requestAnimationFrame(animate);
@@ -123,7 +125,27 @@ export default function CandidateDashboardView({
         };
         frameId = requestAnimationFrame(animate);
         return () => cancelAnimationFrame(frameId);
-    }, []);
+    }, [casteData, selectedAssemblyId]);
+
+    // 🍩 Election Result Donut 0% to 100% radial sweep animation
+    const [donutAnimProgress, setDonutAnimProgress] = useState(0);
+    useEffect(() => {
+        setDonutAnimProgress(0);
+        let frameId: number;
+        let start: number | null = null;
+        const duration = 1100; // 1.1s smooth draw from 0% to 100%
+        const animate = (timestamp: number) => {
+            if (!start) start = timestamp;
+            const p = Math.min((timestamp - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - p, 3);
+            setDonutAnimProgress(eased);
+            if (p < 1) {
+                frameId = requestAnimationFrame(animate);
+            }
+        };
+        frameId = requestAnimationFrame(animate);
+        return () => cancelAnimationFrame(frameId);
+    }, [activeHistoryTab, stats?.historicalResults, stats?.electionHistory, selectedAssemblyId]);
 
     // 👷 Worker List Modal State & Actions
     const [showWorkerModal, setShowWorkerModal] = useState(false);
@@ -1590,18 +1612,28 @@ export default function CandidateDashboardView({
                                                                 let extOffset = 0;
                                                                 const r = 68;
                                                                 const circ = 2 * Math.PI * r;
+                                                                const sweepPct = 100 * Math.max(0.0001, donutAnimProgress);
 
                                                                 return (
                                                                     <g transform="translate(0, 5)" opacity="0.38" filter="blur(1px)">
                                                                         {sortedLines.map((line: any, idx: number) => {
-                                                                            const pConfig = PARTY_CONFIG[line.partyName] || PARTY_CONFIG[line.partyName?.replace(/\s*\([^)]*\)/, '')] || { color: '#64748B' };
                                                                             const rawPct = (Number(line.votePercentage) > 0)
                                                                                 ? Number(line.votePercentage)
                                                                                 : (((Number(line.votesReceived) || 0) / totalVotes) * 100);
                                                                             const pct = Math.max(0, isNaN(rawPct) ? 0 : rawPct);
-                                                                            const dashLength = (pct / 100) * circ;
-                                                                            const dashOffset = -((extOffset / 100) * circ);
+                                                                            const sliceStart = extOffset;
+                                                                            const sliceEnd = extOffset + pct;
+                                                                            let visiblePct = 0;
+                                                                            if (sweepPct >= sliceEnd) {
+                                                                                visiblePct = pct;
+                                                                            } else if (sweepPct > sliceStart) {
+                                                                                visiblePct = sweepPct - sliceStart;
+                                                                            }
                                                                             extOffset += pct;
+
+                                                                            if (visiblePct <= 0.01) return null;
+                                                                            const dashLength = (visiblePct / 100) * circ;
+                                                                            const dashOffset = -((sliceStart / 100) * circ);
 
                                                                             return (
                                                                                 <circle
@@ -1627,15 +1659,26 @@ export default function CandidateDashboardView({
                                                                     let currentOffset = 0;
                                                                     const r = 68;
                                                                     const circ = 2 * Math.PI * r;
+                                                                    const sweepPct = 100 * Math.max(0.0001, donutAnimProgress);
 
                                                                     return sortedLines.map((line: any, idx: number) => {
                                                                         const rawPct = (Number(line.votePercentage) > 0)
                                                                             ? Number(line.votePercentage)
                                                                             : (((Number(line.votesReceived) || 0) / totalVotes) * 100);
                                                                         const pct = Math.max(0, isNaN(rawPct) ? 0 : rawPct);
-                                                                        const dashLength = (pct / 100) * circ;
-                                                                        const dashOffset = -((currentOffset / 100) * circ);
+                                                                        const sliceStart = currentOffset;
+                                                                        const sliceEnd = currentOffset + pct;
+                                                                        let visiblePct = 0;
+                                                                        if (sweepPct >= sliceEnd) {
+                                                                            visiblePct = pct;
+                                                                        } else if (sweepPct > sliceStart) {
+                                                                            visiblePct = sweepPct - sliceStart;
+                                                                        }
                                                                         currentOffset += pct;
+
+                                                                        if (visiblePct <= 0.01) return null;
+                                                                        const dashLength = (visiblePct / 100) * circ;
+                                                                        const dashOffset = -((sliceStart / 100) * circ);
 
                                                                         return (
                                                                             <circle
@@ -1648,9 +1691,6 @@ export default function CandidateDashboardView({
                                                                                 strokeWidth="25"
                                                                                 strokeDasharray={`${Math.max(0, dashLength - 1.8)} ${circ}`}
                                                                                 strokeDashoffset={dashOffset}
-                                                                                style={{
-                                                                                    transition: 'all 0.2s ease',
-                                                                                }}
                                                                             />
                                                                         );
                                                                     });

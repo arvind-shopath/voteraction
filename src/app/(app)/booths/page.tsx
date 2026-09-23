@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { getBooths, createBooth, updateBooth, deleteBooth } from '@/app/actions/booth';
 import { getWorkersInAssembly } from '@/app/actions/worker';
-import { LayoutGrid, List, MapPin, User, CheckCircle2, TrendingUp, Plus, Search, Users, AlertCircle, Edit2, Trash2, X, Phone, Vote } from 'lucide-react';
+import { LayoutGrid, List, MapPin, User, CheckCircle2, TrendingUp, Plus, Search, Users, AlertCircle, Edit2, Trash2, X, Phone, Vote, ChevronDown } from 'lucide-react';
 import { useSession } from '@/hooks/useSafeSession';
 
 export default function BoothsPage() {
@@ -22,6 +22,10 @@ export default function BoothsPage() {
     const [currentPage, setCurrentPage] = useState(1);
     const pageSize = 48;
     const [filters, setFilters] = useState({
+        boothCategory: 'All',
+        coverageStatus: 'All',
+        sensitivity: 'All',
+        voterRange: 'All',
         status: 'All',
         category: 'All',
         assignment: 'All',
@@ -234,12 +238,49 @@ export default function BoothsPage() {
             );
         }
 
-        if (filters.status !== 'All') {
+        // 1. बूथ श्रेणी फिल्टर (Category / Favorability)
+        const catFilter = filters.boothCategory !== 'All' ? filters.boothCategory : filters.status;
+        if (catFilter !== 'All') {
             result = result.filter(b => {
-                if (filters.status === 'Strong') return b.status === 'Strong' || b.pastFavourability === 'Strong' || b.candidatePartyRank === 1;
-                if (filters.status === 'Medium') return b.status === 'Medium' || b.pastFavourability === 'Medium' || b.candidatePartyRank === 2;
-                if (filters.status === 'Weak') return b.status === 'Weak' || b.pastFavourability === 'Weak' || (b.candidatePartyRank > 2 && b.candidatePartyRank > 0);
-                return b.status === filters.status;
+                if (catFilter === 'Strong') return b.status === 'Strong' || b.pastFavourability === 'Strong' || b.candidatePartyRank === 1;
+                if (catFilter === 'Medium') return b.status === 'Medium' || b.pastFavourability === 'Medium' || b.candidatePartyRank === 2;
+                if (catFilter === 'Weak') return b.status === 'Weak' || b.pastFavourability === 'Weak' || (b.candidatePartyRank > 2 && b.candidatePartyRank > 0);
+                return b.status === catFilter;
+            });
+        }
+
+        // 2. कवरेज स्थिति (Coverage / Contacted status)
+        if (filters.coverageStatus !== 'All') {
+            result = result.filter(b => {
+                const cov = Number(b.coveragePercent || b.janSamparkPercent || 0);
+                if (filters.coverageStatus === 'High') return cov >= 50;
+                if (filters.coverageStatus === 'Medium') return cov >= 20 && cov < 50;
+                if (filters.coverageStatus === 'Low') return cov > 0 && cov < 20;
+                if (filters.coverageStatus === 'Zero') return cov === 0;
+                return true;
+            });
+        }
+
+        // 3. संवेदनशीलता (Sensitivity / Criticality)
+        if (filters.sensitivity !== 'All') {
+            result = result.filter(b => {
+                const st = (b.boothStatus || '').toLowerCase();
+                const bSt = (b.status || '').toLowerCase();
+                if (filters.sensitivity === 'Critical') return st === 'alert' || bSt === 'weak' || b.isCritical === true;
+                if (filters.sensitivity === 'Sensitive') return st === 'sensitive' || bSt === 'medium' || (b.totalVoters > 1200);
+                if (filters.sensitivity === 'Normal') return st === 'normal' || bSt === 'strong' || (!st && bSt !== 'weak');
+                return true;
+            });
+        }
+
+        // 4. मतदाता संख्या (Voter Count Range)
+        if (filters.voterRange !== 'All') {
+            result = result.filter(b => {
+                const count = Number(b.totalVoters) || 0;
+                if (filters.voterRange === 'Small') return count < 600;
+                if (filters.voterRange === 'Medium') return count >= 600 && count <= 1000;
+                if (filters.voterRange === 'Large') return count > 1000;
+                return true;
             });
         }
 
@@ -430,60 +471,150 @@ export default function BoothsPage() {
                     />
                 </div>
 
-                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', width: '100%' }}>
-                    {/* Winner Party Filter */}
-                    {uniqueWinnerParties.length > 0 && (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#F8FAFC', padding: '8px 12px', borderRadius: '12px', border: '1px solid #CBD5E1', flex: '1 1 min(100%, 150px)', minWidth: '0' }}>
-                            <span style={{ fontSize: '14px', flexShrink: 0 }}>🏆</span>
-                            <select value={filters.winnerParty} onChange={e => setFilters({ ...filters, winnerParty: e.target.value })} style={{ border: 'none', background: 'transparent', fontSize: '12px', fontWeight: '800', outline: 'none', color: '#1E293B', width: '100%', minWidth: '0' }}>
-                                <option value="All">सभी 2022 विजेता</option>
-                                {uniqueWinnerParties.map(p => <option key={p} value={p}>{p} लीड</option>)}
-                            </select>
+                {/* 4 Filter Button Pills (Matching exact layout from reference photo) */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', width: '100%' }}>
+                    {/* 1. बूथ श्रेणी फिल्टर */}
+                    <div style={{
+                        position: 'relative',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        background: filters.boothCategory !== 'All' ? '#F0FDF4' : '#FFFFFF',
+                        border: filters.boothCategory !== 'All' ? '1.5px solid #22C55E' : '1.5px solid #CBD5E1',
+                        borderRadius: '16px',
+                        padding: '10px 14px',
+                        boxShadow: filters.boothCategory !== 'All' ? '0 2px 8px rgba(34, 197, 94, 0.15)' : '0 2px 6px rgba(0,0,0,0.03)',
+                        transition: 'all 0.2s ease',
+                        cursor: 'pointer'
+                    }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: filters.boothCategory !== 'All' ? '#16A34A' : '#94A3B8', flexShrink: 0 }} />
+                            <span style={{ fontSize: '13px', fontWeight: '800', color: '#334155', whiteSpace: 'nowrap' }}>
+                                बूथ श्रेणी फिल्टर:
+                            </span>
+                            <span style={{ fontSize: '13px', fontWeight: '900', color: filters.boothCategory !== 'All' ? '#16A34A' : '#0F172A', whiteSpace: 'nowrap' }}>
+                                {filters.boothCategory === 'All' ? 'ALL' : (filters.boothCategory === 'Strong' ? 'मजबूत (A)' : (filters.boothCategory === 'Medium' ? 'मुकाबला (B)' : 'कमजोर (C)'))}
+                            </span>
                         </div>
-                    )}
-
-                    {/* Candidate Favourability Filter */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#F8FAFC', padding: '8px 12px', borderRadius: '12px', border: '1px solid #CBD5E1', flex: '1 1 min(100%, 160px)', minWidth: '0' }}>
-                        <span style={{ fontSize: '14px', flexShrink: 0 }}>🎯</span>
-                        <select value={filters.favourability} onChange={e => setFilters({ ...filters, favourability: e.target.value })} style={{ border: 'none', background: 'transparent', fontSize: '12px', fontWeight: '800', outline: 'none', color: '#1E293B', width: '100%', minWidth: '0' }}>
-                            <option value="All">सभी प्रत्याशी फेवर (2022)</option>
-                            <option value="Strong">🟢 मजबूत फेवर (&gt;45%)</option>
-                            <option value="Medium">🟡 कड़ा मुकाबला (30-45%)</option>
-                            <option value="Weak">🔴 कमजोर (&lt;30%)</option>
-                            <option value="New">⚪ नए बूथ (डेटा नहीं)</option>
+                        <ChevronDown size={16} color="#64748B" style={{ flexShrink: 0, marginLeft: '6px', pointerEvents: 'none' }} />
+                        <select
+                            value={filters.boothCategory}
+                            onChange={e => setFilters({ ...filters, boothCategory: e.target.value, status: e.target.value })}
+                            style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer', width: '100%', height: '100%' }}
+                        >
+                            <option value="All">ALL (सभी बूथ श्रेणी)</option>
+                            <option value="Strong">मजबूत बूथ (A ग्रेड / &gt;45% वोट)</option>
+                            <option value="Medium">कड़ा मुकाबला (B ग्रेड / 30-45% वोट)</option>
+                            <option value="Weak">कमजोर बूथ (C ग्रेड / &lt;30% वोट)</option>
                         </select>
                     </div>
 
-                    {/* Ground Status Filter */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#F8FAFC', padding: '8px 12px', borderRadius: '12px', border: '1px solid #CBD5E1', flex: '1 1 min(100%, 140px)', minWidth: '0' }}>
-                        <TrendingUp size={14} color="#64748B" style={{ flexShrink: 0 }} />
-                        <select value={filters.status} onChange={e => setFilters({ ...filters, status: e.target.value })} style={{ border: 'none', background: 'transparent', fontSize: '12px', fontWeight: '800', outline: 'none', color: '#1E293B', width: '100%', minWidth: '0' }}>
-                            <option value="All">सभी ग्राउंड स्थिति</option>
-                            <option value="Strong">🟢 मजबूत (Favor)</option>
-                            <option value="Medium">🟡 औसत (Neutral)</option>
-                            <option value="Weak">🔴 कमजोर (Anti)</option>
+                    {/* 2. कवरेज स्थिति */}
+                    <div style={{
+                        position: 'relative',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        background: filters.coverageStatus !== 'All' ? '#EFF6FF' : '#FFFFFF',
+                        border: filters.coverageStatus !== 'All' ? '1.5px solid #3B82F6' : '1.5px solid #CBD5E1',
+                        borderRadius: '16px',
+                        padding: '10px 14px',
+                        boxShadow: filters.coverageStatus !== 'All' ? '0 2px 8px rgba(59, 130, 246, 0.15)' : '0 2px 6px rgba(0,0,0,0.03)',
+                        transition: 'all 0.2s ease',
+                        cursor: 'pointer'
+                    }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: filters.coverageStatus !== 'All' ? '#2563EB' : '#94A3B8', flexShrink: 0 }} />
+                            <span style={{ fontSize: '13px', fontWeight: '800', color: '#334155', whiteSpace: 'nowrap' }}>
+                                कवरेज स्थिति:
+                            </span>
+                            <span style={{ fontSize: '13px', fontWeight: '900', color: filters.coverageStatus !== 'All' ? '#2563EB' : '#0F172A', whiteSpace: 'nowrap' }}>
+                                {filters.coverageStatus === 'All' ? 'ALL' : (filters.coverageStatus === 'High' ? '>50%' : (filters.coverageStatus === 'Medium' ? '20-50%' : (filters.coverageStatus === 'Low' ? '<20%' : '0% शेष')))}
+                            </span>
+                        </div>
+                        <ChevronDown size={16} color="#64748B" style={{ flexShrink: 0, marginLeft: '6px', pointerEvents: 'none' }} />
+                        <select
+                            value={filters.coverageStatus}
+                            onChange={e => setFilters({ ...filters, coverageStatus: e.target.value })}
+                            style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer', width: '100%', height: '100%' }}
+                        >
+                            <option value="All">ALL (सभी कवरेज स्थिति)</option>
+                            <option value="High">&gt;50% उच्च कवरेज</option>
+                            <option value="Medium">20% - 50% मध्यम कवरेज</option>
+                            <option value="Low">&lt;20% कम कवरेज</option>
+                            <option value="Zero">0% सम्पर्क शुरू नहीं</option>
                         </select>
                     </div>
 
-                    {/* Caste Category Filter */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#F8FAFC', padding: '8px 12px', borderRadius: '12px', border: '1px solid #CBD5E1', flex: '1 1 min(100%, 140px)', minWidth: '0' }}>
-                        <Users size={14} color="#64748B" style={{ flexShrink: 0 }} />
-                        <select value={filters.category} onChange={e => setFilters({ ...filters, category: e.target.value })} style={{ border: 'none', background: 'transparent', fontSize: '12px', fontWeight: '800', outline: 'none', color: '#1E293B', width: '100%', minWidth: '0' }}>
-                            <option value="All">सभी वर्ग (Category)</option>
-                            <option value="ओबीसी">ओबीसी (OBC)</option>
-                            <option value="सामान्य">सामान्य (General)</option>
-                            <option value="एससी">एससी (SC)</option>
-                            <option value="एसटी">एसटी (ST)</option>
+                    {/* 3. संवेदनशीलता */}
+                    <div style={{
+                        position: 'relative',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        background: filters.sensitivity !== 'All' ? '#FEF2F2' : '#FFFFFF',
+                        border: filters.sensitivity !== 'All' ? '1.5px solid #EF4444' : '1.5px solid #CBD5E1',
+                        borderRadius: '16px',
+                        padding: '10px 14px',
+                        boxShadow: filters.sensitivity !== 'All' ? '0 2px 8px rgba(239, 68, 68, 0.15)' : '0 2px 6px rgba(0,0,0,0.03)',
+                        transition: 'all 0.2s ease',
+                        cursor: 'pointer'
+                    }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: filters.sensitivity !== 'All' ? '#DC2626' : '#94A3B8', flexShrink: 0 }} />
+                            <span style={{ fontSize: '13px', fontWeight: '800', color: '#334155', whiteSpace: 'nowrap' }}>
+                                संवेदनशीलता:
+                            </span>
+                            <span style={{ fontSize: '13px', fontWeight: '900', color: filters.sensitivity !== 'All' ? '#DC2626' : '#0F172A', whiteSpace: 'nowrap' }}>
+                                {filters.sensitivity === 'All' ? 'ALL' : (filters.sensitivity === 'Critical' ? 'अतिसंवेदनशील' : (filters.sensitivity === 'Sensitive' ? 'संवेदनशील' : 'सामान्य'))}
+                            </span>
+                        </div>
+                        <ChevronDown size={16} color="#64748B" style={{ flexShrink: 0, marginLeft: '6px', pointerEvents: 'none' }} />
+                        <select
+                            value={filters.sensitivity}
+                            onChange={e => setFilters({ ...filters, sensitivity: e.target.value })}
+                            style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer', width: '100%', height: '100%' }}
+                        >
+                            <option value="All">ALL (सभी संवेदनशीलता)</option>
+                            <option value="Normal">सामान्य बूथ (Normal)</option>
+                            <option value="Sensitive">संवेदनशील बूथ (Sensitive)</option>
+                            <option value="Critical">अतिसंवेदनशील बूथ (Critical / Alert)</option>
                         </select>
                     </div>
 
-                    {/* Team Assignment Filter */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#F8FAFC', padding: '8px 12px', borderRadius: '12px', border: '1px solid #CBD5E1', flex: '1 1 min(100%, 140px)', minWidth: '0' }}>
-                        <User size={14} color="#64748B" style={{ flexShrink: 0 }} />
-                        <select value={filters.assignment} onChange={e => setFilters({ ...filters, assignment: e.target.value })} style={{ border: 'none', background: 'transparent', fontSize: '12px', fontWeight: '800', outline: 'none', color: '#1E293B', width: '100%', minWidth: '0' }}>
-                            <option value="All">बूथ मैनेजर स्थिति</option>
-                            <option value="Assigned">✓ नियुक्त</option>
-                            <option value="Unassigned">✗ रिक्त</option>
+                    {/* 4. मतदाता संख्या */}
+                    <div style={{
+                        position: 'relative',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        background: filters.voterRange !== 'All' ? '#FFFBEB' : '#FFFFFF',
+                        border: filters.voterRange !== 'All' ? '1.5px solid #F59E0B' : '1.5px solid #CBD5E1',
+                        borderRadius: '16px',
+                        padding: '10px 14px',
+                        boxShadow: filters.voterRange !== 'All' ? '0 2px 8px rgba(245, 158, 11, 0.15)' : '0 2px 6px rgba(0,0,0,0.03)',
+                        transition: 'all 0.2s ease',
+                        cursor: 'pointer'
+                    }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: filters.voterRange !== 'All' ? '#D97706' : '#94A3B8', flexShrink: 0 }} />
+                            <span style={{ fontSize: '13px', fontWeight: '800', color: '#334155', whiteSpace: 'nowrap' }}>
+                                मतदाता संख्या:
+                            </span>
+                            <span style={{ fontSize: '13px', fontWeight: '900', color: filters.voterRange !== 'All' ? '#D97706' : '#0F172A', whiteSpace: 'nowrap' }}>
+                                {filters.voterRange === 'All' ? 'ALL' : (filters.voterRange === 'Small' ? '<600' : (filters.voterRange === 'Medium' ? '600-1000' : '>1000'))}
+                            </span>
+                        </div>
+                        <ChevronDown size={16} color="#64748B" style={{ flexShrink: 0, marginLeft: '6px', pointerEvents: 'none' }} />
+                        <select
+                            value={filters.voterRange}
+                            onChange={e => setFilters({ ...filters, voterRange: e.target.value })}
+                            style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer', width: '100%', height: '100%' }}
+                        >
+                            <option value="All">ALL (सभी मतदाता संख्या)</option>
+                            <option value="Small">&lt; 600 मतदाता (छोटे बूथ)</option>
+                            <option value="Medium">600 - 1000 मतदाता (मध्यम बूथ)</option>
+                            <option value="Large">&gt; 1000 मतदाता (बड़े बूथ)</option>
                         </select>
                     </div>
                 </div>
