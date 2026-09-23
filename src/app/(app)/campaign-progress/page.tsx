@@ -235,17 +235,8 @@ export default function CampaignProgressPage() {
 
     return (
         <div style={{ padding: isMobile ? '12px 8px 40px 8px' : '24px', maxWidth: '1200px', margin: '0 auto' }}>
-            {/* Header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
-                <div>
-                    <h1 style={{ fontSize: isMobile ? '20px' : '26px', fontWeight: 900, color: '#0F172A', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <Activity size={isMobile ? 22 : 28} color="#2563EB" /> कैंपेन प्रोग्रेस व रणनीतिक विश्लेषण
-                    </h1>
-                    <p style={{ fontSize: '13px', color: '#64748B', fontWeight: 600, marginTop: '2px' }}>
-                        2022 चुनाव इतिहास (Form-20), प्रत्याशी फेवर ({candidatePartyCode}) और ग्राउंड तैयारियों का संपूर्ण डैशबोर्ड
-                    </p>
-                </div>
-
+            {/* Header Actions */}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap', gap: '10px' }}>
                 <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                     {canExportCampaignProgress && (
                         <>
@@ -480,67 +471,93 @@ export default function CampaignProgressPage() {
                 </div>
             )}
 
-            {/* ⚠️ ACTIONABLE STRATEGIC ALERTS BANNER */}
-            {strategicSummary?.actionableAlerts && strategicSummary.actionableAlerts.length > 0 && (
-                <div style={{ background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: '16px', padding: '14px 18px', marginBottom: '24px' }}>
-                    <div style={{ fontSize: '12px', fontWeight: 900, color: '#92400E', textTransform: 'uppercase', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <Flame size={15} color="#D97706" /> रणनीतिक सुझाव व अलर्ट (Actionable Intelligence):
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                        {strategicSummary.actionableAlerts.map((alert: string, idx: number) => (
-                            <div key={idx} style={{ fontSize: '12.5px', fontWeight: 700, color: '#78350F' }}>
-                                • {alert}
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            )}
-
-            {/* Top Readiness Hero Banner */}
+            {/* Top Readiness Hero Banner with Integrated 2x2 Pillar Cards */}
             <div style={{
                 background: 'linear-gradient(135deg, #0F172A 0%, #1E293B 100%)',
                 borderRadius: '24px',
-                padding: isMobile ? '20px' : '28px',
+                padding: isMobile ? '18px' : '24px',
                 color: 'white',
                 marginBottom: '24px',
                 position: 'relative',
                 overflow: 'hidden',
                 boxShadow: '0 12px 30px rgba(15, 23, 42, 0.15)'
             }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px' }}>
-                    <div style={{ flex: 1, minWidth: '240px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                            <span style={{ background: 'rgba(56, 189, 248, 0.2)', color: '#38BDF8', padding: '4px 10px', borderRadius: '8px', fontSize: '12px', fontWeight: 900 }}>
-                                🎯 Unified Strategic Readiness Engine
-                            </span>
-                            <span style={{ fontSize: '12px', color: '#94A3B8', fontWeight: 700 }}>
-                                {data.assembly?.name} (#{data.assembly?.number})
-                            </span>
-                        </div>
-                        <h2 style={{ fontSize: isMobile ? '20px' : '26px', fontWeight: 950, margin: '0 0 6px 0', lineHeight: 1.2 }}>
-                            समग्र चुनावी तैयारी (Overall Readiness)
+                <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: isMobile ? '1fr' : '1fr 270px',
+                    gap: '20px',
+                    alignItems: 'center'
+                }}>
+                    {/* Left Column: Title + 2x2 Pillar Cards Grid */}
+                    <div>
+                        <h2 style={{ fontSize: isMobile ? '20px' : '24px', fontWeight: 950, margin: '0 0 14px 0', lineHeight: 1.2, color: 'white' }}>
+                            समग्र चुनावी तैयारी
                         </h2>
-                        <p style={{ fontSize: '13px', color: '#CBD5E1', margin: 0, fontWeight: 600, maxWidth: '550px' }}>
-                            यह स्कोर 4 रणनीतिक मानकों (बूथ व जनाधार 35%, बूथ संगठन 25%, जनसंपर्क 20%, प्रचार व टास्क 20%) पर आधारित है।
-                        </p>
+
+                        <div style={{
+                            display: 'grid',
+                            gridTemplateColumns: isMobile ? '1fr' : 'repeat(2, 1fr)',
+                            gap: '12px'
+                        }}>
+                            {(data.readiness?.components || []).map((comp: any, idx: number) => {
+                                const color = idx === 0 ? '#059669' : (idx === 1 ? '#2563EB' : (idx === 2 ? '#7C3AED' : '#D97706'));
+                                const bg = idx === 0 ? '#ECFDF5' : (idx === 1 ? '#EFF6FF' : (idx === 2 ? '#F5F3FF' : '#FEF3C7'));
+
+                                return (
+                                    <div
+                                        key={comp.key || idx}
+                                        style={{
+                                            background: '#FFFFFF',
+                                            padding: '14px 16px',
+                                            borderRadius: '16px',
+                                            border: '1px solid rgba(255, 255, 255, 0.2)',
+                                            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.12)',
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            justifyContent: 'space-between'
+                                        }}
+                                    >
+                                        <div>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                                                <span style={{ fontSize: '11px', fontWeight: 900, color: color, background: bg, padding: '2px 8px', borderRadius: '6px' }}>
+                                                    {comp.weight}% Weight
+                                                </span>
+                                                <span style={{ fontSize: '18px', fontWeight: 950, color: color }}>
+                                                    {comp.score}%
+                                                </span>
+                                            </div>
+                                            <div style={{ fontSize: '13.5px', fontWeight: 950, color: '#0F172A', marginBottom: '3px' }}>
+                                                {comp.icon} {comp.labelHi}
+                                            </div>
+                                            <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 700, lineHeight: 1.35 }}>
+                                                {comp.description}
+                                            </div>
+                                        </div>
+                                        <div style={{ height: '5px', width: '100%', background: '#F1F5F9', borderRadius: '3px', marginTop: '8px', overflow: 'hidden' }}>
+                                            <div style={{ width: `${comp.score}%`, height: '100%', background: color }} />
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
                     </div>
 
-                    {/* Circular Strategic Readiness Pie / Donut Chart */}
+                    {/* Right Column: Circular Strategic Readiness Pie / Donut Chart */}
                     <div style={{
                         background: 'rgba(255, 255, 255, 0.06)',
                         border: '1px solid rgba(255, 255, 255, 0.15)',
                         borderRadius: '24px',
-                        padding: '18px 24px',
+                        padding: '18px 20px',
                         display: 'flex',
                         flexDirection: 'column',
                         alignItems: 'center',
                         justifyContent: 'center',
                         backdropFilter: 'blur(12px)',
                         boxShadow: '0 8px 32px rgba(0, 0, 0, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.2)',
-                        minWidth: '220px'
+                        height: '100%'
                     }}>
-                        <div style={{ position: 'relative', width: '140px', height: '140px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                            <svg width="140" height="140" viewBox="0 0 140 140" style={{ transform: 'rotate(-90deg)', overflow: 'visible' }}>
+                        <div style={{ position: 'relative', width: '135px', height: '135px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <svg width="135" height="135" viewBox="0 0 140 140" style={{ transform: 'rotate(-90deg)', overflow: 'visible' }}>
                                 {/* Background Circle Track */}
                                 <circle
                                     cx="70"
@@ -594,7 +611,7 @@ export default function CampaignProgressPage() {
                                 justifyContent: 'center',
                                 pointerEvents: 'none'
                             }}>
-                                <span style={{ fontSize: '32px', fontWeight: 950, color: data.readiness?.statusColor || '#10B981', lineHeight: 1, letterSpacing: '-0.03em' }}>
+                                <span style={{ fontSize: '30px', fontWeight: 950, color: data.readiness?.statusColor || '#10B981', lineHeight: 1, letterSpacing: '-0.03em' }}>
                                     {readinessScore}%
                                 </span>
                                 <span style={{ fontSize: '10px', color: '#94A3B8', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px', marginTop: '2px' }}>
@@ -628,36 +645,6 @@ export default function CampaignProgressPage() {
                         </div>
                     </div>
                 </div>
-            </div>
-
-            {/* 4 Strategic Pillars Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px', marginBottom: '24px' }}>
-                {(data.readiness?.components || []).map((comp: any, idx: number) => {
-                    const color = idx === 0 ? '#059669' : (idx === 1 ? '#2563EB' : (idx === 2 ? '#7C3AED' : '#D97706'));
-                    const bg = idx === 0 ? '#ECFDF5' : (idx === 1 ? '#EFF6FF' : (idx === 2 ? '#F5F3FF' : '#FEF3C7'));
-
-                    return (
-                        <div key={comp.key || idx} style={{ background: 'white', padding: '18px', borderRadius: '18px', border: '1px solid #E2E8F0', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                                <span style={{ fontSize: '12px', fontWeight: 900, color: color, background: bg, padding: '3px 8px', borderRadius: '6px' }}>
-                                    {comp.weight}% Weight
-                                </span>
-                                <span style={{ fontSize: '20px', fontWeight: 950, color: color }}>
-                                    {comp.score}%
-                                </span>
-                            </div>
-                            <div style={{ fontSize: '14px', fontWeight: 950, color: '#0F172A', marginBottom: '4px' }}>
-                                {comp.icon} {comp.labelHi}
-                            </div>
-                            <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 700, lineHeight: 1.4 }}>
-                                {comp.description}
-                            </div>
-                            <div style={{ height: '6px', width: '100%', background: '#F1F5F9', borderRadius: '3px', marginTop: '10px', overflow: 'hidden' }}>
-                                <div style={{ width: `${comp.score}%`, height: '100%', background: color }} />
-                            </div>
-                        </div>
-                    );
-                })}
             </div>
 
             {/* Drill-down Section Tabs */}
