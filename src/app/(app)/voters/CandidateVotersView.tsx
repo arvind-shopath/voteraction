@@ -23,6 +23,7 @@ import { useView } from '@/context/ViewContext';
 import { getWorkerBooth } from '@/app/actions/worker';
 import { saveVotersLocally, getLocalVoters, updateLocalVoter, deleteLocalVoter, searchLocalVoters, queryLocalVoters } from '@/lib/voter-store';
 import { SearchableSelect } from '@/components/SearchableSelect';
+import { ClayFilterCard } from '@/components/voters/ClayFilterCard';
 import HouseholdsTabView from '@/components/voters/HouseholdsTabView';
 import MapTabView from '@/components/voters/MapTabView';
 import { SupportStatusModal, getSupportBadgeInfo, DEFAULT_OPPOSITION_PARTIES } from '@/components/voters/SupportStatusModal';
@@ -201,310 +202,6 @@ const getEditFieldStyle = (val: any) => {
     };
 };
 
-interface ClayFilterCardProps {
-    id: string;
-    title: string;
-    icon: React.ReactNode;
-    dishBg: string;
-    accentColor: string;
-    accentBorder: string;
-    shadowColor: string;
-    isActive: boolean;
-    activeLabel?: string;
-    options: { label: string; value: any; color?: string; sublabel?: string }[];
-    selectedValue: any;
-    onSelect: (val: any) => void;
-    searchable?: boolean;
-    searchPlaceholder?: string;
-    openDropdownId: string | null;
-    setOpenDropdownId: (id: string | null) => void;
-    alignRight?: boolean;
-    isMobile?: boolean;
-}
-
-function ClayFilterCard({
-    id,
-    title,
-    icon,
-    dishBg,
-    accentColor,
-    accentBorder,
-    shadowColor,
-    isActive,
-    activeLabel,
-    options,
-    selectedValue,
-    onSelect,
-    searchable = true,
-    searchPlaceholder = 'खोजें...',
-    openDropdownId,
-    setOpenDropdownId,
-    alignRight = false,
-    isMobile = false
-}: ClayFilterCardProps) {
-    const isOpen = openDropdownId === id;
-    const [searchQuery, setSearchQuery] = useState('');
-    const dropdownRef = useRef<HTMLDivElement>(null);
-    const searchInputRef = useRef<HTMLInputElement>(null);
-
-    useEffect(() => {
-        if (isOpen) {
-            setSearchQuery('');
-            const timer = setTimeout(() => {
-                searchInputRef.current?.focus();
-            }, 50);
-            return () => clearTimeout(timer);
-        }
-    }, [isOpen]);
-
-    useEffect(() => {
-        if (!isOpen) return;
-        const handleOutside = (e: MouseEvent) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-                setOpenDropdownId(null);
-            }
-        };
-        document.addEventListener('mousedown', handleOutside);
-        return () => document.removeEventListener('mousedown', handleOutside);
-    }, [isOpen, setOpenDropdownId]);
-
-    const filteredOptions = useMemo(() => {
-        if (!searchQuery.trim()) return options;
-        const q = searchQuery.toLowerCase().trim();
-        return options.filter(opt =>
-            opt.label.toLowerCase().includes(q) ||
-            String(opt.value).toLowerCase().includes(q) ||
-            (opt.sublabel && opt.sublabel.toLowerCase().includes(q))
-        );
-    }, [options, searchQuery]);
-
-    return (
-        <div
-            ref={dropdownRef}
-            style={{
-                position: 'relative',
-                userSelect: 'none',
-                zIndex: isOpen ? 60 : 1
-            }}
-        >
-            <div
-                onClick={() => setOpenDropdownId(isOpen ? null : id)}
-                className="clay-tile-hover"
-                style={{
-                    background: isOpen
-                        ? 'linear-gradient(145deg, #FFFFFF 0%, #EEF2F6 100%)'
-                        : (isActive ? 'linear-gradient(145deg, #FFFFFF 0%, #FAF8F5 100%)' : 'linear-gradient(145deg, #FFFFFF 0%, #F6F4F0 100%)'),
-                    borderRadius: '18px',
-                    padding: isMobile ? '10px 4px 8px' : '12px 6px 10px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    textAlign: 'center',
-                    cursor: 'pointer',
-                    transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-                    border: isOpen
-                        ? `2px solid ${accentColor}`
-                        : (isActive ? `2px solid ${accentBorder}` : '1.5px solid rgba(255, 255, 255, 0.9)'),
-                    boxShadow: isOpen
-                        ? `0 12px 24px -4px ${shadowColor}, inset 0 2px 2px #FFFFFF`
-                        : (isActive ? `0 10px 20px -4px ${shadowColor}, inset 0 2px 2px #FFFFFF` : '0 8px 18px -4px rgba(90, 75, 60, 0.08), 0 2px 4px rgba(0, 0, 0, 0.02), inset 0 2px 2px #FFFFFF'),
-                    minHeight: isMobile ? '96px' : '108px',
-                    width: '100%'
-                }}
-            >
-                <div style={{
-                    width: isMobile ? '34px' : '38px',
-                    height: isMobile ? '34px' : '38px',
-                    borderRadius: '12px',
-                    background: dishBg,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    boxShadow: 'inset 0 2.5px 5px rgba(90, 75, 60, 0.18), inset 0 -1.5px 2px rgba(255, 255, 255, 0.8)',
-                    marginBottom: '5px',
-                    transition: 'transform 0.18s ease',
-                    transform: isOpen ? 'scale(1.05)' : 'scale(1)',
-                    flexShrink: 0
-                }}>
-                    {icon}
-                </div>
-
-                <div style={{
-                    fontSize: isMobile ? '12px' : '13px',
-                    fontWeight: '800',
-                    color: '#1E293B',
-                    lineHeight: 1.15,
-                    letterSpacing: '-0.2px',
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    maxWidth: '100%'
-                }}>
-                    {title}
-                </div>
-
-                {isActive ? (
-                    <div style={{
-                        marginTop: '4px',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '3px',
-                        padding: '2px 6px',
-                        borderRadius: '12px',
-                        fontSize: '10px',
-                        fontWeight: '800',
-                        background: 'rgba(255, 255, 255, 0.95)',
-                        color: accentColor,
-                        border: `1.5px solid ${accentBorder}`,
-                        maxWidth: '92%',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                        boxShadow: '0 1px 3px rgba(0,0,0,0.06)'
-                    }}>
-                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {activeLabel}
-                        </span>
-                        <ChevronDown size={10} style={{ transform: isOpen ? 'rotate(180deg)' : 'none', flexShrink: 0 }} />
-                    </div>
-                ) : (
-                    <div style={{ marginTop: '3px', color: '#94A3B8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <ChevronDown size={11} style={{ transform: isOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s ease' }} />
-                    </div>
-                )}
-            </div>
-
-            {isOpen && (
-                <div style={{
-                    position: 'absolute',
-                    top: 'calc(100% + 6px)',
-                    [alignRight ? 'right' : 'left']: 0,
-                    zIndex: 1000,
-                    minWidth: isMobile ? '230px' : '260px',
-                    maxWidth: '300px',
-                    background: '#FFFFFF',
-                    borderRadius: '16px',
-                    border: '1.5px solid #E2E8F0',
-                    boxShadow: '0 16px 36px -4px rgba(15, 23, 42, 0.18), 0 4px 12px rgba(0,0,0,0.06)',
-                    padding: '8px',
-                    animation: 'fadeIn 0.15s ease'
-                }}>
-                    {searchable && (
-                        <div style={{
-                            position: 'relative',
-                            marginBottom: '6px',
-                            paddingBottom: '6px',
-                            borderBottom: '1px solid #F1F5F9'
-                        }}>
-                            <Search size={14} color="#94A3B8" style={{ position: 'absolute', left: '10px', top: '10px' }} />
-                            <input
-                                ref={searchInputRef}
-                                type="text"
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                placeholder={searchPlaceholder}
-                                style={{
-                                    width: '100%',
-                                    padding: '7px 28px 7px 30px',
-                                    borderRadius: '10px',
-                                    border: '1px solid #E2E8F0',
-                                    fontSize: '12px',
-                                    fontWeight: '600',
-                                    outline: 'none',
-                                    background: '#F8FAFC',
-                                    color: '#0F172A'
-                                }}
-                            />
-                            {searchQuery && (
-                                <button
-                                    type="button"
-                                    onClick={() => setSearchQuery('')}
-                                    style={{
-                                        position: 'absolute',
-                                        right: '8px',
-                                        top: '8px',
-                                        background: 'transparent',
-                                        border: 'none',
-                                        cursor: 'pointer',
-                                        color: '#94A3B8',
-                                        padding: '2px'
-                                    }}
-                                >
-                                    <X size={12} />
-                                </button>
-                            )}
-                        </div>
-                    )}
-
-                    <div style={{
-                        maxHeight: '220px',
-                        overflowY: 'auto',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '2px'
-                    }}>
-                        {filteredOptions.length === 0 ? (
-                            <div style={{ padding: '12px', textAlign: 'center', fontSize: '12px', color: '#94A3B8', fontWeight: '600' }}>
-                                कोई विकल्प नहीं मिला
-                            </div>
-                        ) : (
-                            filteredOptions.map((opt, i) => {
-                                const isSelected = String(selectedValue) === String(opt.value);
-                                return (
-                                    <div
-                                        key={i}
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            onSelect(opt.value);
-                                            setOpenDropdownId(null);
-                                        }}
-                                        style={{
-                                            padding: '8px 10px',
-                                            borderRadius: '10px',
-                                            cursor: 'pointer',
-                                            fontSize: '12.5px',
-                                            fontWeight: isSelected ? '800' : '600',
-                                            color: isSelected ? accentColor : '#1E293B',
-                                            background: isSelected ? `${accentColor}12` : 'transparent',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'space-between',
-                                            transition: 'background 0.12s ease'
-                                        }}
-                                        onMouseEnter={(e) => {
-                                            if (!isSelected) (e.currentTarget as HTMLElement).style.background = '#F8FAFC';
-                                        }}
-                                        onMouseLeave={(e) => {
-                                            if (!isSelected) (e.currentTarget as HTMLElement).style.background = 'transparent';
-                                        }}
-                                    >
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', overflow: 'hidden' }}>
-                                            {opt.color && (
-                                                <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: opt.color, flexShrink: 0 }} />
-                                            )}
-                                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                                {opt.label}
-                                            </span>
-                                            {opt.sublabel && (
-                                                <span style={{ fontSize: '10px', color: '#64748B', fontWeight: '500' }}>
-                                                    ({opt.sublabel})
-                                                </span>
-                                            )}
-                                        </div>
-                                        {isSelected && (
-                                            <span style={{ fontSize: '13px', fontWeight: '900', color: accentColor }}>✓</span>
-                                        )}
-                                    </div>
-                                );
-                            })
-                        )}
-                    </div>
-                </div>
-            )}
-        </div>
-    );
-}
 
 /**
  * 🧡 CANDIDATE VIEW - VOTER LIST
@@ -610,7 +307,7 @@ export default function CandidateVotersView() {
     }, [urlTab]);
     const [householdTotalCount, setHouseholdTotalCount] = useState<number>(0);
     const [mapPointsCount, setMapPointsCount] = useState<number>(0);
-    const [isFilterExpanded, setIsFilterExpanded] = useState(false);
+    const [isFilterExpanded, setIsFilterExpanded] = useState(true);
     const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
     const [viewVoter, setViewVoter] = useState<any | null>(null);
     const [isEditing, setIsEditing] = useState(false);
@@ -1795,151 +1492,150 @@ export default function CandidateVotersView() {
                     zIndex: 20,
                     border: '1px solid #F1F5F9'
                 }}>
-                    {/* 🔍 Search Input & Filter Icon Button in Single Row */}
-                    <div style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '10px',
-                        width: '100%',
-                        marginBottom: isFilterExpanded ? '14px' : 0
-                    }}>
-                        <div style={{ position: 'relative', flex: 1 }}>
-                            <Search style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#64748B' }} size={18} />
-                            <input
-                                name="search"
-                                placeholder="मतदाता खोजें (नाम, EPIC, पिता/पति, मोबाइल, मकान नं, गाँव/मोहल्ला)..."
-                                value={filters.search}
-                                onChange={handleFilterChange}
-                                style={{
-                                    width: '100%',
-                                    padding: isMobile ? '12px 38px 12px 42px' : '14px 44px 14px 44px',
-                                    borderRadius: '14px',
-                                    border: filters.search ? '1.5px solid #2563EB' : '1.5px solid #E2E8F0',
-                                    background: filters.search ? '#EFF6FF' : '#F8FAFC',
-                                    fontSize: isMobile ? '13px' : '14px',
-                                    fontWeight: '600',
-                                    color: '#0F172A',
-                                    outline: 'none',
-                                    boxShadow: filters.search ? '0 0 0 3px rgba(37, 99, 235, 0.12)' : 'none',
-                                    transition: 'all 0.2s'
-                                }}
-                            />
-                            {filters.search && (
-                                <button
-                                    type="button"
-                                    onClick={() => setFilters(prev => ({ ...prev, search: '', page: 1 }))}
-                                    style={{
-                                        position: 'absolute',
-                                        right: '12px',
-                                        top: '50%',
-                                        transform: 'translateY(-50%)',
-                                        background: '#E2E8F0',
-                                        border: 'none',
-                                        borderRadius: '50%',
-                                        width: '24px',
-                                        height: '24px',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        cursor: 'pointer',
-                                        color: '#475569'
-                                    }}
-                                >
-                                    <X size={14} />
-                                </button>
-                            )}
-                        </div>
-
-                        {/* 🎛️ Filter Icon Button (Replaces the wide strip) */}
-                        <button
-                            type="button"
-                            onClick={() => setIsFilterExpanded(!isFilterExpanded)}
-                            title={isFilterExpanded ? 'फ़िल्टर छिपाएं' : 'फ़िल्टर खोलें'}
-                            aria-label="फ़िल्टर"
+                    {/* 🔍 Search Input (Full Width) */}
+                    <div style={{ position: 'relative', width: '100%', marginBottom: '12px' }}>
+                        <Search style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#64748B' }} size={18} />
+                        <input
+                            name="search"
+                            placeholder="मतदाता खोजें (नाम, EPIC, पिता/पति, मोबाइल, मकान नं, गाँव/मोहल्ला)..."
+                            value={filters.search}
+                            onChange={handleFilterChange}
                             style={{
-                                position: 'relative',
-                                height: isMobile ? '46px' : '50px',
-                                width: isMobile ? '46px' : '50px',
-                                minWidth: isMobile ? '46px' : '50px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
+                                width: '100%',
+                                padding: isMobile ? '12px 38px 12px 42px' : '14px 44px 14px 44px',
                                 borderRadius: '14px',
-                                border: isFilterExpanded
-                                    ? '1.5px solid #2563EB'
-                                    : activeFilterCount > 0
-                                        ? '1.5px solid #3B82F6'
-                                        : '1.5px solid #CBD5E1',
-                                background: isFilterExpanded
-                                    ? '#EFF6FF'
-                                    : activeFilterCount > 0
-                                        ? '#EFF6FF'
-                                        : '#F8FAFC',
-                                color: isFilterExpanded || activeFilterCount > 0 ? '#2563EB' : '#475569',
-                                boxShadow: isFilterExpanded
-                                    ? '0 0 0 3px rgba(37, 99, 235, 0.15)'
-                                    : '0 1px 3px rgba(0,0,0,0.04)',
-                                cursor: 'pointer',
-                                transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-                                flexShrink: 0
+                                border: filters.search ? '1.5px solid #2563EB' : '1.5px solid #E2E8F0',
+                                background: filters.search ? '#EFF6FF' : '#F8FAFC',
+                                fontSize: isMobile ? '13px' : '14px',
+                                fontWeight: '600',
+                                color: '#0F172A',
+                                outline: 'none',
+                                boxShadow: filters.search ? '0 0 0 3px rgba(37, 99, 235, 0.12)' : 'none',
+                                transition: 'all 0.2s'
                             }}
-                        >
-                            <SlidersHorizontal size={20} color={isFilterExpanded || activeFilterCount > 0 ? '#2563EB' : '#64748B'} />
-                            {activeFilterCount > 0 && (
-                                <span style={{
+                        />
+                        {filters.search && (
+                            <button
+                                type="button"
+                                onClick={() => setFilters(prev => ({ ...prev, search: '', page: 1 }))}
+                                style={{
                                     position: 'absolute',
-                                    top: '-4px',
-                                    right: '-4px',
-                                    background: '#EF4444',
-                                    color: 'white',
-                                    fontSize: '11px',
-                                    fontWeight: '900',
-                                    minWidth: '18px',
-                                    height: '18px',
-                                    padding: '0 4px',
-                                    borderRadius: '999px',
+                                    right: '12px',
+                                    top: '50%',
+                                    transform: 'translateY(-50%)',
+                                    background: '#E2E8F0',
+                                    border: 'none',
+                                    borderRadius: '50%',
+                                    width: '24px',
+                                    height: '24px',
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center',
-                                    border: '2px solid white',
-                                    boxShadow: '0 2px 4px rgba(0,0,0,0.15)'
-                                }}>
-                                    {activeFilterCount}
-                                </span>
-                            )}
-                        </button>
+                                    cursor: 'pointer',
+                                    color: '#475569'
+                                }}
+                            >
+                                <X size={14} />
+                            </button>
+                        )}
                     </div>
 
-                    {/* 🎛️ Filter Content Section (Collapsible & Expandable) */}
+                    {/* 🎛️ Clickable Filter Bar (Click to Expand / Collapse & Hide) */}
+                    <div
+                        onClick={() => setIsFilterExpanded(!isFilterExpanded)}
+                        style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            padding: isMobile ? '10px 14px' : '12px 18px',
+                            background: isFilterExpanded ? 'linear-gradient(145deg, #FFFFFF 0%, #EEF2F6 100%)' : 'linear-gradient(145deg, #FFFFFF 0%, #F6F4F0 100%)',
+                            borderRadius: '16px',
+                            cursor: 'pointer',
+                            transition: 'all 0.2s ease',
+                            border: isFilterExpanded ? '1.5px solid #CBD5E1' : '1.5px solid rgba(255,255,255,0.9)',
+                            boxShadow: isFilterExpanded
+                                ? '0 6px 16px -2px rgba(90, 75, 60, 0.12), inset 0 2px 2px #FFFFFF'
+                                : '0 8px 18px -3px rgba(90, 75, 60, 0.1), inset 0 2px 2px #FFFFFF',
+                            marginBottom: isFilterExpanded ? '14px' : '0px'
+                        }}
+                    >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <div style={{
+                                width: '32px',
+                                height: '32px',
+                                borderRadius: '10px',
+                                background: 'linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                boxShadow: 'inset 0 2px 4px rgba(37,99,235,0.2)'
+                            }}>
+                                <SlidersHorizontal size={16} color="#2563EB" />
+                            </div>
+                            <h3 style={{ fontSize: isMobile ? '14px' : '15px', fontWeight: '850', display: 'flex', alignItems: 'center', gap: '8px', color: '#0F172A', margin: 0 }}>
+                                फ़िल्टर विकल्प
+                                {activeFilterCount > 0 && (
+                                    <span style={{
+                                        background: '#2563EB',
+                                        color: 'white',
+                                        padding: '2px 9px',
+                                        borderRadius: '12px',
+                                        fontSize: '11px',
+                                        fontWeight: '800',
+                                        boxShadow: '0 2px 6px rgba(37,99,235,0.3)'
+                                    }}>
+                                        {activeFilterCount} सक्रिय
+                                    </span>
+                                )}
+                            </h3>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            {activeFilterCount > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleClearFilters(e);
+                                    }}
+                                    style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '4px',
+                                        padding: '5px 12px',
+                                        borderRadius: '10px',
+                                        border: '1px solid #FECACA',
+                                        background: '#FEF2F2',
+                                        color: '#DC2626',
+                                        fontSize: '11px',
+                                        fontWeight: '800',
+                                        cursor: 'pointer'
+                                    }}
+                                >
+                                    <X size={12} /> साफ़ करें
+                                </button>
+                            )}
+                            <div style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '6px',
+                                padding: '6px 12px',
+                                background: 'white',
+                                borderRadius: '20px',
+                                boxShadow: '0 2px 6px rgba(0,0,0,0.06)',
+                                fontSize: '12px',
+                                fontWeight: '700',
+                                color: '#475569'
+                            }}>
+                                <span>{isFilterExpanded ? 'छिपाएं' : 'दिखाएं'}</span>
+                                {isFilterExpanded ? <ChevronUp size={15} color="#475569" /> : <ChevronDown size={15} color="#475569" />}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* 🎛️ Filter Content Section (Tactile 3D Clay Cards) */}
                     {isFilterExpanded && (
                         <div style={{ marginTop: '14px', animation: 'fadeIn 0.22s ease' }}>
-                            {activeFilterCount > 0 && (
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', padding: '0 2px' }}>
-                                    <span style={{ fontSize: '13px', fontWeight: '800', color: '#2563EB', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                        <SlidersHorizontal size={14} color="#2563EB" />
-                                        {activeFilterCount} फ़िल्टर सक्रिय
-                                    </span>
-                                    <button
-                                        type="button"
-                                        onClick={handleClearFilters}
-                                        style={{
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            gap: '4px',
-                                            padding: '4px 10px',
-                                            borderRadius: '8px',
-                                            border: '1px solid #FECACA',
-                                            background: '#FEF2F2',
-                                            color: '#DC2626',
-                                            fontSize: '12px',
-                                            fontWeight: '700',
-                                            cursor: 'pointer'
-                                        }}
-                                    >
-                                        <X size={13} /> फ़िल्टर साफ़ करें
-                                    </button>
-                                </div>
-                            )}
                             {/* 14 Unified Tactile Clay Cards Grid (Without 'फ़िल्टर' in titles, opening direct popover dropdown) */}
                             <div style={{
                                 display: 'grid',

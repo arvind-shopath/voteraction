@@ -7,12 +7,13 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSession } from '@/hooks/useSafeSession';
 import { useSearchParams } from 'next/navigation';
-import { Search, Filter, Users, MapPin, Phone, Edit2, Eye, User, Home, ChevronDown, ChevronUp, X, Loader2, Share2, Crown, Activity, Star, Printer, UserPlus, ShieldCheck, UserMinus, AlertTriangle, RefreshCw, CloudDownload, Database, WifiOff, CheckCircle, SlidersHorizontal } from 'lucide-react';
+import { Search, Filter, Users, MapPin, Phone, Edit2, Eye, User, Home, ChevronDown, ChevronUp, X, Loader2, Share2, Crown, Activity, Star, Printer, UserPlus, ShieldCheck, UserMinus, AlertTriangle, RefreshCw, CloudDownload, Database, WifiOff, CheckCircle, SlidersHorizontal, Building2, Sparkles, Layers, Network, Calendar, Vote, Cake, Heart } from 'lucide-react';
 import { getVoters, getFilterOptions, updateVoterFeedback, updateVoter, getVoterWithFamily, updateEciStatus, createVoter, addToFamily, removeFromFamily, searchVotersForFamily, requestEciDeletion, setHeadOfFamily } from '@/app/actions/voters';
 import { useView } from '@/context/ViewContext';
 import { getWorkerBooth } from '@/app/actions/worker';
 import { saveVotersLocally, getLocalVoters, updateLocalVoter, deleteLocalVoter, searchLocalVoters, queryLocalVoters } from '@/lib/voter-store';
 import { Save, Trash2 } from 'lucide-react';
+import { ClayFilterCard } from '@/components/voters/ClayFilterCard';
 import HouseholdsTabView from '@/components/voters/HouseholdsTabView';
 import MapTabView from '@/components/voters/MapTabView';
 import { SupportStatusModal, getSupportBadgeInfo, DEFAULT_OPPOSITION_PARTIES } from '@/components/voters/SupportStatusModal';
@@ -243,7 +244,8 @@ export default function WorkerVotersView() {
     const [activeTab, setActiveTab] = useState<'voters' | 'households' | 'map'>('voters');
     const [householdTotalCount, setHouseholdTotalCount] = useState<number>(0);
     const [mapPointsCount, setMapPointsCount] = useState<number>(0);
-    const [isFilterExpanded, setIsFilterExpanded] = useState(false);
+    const [isFilterExpanded, setIsFilterExpanded] = useState(true);
+    const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
     const [viewVoter, setViewVoter] = useState<any | null>(null);
     const [isEditing, setIsEditing] = useState(false);
     const [editData, setEditData] = useState<any>({});
@@ -513,8 +515,8 @@ export default function WorkerVotersView() {
     const [activeCallVoter, setActiveCallVoter] = useState<any | null>(null);
     const [taggingVoter, setTaggingVoter] = useState<any | null>(null);
     const [filters, setFilters] = useState({
-        search: '', status: 'सभी स्थिति', supportSubLayer: 'ALL', predictedPastVote: 'सभी', gender: 'सभी', village: 'सभी गांव / वार्ड',
-        religion: 'सभी धर्म', caste: 'सभी जाति', subCaste: 'सभी उपजाति', surname: 'सभी उपनाम',
+        search: '', booth: 'सभी बूथ', boothName: 'सभी बूथ नाम', status: 'सभी स्थिति', supportSubLayer: 'ALL', contactStatus: 'सभी', predictedPastVote: 'सभी', gender: 'सभी', village: 'सभी गांव / वार्ड',
+        religion: 'सभी धर्म', casteCategory: 'सभी वर्ग', caste: 'सभी जाति', subCaste: 'सभी उपजाति', surname: 'सभी उपनाम',
         familySize: 'सभी परिवार', ageFilter: 'सभी आयु',
         specialTag: 'ALL',
         isHead: false, isPwD: false, isOutstation: false, isInfluencer: false, needsPickup: false,
@@ -691,13 +693,51 @@ export default function WorkerVotersView() {
         }));
     };
 
+    const selectedBoothNum = filters.booth !== 'सभी बूथ' ? parseInt(filters.booth) : (assignedBooth?.number || null);
+    const selectedVillageName = filters.village !== 'सभी गांव' && filters.village !== 'सभी गांव / वार्ड' ? filters.village : null;
+
+    const availableVillages = useMemo(() => {
+        let vList = options.villages || [];
+        if (selectedBoothNum && Array.isArray(options.villageBooths)) {
+            const matches = options.villageBooths
+                .filter((vb: any) => vb.boothNumber === selectedBoothNum)
+                .map((vb: any) => vb.village);
+            if (matches.length > 0) {
+                vList = vList.filter((vName: string) => matches.includes(vName));
+            }
+        }
+        return vList;
+    }, [options.villages, options.villageBooths, selectedBoothNum]);
+
+    const availableBooths = useMemo(() => {
+        let bList = (Array.isArray(options.booths) && options.booths.length > 0)
+            ? options.booths
+            : (assignedBooth ? [assignedBooth] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => ({ number: n, name: `बूथ ${n}` })));
+        return bList;
+    }, [options.booths, assignedBooth]);
+
+    const filteredCastes = useMemo(() => {
+        if (!options.castes) return [];
+        return options.castes.map((c: any) => typeof c === 'object' ? c.caste : c).filter(Boolean);
+    }, [options.castes]);
+
+    const availableSubCastes = useMemo(() => {
+        if (!options.subCastes) return [];
+        return options.subCastes.map((s: any) => typeof s === 'object' ? s.name || s.subCaste : s).filter(Boolean);
+    }, [options.subCastes]);
+
     const activeFilterCount = useMemo(() => {
         let count = 0;
         if (filters.search && filters.search.trim() !== '') count++;
+        if (filters.booth && filters.booth !== 'सभी बूथ') count++;
+        if (filters.boothName && filters.boothName !== 'सभी बूथ नाम') count++;
         if (filters.status && filters.status !== 'सभी स्थिति') count++;
+        if (filters.contactStatus && filters.contactStatus !== 'सभी') count++;
+        if (filters.predictedPastVote && filters.predictedPastVote !== 'सभी') count++;
         if (filters.gender && filters.gender !== 'सभी') count++;
         if (filters.village && filters.village !== 'सभी गांव' && filters.village !== 'सभी गांव / वार्ड') count++;
         if (filters.religion && filters.religion !== 'सभी धर्म') count++;
+        if (filters.casteCategory && filters.casteCategory !== 'सभी वर्ग') count++;
         if (filters.caste && filters.caste !== 'सभी जाति') count++;
         if (filters.subCaste && filters.subCaste !== 'सभी उपजाति') count++;
         if (filters.surname && filters.surname !== 'सभी उपनाम') count++;
@@ -711,14 +751,19 @@ export default function WorkerVotersView() {
 
     const handleClearFilters = (e?: React.MouseEvent) => {
         if (e) e.stopPropagation();
-        setFilters({
+        setFilters(prev => ({
+            ...prev,
             search: '',
+            booth: 'सभी बूथ',
+            boothName: 'सभी बूथ नाम',
             status: 'सभी स्थिति',
             supportSubLayer: 'ALL',
+            contactStatus: 'सभी',
             predictedPastVote: 'सभी',
             gender: 'सभी',
             village: 'सभी गांव / वार्ड',
             religion: 'सभी धर्म',
+            casteCategory: 'सभी वर्ग',
             caste: 'सभी जाति',
             subCaste: 'सभी उपजाति',
             surname: 'सभी उपनाम',
@@ -732,9 +777,8 @@ export default function WorkerVotersView() {
             needsPickup: false,
             isVoted: 'All',
             votedPartyId: '',
-            page: 1,
-            pageSize: 50
-        });
+            page: 1
+        }));
     };
 
     return (
@@ -944,289 +988,607 @@ export default function WorkerVotersView() {
                     zIndex: 20,
                     border: '1px solid #F1F5F9'
                 }}>
-                    {/* 🔍 Search Input & Filter Icon Button in Single Row */}
-                    <div style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '10px',
-                        width: '100%',
-                        marginBottom: isFilterExpanded ? '14px' : 0
-                    }}>
-                        <div style={{ position: 'relative', flex: 1 }}>
-                            <Search style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#64748B' }} size={18} />
-                            <input
-                                name="search"
-                                placeholder="मतदाता खोजें (नाम, EPIC, फोन, मकान नं, गाँव/मोहल्ला)..."
-                                value={filters.search}
-                                onChange={handleFilterChange}
-                                style={{
-                                    width: '100%',
-                                    padding: isMobile ? '12px 38px 12px 42px' : '14px 44px 14px 44px',
-                                    borderRadius: '14px',
-                                    border: filters.search ? '1.5px solid #2563EB' : '1.5px solid #E2E8F0',
-                                    background: filters.search ? '#EFF6FF' : '#F8FAFC',
-                                    fontSize: isMobile ? '13px' : '14px',
-                                    fontWeight: '600',
-                                    color: '#0F172A',
-                                    outline: 'none',
-                                    boxShadow: filters.search ? '0 0 0 3px rgba(37, 99, 235, 0.12)' : 'none',
-                                    transition: 'all 0.2s'
-                                }}
-                            />
-                            {filters.search && (
-                                <button
-                                    type="button"
-                                    onClick={() => setFilters(prev => ({ ...prev, search: '', page: 1 }))}
-                                    style={{
-                                        position: 'absolute',
-                                        right: '12px',
-                                        top: '50%',
-                                        transform: 'translateY(-50%)',
-                                        background: '#E2E8F0',
-                                        border: 'none',
-                                        borderRadius: '50%',
-                                        width: '24px',
-                                        height: '24px',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        cursor: 'pointer',
-                                        color: '#475569'
-                                    }}
-                                >
-                                    <X size={14} />
-                                </button>
-                            )}
-                        </div>
-
-                        {/* 🎛️ Filter Icon Button (Replaces the wide strip) */}
-                        <button
-                            type="button"
-                            onClick={() => setIsFilterExpanded(!isFilterExpanded)}
-                            title={isFilterExpanded ? 'फ़िल्टर छिपाएं' : 'फ़िल्टर खोलें'}
-                            aria-label="फ़िल्टर"
+                    {/* 🔍 Search Input (Full Width) */}
+                    <div style={{ position: 'relative', width: '100%', marginBottom: '12px' }}>
+                        <Search style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#64748B' }} size={18} />
+                        <input
+                            name="search"
+                            placeholder="मतदाता खोजें (नाम, EPIC, फोन, मकान नं, गाँव/मोहल्ला)..."
+                            value={filters.search}
+                            onChange={handleFilterChange}
                             style={{
-                                position: 'relative',
-                                height: isMobile ? '46px' : '50px',
-                                width: isMobile ? '46px' : '50px',
-                                minWidth: isMobile ? '46px' : '50px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
+                                width: '100%',
+                                padding: isMobile ? '12px 38px 12px 42px' : '14px 44px 14px 44px',
                                 borderRadius: '14px',
-                                border: isFilterExpanded
-                                    ? '1.5px solid #2563EB'
-                                    : activeFilterCount > 0
-                                        ? '1.5px solid #3B82F6'
-                                        : '1.5px solid #CBD5E1',
-                                background: isFilterExpanded
-                                    ? '#EFF6FF'
-                                    : activeFilterCount > 0
-                                        ? '#EFF6FF'
-                                        : '#F8FAFC',
-                                color: isFilterExpanded || activeFilterCount > 0 ? '#2563EB' : '#475569',
-                                boxShadow: isFilterExpanded
-                                    ? '0 0 0 3px rgba(37, 99, 235, 0.15)'
-                                    : '0 1px 3px rgba(0,0,0,0.04)',
-                                cursor: 'pointer',
-                                transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-                                flexShrink: 0
+                                border: filters.search ? '1.5px solid #2563EB' : '1.5px solid #E2E8F0',
+                                background: filters.search ? '#EFF6FF' : '#F8FAFC',
+                                fontSize: isMobile ? '13px' : '14px',
+                                fontWeight: '600',
+                                color: '#0F172A',
+                                outline: 'none',
+                                boxShadow: filters.search ? '0 0 0 3px rgba(37, 99, 235, 0.12)' : 'none',
+                                transition: 'all 0.2s'
                             }}
-                        >
-                            <SlidersHorizontal size={20} color={isFilterExpanded || activeFilterCount > 0 ? '#2563EB' : '#64748B'} />
-                            {activeFilterCount > 0 && (
-                                <span style={{
+                        />
+                        {filters.search && (
+                            <button
+                                type="button"
+                                onClick={() => setFilters(prev => ({ ...prev, search: '', page: 1 }))}
+                                style={{
                                     position: 'absolute',
-                                    top: '-4px',
-                                    right: '-4px',
-                                    background: '#EF4444',
-                                    color: 'white',
-                                    fontSize: '11px',
-                                    fontWeight: '900',
-                                    minWidth: '18px',
-                                    height: '18px',
-                                    padding: '0 4px',
-                                    borderRadius: '999px',
+                                    right: '12px',
+                                    top: '50%',
+                                    transform: 'translateY(-50%)',
+                                    background: '#E2E8F0',
+                                    border: 'none',
+                                    borderRadius: '50%',
+                                    width: '24px',
+                                    height: '24px',
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center',
-                                    border: '2px solid white',
-                                    boxShadow: '0 2px 4px rgba(0,0,0,0.15)'
-                                }}>
-                                    {activeFilterCount}
-                                </span>
-                            )}
-                        </button>
-                    </div>
-
-                    {isFilterExpanded && (
-                        <div style={{ animation: 'fadeIn 0.25s ease' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', padding: '0 2px' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    {activeFilterCount > 0 && (
-                                        <span style={{ fontSize: '13px', fontWeight: '800', color: '#2563EB', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                            <SlidersHorizontal size={14} color="#2563EB" />
-                                            {activeFilterCount} फ़िल्टर सक्रिय
-                                        </span>
-                                    )}
-                                    {isOfflineMode && (
-                                        <span style={{ display: 'flex', alignItems: 'center', gap: '4px', background: '#FEF2F2', color: '#B91C1C', padding: '3px 8px', borderRadius: '20px', fontSize: '10px', fontWeight: '800' }}>
-                                            <WifiOff size={10} /> Offline
-                                        </span>
-                                    )}
-                                </div>
-                                {activeFilterCount > 0 && (
-                                    <button
-                                        type="button"
-                                        onClick={handleClearFilters}
-                                        style={{
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            gap: '4px',
-                                            padding: '4px 10px',
-                                            borderRadius: '8px',
-                                            border: '1px solid #FECACA',
-                                            background: '#FEF2F2',
-                                            color: '#DC2626',
-                                            fontSize: '12px',
-                                            fontWeight: '700',
-                                            cursor: 'pointer'
-                                        }}
-                                    >
-                                        <X size={13} /> फ़िल्टर साफ़ करें
-                                    </button>
-                                )}
-                            </div>
-                            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill, minmax(180px, 1fr))', gap: '12px' }}>
-
-                            <StyledSelect name="village" value={filters.village} onChange={handleFilterChange}>
-                                <option value="सभी गांव / वार्ड">{lang === 'hi' ? 'सभी गांव / वार्ड' : 'All Villages / Wards'}</option>
-                                {options.villages.map((v: any) => <option key={v} value={v}>{v}</option>)}
-                            </StyledSelect>
-
-                            <StyledSelect name="religion" value={filters.religion} onChange={handleFilterChange}>
-                                <option value="सभी धर्म">सभी धर्म (All Religions)</option>
-                                <option value="हिंदू">हिंदू (Hindu)</option>
-                                <option value="मुस्लिम">मुस्लिम (Muslim)</option>
-                                <option value="सिख">सिख (Sikh)</option>
-                                <option value="ईसाई">ईसाई (Christian)</option>
-                                <option value="जैन">जैन (Jain)</option>
-                                <option value="बौद्ध">बौद्ध (Buddhist)</option>
-                                <option value="अन्य">अन्य (Other)</option>
-                            </StyledSelect>
-
-                            <StyledSelect name="caste" value={filters.caste} onChange={handleFilterChange}>
-                                <option value="सभी जाति">{lang === 'hi' ? 'सभी जाति' : 'All Castes'}</option>
-                                {Array.isArray(options.castes) && options.castes.map((c: any) => {
-                                    const val = typeof c === 'object' ? c.caste : c;
-                                    return val ? <option key={val} value={val}>{val}</option> : null;
-                                })}
-                            </StyledSelect>
-
-                            <StyledSelect name="ageFilter" value={filters.ageFilter} onChange={handleFilterChange}>
-                                <option value="सभी आयु">{lang === 'hi' ? 'सभी आयु' : 'All Ages'}</option>
-                                <option value="18-24">{lang === 'hi' ? 'पहली बार (18-24)' : 'First Time (18-24)'}</option>
-                                <option value="25-35">{lang === 'hi' ? 'युवा (25-35)' : 'Youth (25-35)'}</option>
-                                <option value="36-60">{lang === 'hi' ? 'मध्यम (36-60)' : 'Middle Aged (36-60)'}</option>
-                                <option value="60+">{lang === 'hi' ? 'वरिष्ठ (60+)' : 'Senior (60+)'}</option>
-                            </StyledSelect>
-
-                            <StyledSelect name="gender" value={filters.gender} onChange={handleFilterChange}>
-                                <option value="सभी">{lang === 'hi' ? 'लिंग' : 'Gender'}</option>
-                                <option value="M">{t.male}</option>
-                                <option value="F">{t.female}</option>
-                            </StyledSelect>
-
-                            <StyledSelect name="familySize" value={filters.familySize} onChange={handleFilterChange}>
-                                <option value="सभी परिवार">{lang === 'hi' ? 'परिवार साइज' : 'Family Size'}</option>
-                                <option value="1-3">{lang === 'hi' ? 'छोटा (1-3)' : 'Small (1-3)'}</option>
-                                <option value="4-6">{lang === 'hi' ? 'मध्यम (4-6)' : 'Medium (4-6)'}</option>
-                                <option value="7+">{lang === 'hi' ? 'बड़ा (7+)' : 'Large (7+)'}</option>
-                            </StyledSelect>
-
-                            {/* 🗳️ Predicted Past Vote Filter */}
-                            <StyledSelect name="predictedPastVote" value={filters.predictedPastVote || 'सभी'} onChange={handleFilterChange}>
-                                <option value="सभी">पिछला मतदान (सभी)</option>
-                                <option value="SP">🔴 सपा (SP) संभावित</option>
-                                <option value="BJP">🟠 भाजपा (BJP) संभावित</option>
-                                <option value="BSP">🔵 बसपा (BSP) संभावित</option>
-                                <option value="INC">🟢 कांग्रेस (INC) संभावित</option>
-                                <option value="SWING">⚪ स्विंग / तटस्थ</option>
-                            </StyledSelect>
-
-
-
-                            <StyledSelect
-                                name="status"
-                                value={filters.status}
-                                onChange={(e: any) => {
-                                    const val = e.target.value;
-                                    setFilters(prev => ({
-                                        ...prev,
-                                        status: val,
-                                        supportSubLayer: 'ALL',
-                                        votedPartyId: '',
-                                        page: 1
-                                    }));
+                                    cursor: 'pointer',
+                                    color: '#475569'
                                 }}
                             >
-                                <option value="सभी स्थिति">{lang === 'hi' ? 'समर्थन स्थिति (सभी)' : 'Support Status (All)'}</option>
-                                <option value="Support">✅ पक्ष (Favor)</option>
-                                <option value="Neutral">⚪ न्यूट्रल (Neutral)</option>
-                                <option value="Oppose">❌ विपक्ष (Anti)</option>
-                            </StyledSelect>
+                                <X size={14} />
+                            </button>
+                        )}
+                    </div>
 
-                            {/* Dynamic Sub-Filter when Support selected */}
-                            {filters.status === 'Support' && (
-                                <StyledSelect
-                                    name="supportSubLayer"
-                                    value={filters.supportSubLayer || 'ALL'}
-                                    onChange={handleFilterChange}
+                    {/* 🎛️ Clickable Filter Bar (Click to Expand / Collapse & Hide) */}
+                    <div
+                        onClick={() => setIsFilterExpanded(!isFilterExpanded)}
+                        style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            padding: isMobile ? '10px 14px' : '12px 18px',
+                            background: isFilterExpanded ? 'linear-gradient(145deg, #FFFFFF 0%, #EEF2F6 100%)' : 'linear-gradient(145deg, #FFFFFF 0%, #F6F4F0 100%)',
+                            borderRadius: '16px',
+                            cursor: 'pointer',
+                            transition: 'all 0.2s ease',
+                            border: isFilterExpanded ? '1.5px solid #CBD5E1' : '1.5px solid rgba(255,255,255,0.9)',
+                            boxShadow: isFilterExpanded
+                                ? '0 6px 16px -2px rgba(90, 75, 60, 0.12), inset 0 2px 2px #FFFFFF'
+                                : '0 8px 18px -3px rgba(90, 75, 60, 0.1), inset 0 2px 2px #FFFFFF',
+                            marginBottom: isFilterExpanded ? '14px' : '0px'
+                        }}
+                    >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <div style={{
+                                width: '32px',
+                                height: '32px',
+                                borderRadius: '10px',
+                                background: 'linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                boxShadow: 'inset 0 2px 4px rgba(37,99,235,0.2)'
+                            }}>
+                                <SlidersHorizontal size={16} color="#2563EB" />
+                            </div>
+                            <h3 style={{ fontSize: isMobile ? '14px' : '15px', fontWeight: '850', display: 'flex', alignItems: 'center', gap: '8px', color: '#0F172A', margin: 0 }}>
+                                फ़िल्टर विकल्प
+                                {activeFilterCount > 0 && (
+                                    <span style={{
+                                        background: '#2563EB',
+                                        color: 'white',
+                                        padding: '2px 9px',
+                                        borderRadius: '12px',
+                                        fontSize: '11px',
+                                        fontWeight: '800',
+                                        boxShadow: '0 2px 6px rgba(37,99,235,0.3)'
+                                    }}>
+                                        {activeFilterCount} सक्रिय
+                                    </span>
+                                )}
+                                {isOfflineMode && (
+                                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px', background: '#FEF2F2', color: '#B91C1C', padding: '2px 7px', borderRadius: '12px', fontSize: '10px', fontWeight: '800' }}>
+                                        <WifiOff size={10} /> Offline
+                                    </span>
+                                )}
+                            </h3>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            {activeFilterCount > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleClearFilters(e);
+                                    }}
+                                    style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '4px',
+                                        padding: '5px 12px',
+                                        borderRadius: '10px',
+                                        border: '1px solid #FECACA',
+                                        background: '#FEF2F2',
+                                        color: '#DC2626',
+                                        fontSize: '11px',
+                                        fontWeight: '800',
+                                        cursor: 'pointer'
+                                    }}
                                 >
-                                    <option value="ALL">पक्ष लेयर (सभी)</option>
-                                    <option value="BOTH">👥 दोनों (पार्टी + प्रत्याशी)</option>
-                                    <option value="PARTY">🟢 केवल पार्टी समर्थक</option>
-                                    <option value="CANDIDATE">🔵 केवल प्रत्याशी समर्थक</option>
-                                </StyledSelect>
+                                    <X size={12} /> साफ़ करें
+                                </button>
                             )}
-
-                            {/* Dynamic Sub-Filter when Oppose selected */}
-                            {filters.status === 'Oppose' && (
-                                <>
-                                    <StyledSelect
-                                        name="supportSubLayer"
-                                        value={filters.supportSubLayer || 'ALL'}
-                                        onChange={handleFilterChange}
-                                    >
-                                        <option value="ALL">विपक्ष लेयर (सभी)</option>
-                                        <option value="BOTH">👥 दोनों विरोधी</option>
-                                        <option value="PARTY">🔴 केवल पार्टी विरोधी</option>
-                                        <option value="CANDIDATE">🟠 केवल प्रत्याशी विरोधी</option>
-                                    </StyledSelect>
-
-                                    <StyledSelect
-                                        name="votedPartyId"
-                                        value={filters.votedPartyId || 'सभी पार्टियां'}
-                                        onChange={handleFilterChange}
-                                    >
-                                        <option value="सभी पार्टियां">विपक्षी पार्टी समर्थक (सभी)</option>
-                                        {(options.parties && options.parties.length > 0 ? options.parties : DEFAULT_OPPOSITION_PARTIES).map((p: any) => (
-                                            <option key={p.id} value={String(p.id)}>{p.name}</option>
-                                        ))}
-                                    </StyledSelect>
-                                </>
-                            )}
-
-                            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', gridColumn: isMobile ? 'span 1' : 'span 2', alignItems: 'center' }}>
-                                <ToggleCheck name="isHead" checked={filters.isHead} onChange={handleFilterChange} label={t.head} icon="👑" />
-                                <ToggleCheck name="isPwD" checked={filters.isPwD} onChange={handleFilterChange} label="दिव्यांग (PwD)" icon="♿" />
-                                <ToggleCheck name="isOutstation" checked={filters.isOutstation} onChange={handleFilterChange} label="प्रवासी" icon="✈️" />
-                                <ToggleCheck name="isInfluencer" checked={filters.isInfluencer} onChange={handleFilterChange} label="इन्फ्लुएंसर" icon="🌟" />
-                                <ToggleCheck name="needsPickup" checked={filters.needsPickup} onChange={handleFilterChange} label="पिकअप आवश्यक" icon="🚐" />
+                            <div style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '6px',
+                                padding: '6px 12px',
+                                background: 'white',
+                                borderRadius: '20px',
+                                boxShadow: '0 2px 6px rgba(0,0,0,0.06)',
+                                fontSize: '12px',
+                                fontWeight: '700',
+                                color: '#475569'
+                            }}>
+                                <span>{isFilterExpanded ? 'छिपाएं' : 'दिखाएं'}</span>
+                                {isFilterExpanded ? <ChevronUp size={15} color="#475569" /> : <ChevronDown size={15} color="#475569" />}
                             </div>
                         </div>
                     </div>
-                )}
+
+                    {/* 🎛️ Filter Content Section (Tactile 3D Clay Cards) */}
+                    {isFilterExpanded && (
+                        <div style={{ marginTop: '14px', animation: 'fadeIn 0.22s ease' }}>
+                            {/* 14 Unified Tactile Clay Cards Grid */}
+                            <div style={{
+                                display: 'grid',
+                                gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(7, 1fr)',
+                                gap: isMobile ? '8px' : '10px'
+                            }}>
+                                {/* 1. बूथ (Booth Number) */}
+                                <ClayFilterCard
+                                    id="booth"
+                                    title="बूथ"
+                                    icon={<Building2 size={isMobile ? 18 : 22} color="#0284C7" strokeWidth={2.4} />}
+                                    dishBg="linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%)"
+                                    accentColor="#0284C7"
+                                    accentBorder="#38BDF8"
+                                    shadowColor="rgba(2, 132, 199, 0.22)"
+                                    isActive={Boolean(filters.booth && filters.booth !== 'सभी बूथ')}
+                                    activeLabel={filters.booth && filters.booth !== 'सभी बूथ' ? `बूथ ${filters.booth}` : ''}
+                                    options={[
+                                        { label: 'सभी बूथ', value: 'सभी बूथ' },
+                                        ...availableBooths.map((b: any) => {
+                                            const num = typeof b === 'object' ? b.number : b;
+                                            return { label: `बूथ ${num}`, value: String(num) };
+                                        })
+                                    ]}
+                                    selectedValue={filters.booth}
+                                    onSelect={(val: any) => setFilters(prev => ({ ...prev, booth: val, page: 1 }))}
+                                    searchPlaceholder="बूथ संख्या खोजें..."
+                                    openDropdownId={openDropdownId}
+                                    setOpenDropdownId={setOpenDropdownId}
+                                    isMobile={isMobile}
+                                />
+
+                                {/* 2. बूथ नाम (Booth Name) */}
+                                <ClayFilterCard
+                                    id="boothName"
+                                    title="बूथ नाम"
+                                    icon={<Building2 size={isMobile ? 18 : 22} color="#0284C7" strokeWidth={2.4} />}
+                                    dishBg="linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%)"
+                                    accentColor="#0284C7"
+                                    accentBorder="#38BDF8"
+                                    shadowColor="rgba(2, 132, 199, 0.22)"
+                                    isActive={Boolean(filters.boothName && filters.boothName !== 'सभी बूथ नाम')}
+                                    activeLabel={filters.boothName}
+                                    options={[
+                                        { label: 'सभी बूथ नाम', value: 'सभी बूथ नाम' },
+                                        ...availableBooths.map((b: any) => {
+                                            const rawName = typeof b === 'object' ? b.name : b;
+                                            const nameClean = (rawName || '').replace(/^(?:भाग|बूथ|Booth)\s*\d+\s*[\-\:]\s*/i, '').trim();
+                                            return nameClean ? { label: nameClean, value: nameClean } : null;
+                                        }).filter(Boolean)
+                                    ]}
+                                    selectedValue={filters.boothName}
+                                    onSelect={(val: any) => setFilters(prev => ({ ...prev, boothName: val, page: 1 }))}
+                                    searchPlaceholder="बूथ नाम खोजें..."
+                                    openDropdownId={openDropdownId}
+                                    setOpenDropdownId={setOpenDropdownId}
+                                    isMobile={isMobile}
+                                />
+
+                                {/* 3. गांव / वार्ड (Village / Ward) */}
+                                <ClayFilterCard
+                                    id="village"
+                                    title="गांव / वार्ड"
+                                    icon={<Home size={isMobile ? 18 : 22} color="#059669" strokeWidth={2.4} />}
+                                    dishBg="linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%)"
+                                    accentColor="#059669"
+                                    accentBorder="#34D399"
+                                    shadowColor="rgba(5, 150, 105, 0.22)"
+                                    isActive={Boolean(filters.village && filters.village !== 'सभी गांव' && filters.village !== 'सभी गांव / वार्ड')}
+                                    activeLabel={filters.village}
+                                    options={['सभी गांव / वार्ड', ...availableVillages].map(v => ({ label: v, value: v }))}
+                                    selectedValue={filters.village}
+                                    onSelect={(val: any) => setFilters(prev => ({ ...prev, village: val, page: 1 }))}
+                                    searchPlaceholder="गांव / वार्ड खोजें..."
+                                    openDropdownId={openDropdownId}
+                                    setOpenDropdownId={setOpenDropdownId}
+                                    isMobile={isMobile}
+                                />
+
+                                {/* 4. धर्म (Religion) */}
+                                <ClayFilterCard
+                                    id="religion"
+                                    title="धर्म"
+                                    icon={<Sparkles size={isMobile ? 18 : 22} color="#D97706" strokeWidth={2.4} />}
+                                    dishBg="linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%)"
+                                    accentColor="#D97706"
+                                    accentBorder="#FBBF24"
+                                    shadowColor="rgba(217, 119, 6, 0.22)"
+                                    isActive={Boolean(filters.religion && filters.religion !== 'सभी धर्म')}
+                                    activeLabel={filters.religion}
+                                    options={['सभी धर्म', 'हिंदू', 'मुस्लिम', 'सिख', 'ईसाई', 'जैन', 'बौद्ध', 'अन्य'].map(r => ({ label: r, value: r }))}
+                                    selectedValue={filters.religion}
+                                    onSelect={(val: any) => setFilters(prev => ({ ...prev, religion: val, page: 1 }))}
+                                    searchPlaceholder="धर्म खोजें..."
+                                    openDropdownId={openDropdownId}
+                                    setOpenDropdownId={setOpenDropdownId}
+                                    isMobile={isMobile}
+                                />
+
+                                {/* 5. वर्ग (Category) */}
+                                <ClayFilterCard
+                                    id="category"
+                                    title="वर्ग"
+                                    icon={<Layers size={isMobile ? 18 : 22} color="#7C3AED" strokeWidth={2.4} />}
+                                    dishBg="linear-gradient(135deg, #EDE9FE 0%, #DDD6FE 100%)"
+                                    accentColor="#7C3AED"
+                                    accentBorder="#A78BFA"
+                                    shadowColor="rgba(124, 58, 237, 0.22)"
+                                    isActive={Boolean(filters.casteCategory && filters.casteCategory !== 'सभी वर्ग')}
+                                    activeLabel={filters.casteCategory}
+                                    options={['सभी वर्ग', 'सामान्य (General)', 'ओबीसी (OBC)', 'ईबीसी (EBC)', 'एससी (SC)', 'एसटी (ST)', 'अल्पसंख्यक (Minority)'].map(c => ({ label: c, value: c }))}
+                                    selectedValue={filters.casteCategory}
+                                    onSelect={(val: any) => setFilters(prev => ({ ...prev, casteCategory: val, caste: 'सभी जाति', page: 1 }))}
+                                    searchPlaceholder="वर्ग खोजें..."
+                                    openDropdownId={openDropdownId}
+                                    setOpenDropdownId={setOpenDropdownId}
+                                    isMobile={isMobile}
+                                />
+
+                                {/* 6. जाति (Caste) */}
+                                <ClayFilterCard
+                                    id="caste"
+                                    title="जाति"
+                                    icon={<Users size={isMobile ? 18 : 22} color="#9333EA" strokeWidth={2.4} />}
+                                    dishBg="linear-gradient(135deg, #F3E8FF 0%, #E9D5FF 100%)"
+                                    accentColor="#9333EA"
+                                    accentBorder="#C084FC"
+                                    shadowColor="rgba(147, 51, 234, 0.22)"
+                                    isActive={Boolean(filters.caste && filters.caste !== 'सभी जाति')}
+                                    activeLabel={filters.caste}
+                                    options={[
+                                        { label: 'सभी जाति', value: 'सभी जाति' },
+                                        ...filteredCastes.map((c: string) => ({ label: c, value: c }))
+                                    ]}
+                                    selectedValue={filters.caste}
+                                    onSelect={(val: any) => setFilters(prev => ({ ...prev, caste: val, page: 1 }))}
+                                    searchPlaceholder="जाति खोजें..."
+                                    openDropdownId={openDropdownId}
+                                    setOpenDropdownId={setOpenDropdownId}
+                                    alignRight={!isMobile}
+                                    isMobile={isMobile}
+                                />
+
+                                {/* 7. उपजाति (Sub-Caste) */}
+                                <ClayFilterCard
+                                    id="subCaste"
+                                    title="उपजाति"
+                                    icon={<Network size={isMobile ? 18 : 22} color="#6366F1" strokeWidth={2.4} />}
+                                    dishBg="linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%)"
+                                    accentColor="#6366F1"
+                                    accentBorder="#818CF8"
+                                    shadowColor="rgba(99, 102, 241, 0.22)"
+                                    isActive={Boolean(filters.subCaste && filters.subCaste !== 'सभी उपजाति')}
+                                    activeLabel={filters.subCaste}
+                                    options={['सभी उपजाति', ...availableSubCastes].map(s => ({ label: s, value: s }))}
+                                    selectedValue={filters.subCaste}
+                                    onSelect={(val: any) => setFilters(prev => ({ ...prev, subCaste: val, page: 1 }))}
+                                    searchPlaceholder="उपजाति / उपनाम खोजें..."
+                                    openDropdownId={openDropdownId}
+                                    setOpenDropdownId={setOpenDropdownId}
+                                    alignRight={true}
+                                    isMobile={isMobile}
+                                />
+
+                                {/* 8. परिवार साइज़ (Family Size) */}
+                                <ClayFilterCard
+                                    id="family"
+                                    title="परिवार"
+                                    icon={<Users size={isMobile ? 18 : 22} color="#0D9488" strokeWidth={2.4} />}
+                                    dishBg="linear-gradient(135deg, #CCFBF1 0%, #99F6E4 100%)"
+                                    accentColor="#0D9488"
+                                    accentBorder="#2DD4BF"
+                                    shadowColor="rgba(13, 148, 136, 0.22)"
+                                    isActive={Boolean(filters.familySize && filters.familySize !== 'सभी परिवार')}
+                                    activeLabel={filters.familySize === '1-3' ? 'छोटा (1-3)' : filters.familySize === '4-6' ? 'मध्यम (4-6)' : filters.familySize === '7+' ? 'बड़ा (7+)' : filters.familySize}
+                                    options={[
+                                        { label: 'सभी परिवार साइज़', value: 'सभी परिवार' },
+                                        { label: 'छोटा (1-3 सदस्य)', value: '1-3' },
+                                        { label: 'मध्यम (4-6 सदस्य)', value: '4-6' },
+                                        { label: 'बड़ा (7+ सदस्य)', value: '7+' }
+                                    ]}
+                                    selectedValue={filters.familySize}
+                                    onSelect={(val: any) => setFilters(prev => ({ ...prev, familySize: val, page: 1 }))}
+                                    searchPlaceholder="परिवार साइज़ खोजें..."
+                                    openDropdownId={openDropdownId}
+                                    setOpenDropdownId={setOpenDropdownId}
+                                    isMobile={isMobile}
+                                />
+
+                                {/* 9. आयु (Age) */}
+                                <ClayFilterCard
+                                    id="age"
+                                    title="आयु"
+                                    icon={<Cake size={isMobile ? 18 : 22} color="#F59E0B" strokeWidth={2.4} />}
+                                    dishBg="linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%)"
+                                    accentColor="#F59E0B"
+                                    accentBorder="#FCD34D"
+                                    shadowColor="rgba(245, 158, 11, 0.22)"
+                                    isActive={Boolean(filters.ageFilter && filters.ageFilter !== 'सभी आयु')}
+                                    activeLabel={filters.ageFilter === '18-24' ? '18-24' : filters.ageFilter === '25-35' ? '25-35' : filters.ageFilter === '36-60' ? '36-60' : filters.ageFilter === '60+' ? '60+' : filters.ageFilter}
+                                    options={[
+                                        { label: 'सभी आयु वर्ग', value: 'सभी आयु' },
+                                        { label: '18-24 वर्ष (नौजवान)', value: '18-24' },
+                                        { label: '25-35 वर्ष (युवा)', value: '25-35' },
+                                        { label: '36-60 वर्ष (मध्यम)', value: '36-60' },
+                                        { label: '60+ वर्ष (वरिष्ठ)', value: '60+' }
+                                    ]}
+                                    selectedValue={filters.ageFilter}
+                                    onSelect={(val: any) => setFilters(prev => ({ ...prev, ageFilter: val, page: 1 }))}
+                                    searchPlaceholder="आयु वर्ग खोजें..."
+                                    openDropdownId={openDropdownId}
+                                    setOpenDropdownId={setOpenDropdownId}
+                                    isMobile={isMobile}
+                                />
+
+                                {/* 10. लिंग (Gender) */}
+                                <ClayFilterCard
+                                    id="gender"
+                                    title="लिंग"
+                                    icon={<User size={isMobile ? 18 : 22} color="#E11D48" strokeWidth={2.4} />}
+                                    dishBg="linear-gradient(135deg, #FFE4E6 0%, #FECDD3 100%)"
+                                    accentColor="#E11D48"
+                                    accentBorder="#FB7185"
+                                    shadowColor="rgba(225, 29, 72, 0.22)"
+                                    isActive={Boolean(filters.gender && filters.gender !== 'सभी')}
+                                    activeLabel={filters.gender === 'M' ? 'पुरुष' : filters.gender === 'F' ? 'महिला' : filters.gender === 'O' ? 'अन्य' : ''}
+                                    options={[
+                                        { label: 'सभी लिंग', value: 'सभी' },
+                                        { label: 'पुरुष (Male)', value: 'M' },
+                                        { label: 'महिला (Female)', value: 'F' },
+                                        { label: 'अन्य (Other)', value: 'O' }
+                                    ]}
+                                    selectedValue={filters.gender}
+                                    onSelect={(val: any) => setFilters(prev => ({ ...prev, gender: val, page: 1 }))}
+                                    searchPlaceholder="लिंग खोजें..."
+                                    openDropdownId={openDropdownId}
+                                    setOpenDropdownId={setOpenDropdownId}
+                                    isMobile={isMobile}
+                                />
+
+                                {/* 11. संपर्क (Contact Status) */}
+                                <ClayFilterCard
+                                    id="contact"
+                                    title="संपर्क"
+                                    icon={<PhoneCall size={isMobile ? 18 : 22} color="#16A34A" strokeWidth={2.4} />}
+                                    dishBg="linear-gradient(135deg, #DCFCE7 0%, #BBF7D0 100%)"
+                                    accentColor="#16A34A"
+                                    accentBorder="#4ADE80"
+                                    shadowColor="rgba(22, 163, 74, 0.22)"
+                                    isActive={Boolean(filters.contactStatus && filters.contactStatus !== 'सभी')}
+                                    activeLabel={filters.contactStatus === 'Contacted' ? 'संपर्कित' : filters.contactStatus === 'Pending' ? 'बाकी' : ''}
+                                    options={[
+                                        { label: 'सभी संपर्क स्थिति', value: 'सभी' },
+                                        { label: '🟢 संपर्कित (Contacted)', value: 'Contacted' },
+                                        { label: '⏳ संपर्क बाकी (Pending)', value: 'Pending' }
+                                    ]}
+                                    selectedValue={filters.contactStatus}
+                                    onSelect={(val: any) => setFilters(prev => ({ ...prev, contactStatus: val, page: 1 }))}
+                                    searchPlaceholder="संपर्क स्थिति खोजें..."
+                                    openDropdownId={openDropdownId}
+                                    setOpenDropdownId={setOpenDropdownId}
+                                    isMobile={isMobile}
+                                />
+
+                                {/* 12. पिछला मतदान (Past Vote) */}
+                                <ClayFilterCard
+                                    id="pastVote"
+                                    title="पिछला मतदान"
+                                    icon={<Vote size={isMobile ? 18 : 22} color="#DC2626" strokeWidth={2.4} />}
+                                    dishBg="linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%)"
+                                    accentColor="#DC2626"
+                                    accentBorder="#F87171"
+                                    shadowColor="rgba(220, 38, 38, 0.22)"
+                                    isActive={Boolean(filters.predictedPastVote && filters.predictedPastVote !== 'सभी')}
+                                    activeLabel={filters.predictedPastVote}
+                                    options={[
+                                        { label: 'सभी पिछला मतदान', value: 'सभी' },
+                                        { label: '🔴 सपा (SP) संभावित', value: 'SP' },
+                                        { label: '🟠 भाजपा (BJP) संभावित', value: 'BJP' },
+                                        { label: '🔵 बसपा (BSP) संभावित', value: 'BSP' },
+                                        { label: '🟢 कांग्रेस (INC) संभावित', value: 'INC' },
+                                        { label: '⚪ स्विंग / तटस्थ', value: 'SWING' }
+                                    ]}
+                                    selectedValue={filters.predictedPastVote}
+                                    onSelect={(val: any) => setFilters(prev => ({ ...prev, predictedPastVote: val, page: 1 }))}
+                                    searchPlaceholder="पिछला मतदान खोजें..."
+                                    openDropdownId={openDropdownId}
+                                    setOpenDropdownId={setOpenDropdownId}
+                                    alignRight={!isMobile}
+                                    isMobile={isMobile}
+                                />
+
+                                {/* 13. समर्थन (Support Status) */}
+                                <ClayFilterCard
+                                    id="status"
+                                    title="समर्थन"
+                                    icon={<Heart size={isMobile ? 18 : 22} color="#16A34A" strokeWidth={2.4} fill="#16A34A" fillOpacity={0.2} />}
+                                    dishBg="linear-gradient(135deg, #DCFCE7 0%, #86EFAC 100%)"
+                                    accentColor="#16A34A"
+                                    accentBorder="#4ADE80"
+                                    shadowColor="rgba(22, 163, 74, 0.22)"
+                                    isActive={Boolean(filters.status && filters.status !== 'सभी स्थिति')}
+                                    activeLabel={filters.status === 'Support' ? 'पक्ष' : filters.status === 'Neutral' ? 'न्यूट्रल' : filters.status === 'Oppose' ? 'विपक्ष' : ''}
+                                    options={[
+                                        { label: 'सभी समर्थन स्थिति', value: 'सभी स्थिति' },
+                                        { label: '🟢 पक्ष (Support)', value: 'Support' },
+                                        { label: '⚪ न्यूट्रल (Neutral)', value: 'Neutral' },
+                                        { label: '🔴 विपक्ष (Oppose)', value: 'Oppose' }
+                                    ]}
+                                    selectedValue={filters.status}
+                                    onSelect={(val: any) => setFilters(prev => ({ ...prev, status: val, supportSubLayer: 'ALL', votedPartyId: '', page: 1 }))}
+                                    searchPlaceholder="समर्थन स्थिति खोजें..."
+                                    openDropdownId={openDropdownId}
+                                    setOpenDropdownId={setOpenDropdownId}
+                                    alignRight={true}
+                                    isMobile={isMobile}
+                                />
+
+                                {/* 14. मुखिया (Head of Family) */}
+                                <ClayFilterCard
+                                    id="mukhia"
+                                    title="मुखिया"
+                                    icon={<Crown size={isMobile ? 18 : 22} color="#EA580C" strokeWidth={2.4} fill="#EA580C" fillOpacity={0.2} />}
+                                    dishBg="linear-gradient(135deg, #FFEDD5 0%, #FED7AA 100%)"
+                                    accentColor="#EA580C"
+                                    accentBorder="#FB923C"
+                                    shadowColor="rgba(234, 88, 12, 0.22)"
+                                    isActive={Boolean(filters.isHead)}
+                                    activeLabel={filters.isHead ? 'मुखिया' : ''}
+                                    options={[
+                                        { label: 'सभी मतदाता', value: false },
+                                        { label: '👑 केवल परिवार मुखिया (Head of Family)', value: true }
+                                    ]}
+                                    selectedValue={filters.isHead}
+                                    onSelect={(val: any) => setFilters(prev => ({ ...prev, isHead: Boolean(val), page: 1 }))}
+                                    searchPlaceholder="मुखिया फ़िल्टर..."
+                                    openDropdownId={openDropdownId}
+                                    setOpenDropdownId={setOpenDropdownId}
+                                    alignRight={true}
+                                    isMobile={isMobile}
+                                />
+                            </div>
+
+                            {/* Dynamic Sublayer: Support Layer Options */}
+                            {filters.status === 'Support' && (
+                                <div style={{
+                                    marginTop: '12px',
+                                    background: '#F0FDF4',
+                                    padding: '10px 14px',
+                                    borderRadius: '14px',
+                                    border: '1px solid #BBF7D0',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '10px',
+                                    flexWrap: 'wrap'
+                                }}>
+                                    <span style={{ fontSize: '12px', fontWeight: '800', color: '#166534' }}>
+                                        पक्ष लेयर:
+                                    </span>
+                                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                                        {[
+                                            { val: 'ALL', label: 'सभी पक्ष समर्थक' },
+                                            { val: 'BOTH', label: '👥 दोनों (पार्टी + प्रत्याशी)' },
+                                            { val: 'PARTY', label: '🟢 केवल पार्टी समर्थक' },
+                                            { val: 'CANDIDATE', label: '🔵 केवल प्रत्याशी समर्थक' }
+                                        ].map(sub => (
+                                            <button
+                                                key={sub.val}
+                                                type="button"
+                                                onClick={() => setFilters(prev => ({ ...prev, supportSubLayer: sub.val, page: 1 }))}
+                                                style={{
+                                                    padding: '5px 10px',
+                                                    borderRadius: '8px',
+                                                    fontSize: '11px',
+                                                    fontWeight: '800',
+                                                    cursor: 'pointer',
+                                                    border: (filters.supportSubLayer || 'ALL') === sub.val ? '1.5px solid #16A34A' : '1px solid #CBD5E1',
+                                                    background: (filters.supportSubLayer || 'ALL') === sub.val ? '#DCFCE7' : '#FFFFFF',
+                                                    color: (filters.supportSubLayer || 'ALL') === sub.val ? '#15803D' : '#334155'
+                                                }}
+                                            >
+                                                {sub.label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Dynamic Sublayer: Oppose Layer & Opposition Party Selection */}
+                            {filters.status === 'Oppose' && (
+                                <div style={{
+                                    marginTop: '12px',
+                                    background: '#FEF2F2',
+                                    padding: '10px 14px',
+                                    borderRadius: '14px',
+                                    border: '1px solid #FECACA',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: '8px'
+                                }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                        <span style={{ fontSize: '12px', fontWeight: '800', color: '#991B1B' }}>
+                                            विपक्ष लेयर:
+                                        </span>
+                                        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                                            {[
+                                                { val: 'ALL', label: 'सभी विरोधी' },
+                                                { val: 'BOTH', label: '👥 दोनों विरोधी' },
+                                                { val: 'PARTY', label: '🔴 केवल पार्टी विरोधी' },
+                                                { val: 'CANDIDATE', label: '🟠 केवल प्रत्याशी विरोधी' }
+                                            ].map(sub => (
+                                                <button
+                                                    key={sub.val}
+                                                    type="button"
+                                                    onClick={() => setFilters(prev => ({ ...prev, supportSubLayer: sub.val, page: 1 }))}
+                                                    style={{
+                                                        padding: '5px 10px',
+                                                        borderRadius: '8px',
+                                                        fontSize: '11px',
+                                                        fontWeight: '800',
+                                                        cursor: 'pointer',
+                                                        border: (filters.supportSubLayer || 'ALL') === sub.val ? '1.5px solid #DC2626' : '1px solid #CBD5E1',
+                                                        background: (filters.supportSubLayer || 'ALL') === sub.val ? '#FEE2E2' : '#FFFFFF',
+                                                        color: (filters.supportSubLayer || 'ALL') === sub.val ? '#B91C1C' : '#334155'
+                                                    }}
+                                                >
+                                                    {sub.label}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Quick Special Toggle Pills Bar */}
+                            <div style={{
+                                display: 'flex',
+                                gap: '8px',
+                                flexWrap: 'wrap',
+                                alignItems: 'center',
+                                marginTop: '12px',
+                                paddingTop: '10px',
+                                borderTop: '1px solid #F1F5F9'
+                            }}>
+                                <span style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', marginRight: '4px' }}>त्वरित फ़िल्टर:</span>
+                                <ToggleCheck name="isPwD" checked={filters.isPwD} onChange={handleFilterChange} label="♿ दिव्यांग" icon="" />
+                                <ToggleCheck name="isOutstation" checked={filters.isOutstation} onChange={handleFilterChange} label="✈️ प्रवासी" icon="" />
+                                <ToggleCheck name="isInfluencer" checked={filters.isInfluencer} onChange={handleFilterChange} label="🌟 इन्फ्लुएंसर" icon="" />
+                                <ToggleCheck name="needsPickup" checked={filters.needsPickup} onChange={handleFilterChange} label="🚐 पिकअप आवश्यक" icon="" />
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 {/* 3. TAB CONTENT VIEWS */}
