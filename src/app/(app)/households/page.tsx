@@ -6,14 +6,17 @@ import { getHouseholds, getHouseholdDetails, recordHouseholdVisit } from '@/app/
 import { 
     Home, Users, MapPin, CheckCircle2, AlertCircle, Clock, 
     Search, Filter, Plus, ChevronRight, Phone, Calendar, 
-    Compass, ArrowUpRight, Check, X, ShieldAlert, Loader2, Sparkles, SlidersHorizontal, ArrowUpDown
+    Compass, ArrowUpRight, Check, X, ShieldAlert, Loader2, Sparkles, SlidersHorizontal, ArrowUpDown,
+    Building2, Layers, Cake
 } from 'lucide-react';
+import ClayFilterCard from '@/components/common/ClayFilterCard';
 
 export default function HouseholdsPage() {
     const [households, setHouseholds] = useState<any[]>([]);
     const [stats, setStats] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const [options, setOptions] = useState<{ booths: number[]; villages: string[] }>({ booths: [], villages: [] });
+    const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
     
     // Filters & Sorting State
     const [search, setSearch] = useState('');
@@ -285,99 +288,201 @@ export default function HouseholdsPage() {
                     </div>
                 </div>
 
-                {/* Dropdown Filters Row */}
-                <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(6, 1fr)', gap: '10px' }}>
+                {/* 3D Clay Filter Cards Row */}
+                <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(6, 1fr)', gap: '10px' }}>
                     
-                    {/* Booth Filter */}
-                    <div>
-                        <label style={{ fontSize: '11px', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '4px' }}>बूथ (Booth)</label>
-                        <select
-                            value={boothFilter}
-                            onChange={(e) => { setBoothFilter(e.target.value); setPage(1); }}
-                            style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12px', fontWeight: 700, background: 'white' }}
-                        >
-                            <option value="ALL">सभी बूथ ({options.booths.length || 10})</option>
-                            {(options.booths.length > 0 ? options.booths : [1,2,3,4,5,6,7,8,9,10]).map(b => (
-                                <option key={b} value={String(b)}>बूथ #{b}</option>
-                            ))}
-                        </select>
-                    </div>
+                    {/* 1. Booth Filter */}
+                    <ClayFilterCard
+                        id="booth"
+                        title="बूथ"
+                        icon={<Building2 size={isMobile ? 18 : 20} color="#0284C7" strokeWidth={2.4} />}
+                        dishBg="linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%)"
+                        accentColor="#0284C7"
+                        accentBorder="#38BDF8"
+                        shadowColor="rgba(2, 132, 199, 0.22)"
+                        isActive={boothFilter !== 'ALL'}
+                        activeLabel={boothFilter !== 'ALL' ? `बूथ #${boothFilter}` : ''}
+                        defaultSubtitle="बूथ चुनें ⌄"
+                        options={[
+                            { label: `सभी बूथ (${options.booths.length || 10})`, value: 'ALL' },
+                            ...(options.booths.length > 0 ? options.booths : [1,2,3,4,5,6,7,8,9,10]).map(b => ({
+                                label: `बूथ #${b}`,
+                                value: String(b)
+                            }))
+                        ]}
+                        selectedValue={boothFilter}
+                        onSelect={(val: any) => { setBoothFilter(val); setPage(1); }}
+                        searchable={true}
+                        searchPlaceholder="बूथ संख्या खोजें..."
+                        openDropdownId={openDropdownId}
+                        setOpenDropdownId={setOpenDropdownId}
+                        isMobile={isMobile}
+                    />
 
-                    {/* Village / Ward Filter */}
-                    <div>
-                        <label style={{ fontSize: '11px', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '4px' }}>गांव / वार्ड</label>
-                        <select
-                            value={villageFilter}
-                            onChange={(e) => { setVillageFilter(e.target.value); setPage(1); }}
-                            style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12px', fontWeight: 700, background: 'white' }}
-                        >
-                            <option value="ALL">सभी गांव / वार्ड</option>
-                            {options.villages.map(v => (
-                                <option key={v} value={v}>{v}</option>
-                            ))}
-                        </select>
-                    </div>
+                    {/* 2. Village / Ward Filter */}
+                    <ClayFilterCard
+                        id="village"
+                        title="गांव / वार्ड"
+                        icon={<Home size={isMobile ? 18 : 20} color="#059669" strokeWidth={2.4} />}
+                        dishBg="linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%)"
+                        accentColor="#059669"
+                        accentBorder="#34D399"
+                        shadowColor="rgba(5, 150, 105, 0.22)"
+                        isActive={villageFilter !== 'ALL'}
+                        activeLabel={villageFilter !== 'ALL' ? villageFilter : ''}
+                        defaultSubtitle="गांव चुनें ⌄"
+                        options={[
+                            { label: 'सभी गांव / वार्ड', value: 'ALL' },
+                            ...options.villages.map(v => ({ label: v, value: v }))
+                        ]}
+                        selectedValue={villageFilter}
+                        onSelect={(val: any) => { setVillageFilter(val); setPage(1); }}
+                        searchable={true}
+                        searchPlaceholder="गांव / वार्ड खोजें..."
+                        openDropdownId={openDropdownId}
+                        setOpenDropdownId={setOpenDropdownId}
+                        isMobile={isMobile}
+                    />
 
-                    {/* Caste Category Filter */}
-                    <div>
-                        <label style={{ fontSize: '11px', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '4px' }}>वर्ग (Category)</label>
-                        <select
-                            value={casteCategoryFilter}
-                            onChange={(e) => { setCasteCategoryFilter(e.target.value); setPage(1); }}
-                            style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12px', fontWeight: 700, background: 'white' }}
-                        >
-                            <option value="ALL">सभी वर्ग</option>
-                            <option value="सामान्य">सामान्य (General)</option>
-                            <option value="ओबीसी">ओबीसी (OBC)</option>
-                            <option value="एससी">एससी (SC)</option>
-                            <option value="एसटी">एसटी (ST)</option>
-                            <option value="मुस्लिम">मुस्लिम (Muslim)</option>
-                        </select>
-                    </div>
+                    {/* 3. Caste Category Filter */}
+                    <ClayFilterCard
+                        id="category"
+                        title="वर्ग"
+                        icon={<Layers size={isMobile ? 18 : 20} color="#7C3AED" strokeWidth={2.4} />}
+                        dishBg="linear-gradient(135deg, #EDE9FE 0%, #DDD6FE 100%)"
+                        accentColor="#7C3AED"
+                        accentBorder="#A78BFA"
+                        shadowColor="rgba(124, 58, 237, 0.22)"
+                        isActive={casteCategoryFilter !== 'ALL'}
+                        activeLabel={casteCategoryFilter !== 'ALL' ? casteCategoryFilter : ''}
+                        defaultSubtitle="वर्ग चुनें ⌄"
+                        options={[
+                            { label: 'सभी वर्ग', value: 'ALL' },
+                            { label: 'सामान्य (General)', value: 'सामान्य', color: '#6366F1' },
+                            { label: 'ओबीसी (OBC)', value: 'ओबीसी', color: '#D97706' },
+                            { label: 'एससी (SC)', value: 'एससी', color: '#7C3AED' },
+                            { label: 'एसटी (ST)', value: 'एसटी', color: '#059669' },
+                            { label: 'मुस्लिम (Muslim)', value: 'मुस्लिम', color: '#0284C7' }
+                        ]}
+                        selectedValue={casteCategoryFilter}
+                        onSelect={(val: any) => { setCasteCategoryFilter(val); setPage(1); }}
+                        searchable={false}
+                        openDropdownId={openDropdownId}
+                        setOpenDropdownId={setOpenDropdownId}
+                        isMobile={isMobile}
+                    />
 
-                    {/* Family Size Filter */}
-                    <div>
-                        <label style={{ fontSize: '11px', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '4px' }}>परिवार का आकार</label>
-                        <select
-                            value={familySizeFilter}
-                            onChange={(e) => { setFamilySizeFilter(e.target.value); setPage(1); }}
-                            style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12px', fontWeight: 700, background: 'white' }}
-                        >
-                            <option value="ALL">सभी परिवार</option>
-                            <option value="large">🔥 बड़ा परिवार (7+ वोटर)</option>
-                            <option value="medium">👨‍👩‍👧 मध्यम (4-6 वोटर)</option>
-                            <option value="small">👤 छोटा (1-3 वोटर)</option>
-                        </select>
-                    </div>
+                    {/* 4. Family Size Filter */}
+                    <ClayFilterCard
+                        id="familySize"
+                        title="परिवार"
+                        icon={<Users size={isMobile ? 18 : 20} color="#0D9488" strokeWidth={2.4} />}
+                        dishBg="linear-gradient(135deg, #CCFBF1 0%, #99F6E4 100%)"
+                        accentColor="#0D9488"
+                        accentBorder="#2DD4BF"
+                        shadowColor="rgba(13, 148, 136, 0.22)"
+                        isActive={familySizeFilter !== 'ALL'}
+                        activeLabel={familySizeFilter === 'large' ? 'बड़ा (7+)' : familySizeFilter === 'medium' ? 'मध्यम (4-6)' : familySizeFilter === 'small' ? 'छोटा (1-3)' : ''}
+                        defaultSubtitle="साइज़ चुनें ⌄"
+                        options={[
+                            { label: 'सभी परिवार', value: 'ALL' },
+                            { label: '🔥 बड़ा परिवार (7+ वोटर)', value: 'large', color: '#EF4444' },
+                            { label: '👨‍👩‍👧 मध्यम (4-6 वोटर)', value: 'medium', color: '#2563EB' },
+                            { label: '👤 छोटा (1-3 वोटर)', value: 'small', color: '#0D9488' }
+                        ]}
+                        selectedValue={familySizeFilter}
+                        onSelect={(val: any) => { setFamilySizeFilter(val); setPage(1); }}
+                        searchable={false}
+                        openDropdownId={openDropdownId}
+                        setOpenDropdownId={setOpenDropdownId}
+                        isMobile={isMobile}
+                    />
 
-                    {/* Youth Filter */}
-                    <div>
-                        <label style={{ fontSize: '11px', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '4px' }}>युवा मतदाता (18-35)</label>
-                        <select
-                            value={youthFilter}
-                            onChange={(e) => { setYouthFilter(e.target.value); setPage(1); }}
-                            style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12px', fontWeight: 700, background: 'white' }}
-                        >
-                            <option value="ALL">सभी घर</option>
-                            <option value="youth">⚡ केवल युवा वोटर वाले घर</option>
-                        </select>
-                    </div>
+                    {/* 5. Youth Filter */}
+                    <ClayFilterCard
+                        id="youth"
+                        title="युवा मतदाता"
+                        icon={<Cake size={isMobile ? 18 : 20} color="#F59E0B" strokeWidth={2.4} />}
+                        dishBg="linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%)"
+                        accentColor="#F59E0B"
+                        accentBorder="#FCD34D"
+                        shadowColor="rgba(245, 158, 11, 0.22)"
+                        isActive={youthFilter !== 'ALL'}
+                        activeLabel={youthFilter === 'youth' ? 'युवा घर' : ''}
+                        defaultSubtitle="आयु चुनें ⌄"
+                        options={[
+                            { label: 'सभी घर', value: 'ALL' },
+                            { label: '⚡ केवल युवा वोटर वाले घर (18-35)', value: 'youth', color: '#F59E0B' }
+                        ]}
+                        selectedValue={youthFilter}
+                        onSelect={(val: any) => { setYouthFilter(val); setPage(1); }}
+                        searchable={false}
+                        openDropdownId={openDropdownId}
+                        setOpenDropdownId={setOpenDropdownId}
+                        isMobile={isMobile}
+                    />
 
-                    {/* Visit Status Filter */}
-                    <div>
-                        <label style={{ fontSize: '11px', fontWeight: 800, color: '#475569', display: 'block', marginBottom: '4px' }}>विजिट स्थिति</label>
-                        <select
-                            value={visitFilter}
-                            onChange={(e) => { setVisitFilter(e.target.value); setPage(1); }}
-                            style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '12px', fontWeight: 700, background: 'white' }}
-                        >
-                            <option value="ALL">सभी स्थिति</option>
-                            <option value="Visited">✅ संपर्कित (Visited)</option>
-                            <option value="Pending">⏳ संपर्क बाकी (Pending)</option>
-                        </select>
-                    </div>
+                    {/* 6. Visit Status Filter */}
+                    <ClayFilterCard
+                        id="visit"
+                        title="विजिट स्थिति"
+                        icon={<CheckCircle2 size={isMobile ? 18 : 20} color="#16A34A" strokeWidth={2.4} />}
+                        dishBg="linear-gradient(135deg, #DCFCE7 0%, #BBF7D0 100%)"
+                        accentColor="#16A34A"
+                        accentBorder="#4ADE80"
+                        shadowColor="rgba(22, 163, 74, 0.22)"
+                        isActive={visitFilter !== 'ALL'}
+                        activeLabel={visitFilter === 'Visited' ? 'संपर्कित' : visitFilter === 'Pending' ? 'बाकी' : ''}
+                        defaultSubtitle="स्थिति चुनें ⌄"
+                        options={[
+                            { label: 'सभी स्थिति', value: 'ALL' },
+                            { label: '✅ संपर्कित (Visited)', value: 'Visited', color: '#16A34A' },
+                            { label: '⏳ संपर्क बाकी (Pending)', value: 'Pending', color: '#D97706' }
+                        ]}
+                        selectedValue={visitFilter}
+                        onSelect={(val: any) => { setVisitFilter(val); setPage(1); }}
+                        searchable={false}
+                        openDropdownId={openDropdownId}
+                        setOpenDropdownId={setOpenDropdownId}
+                        alignRight={!isMobile}
+                        isMobile={isMobile}
+                    />
 
                 </div>
+
+                {/* Reset button when any filter active */}
+                {(boothFilter !== 'ALL' || villageFilter !== 'ALL' || casteCategoryFilter !== 'ALL' || familySizeFilter !== 'ALL' || youthFilter !== 'ALL' || visitFilter !== 'ALL' || search) && (
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '10px' }}>
+                        <button
+                            onClick={() => {
+                                setBoothFilter('ALL');
+                                setVillageFilter('ALL');
+                                setCasteCategoryFilter('ALL');
+                                setFamilySizeFilter('ALL');
+                                setYouthFilter('ALL');
+                                setVisitFilter('ALL');
+                                setSearch('');
+                                setPage(1);
+                                setOpenDropdownId(null);
+                            }}
+                            style={{
+                                padding: '6px 14px',
+                                borderRadius: '10px',
+                                border: '1.5px solid #DC2626',
+                                background: '#FFFFFF',
+                                color: '#DC2626',
+                                fontSize: '12px',
+                                fontWeight: '800',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '6px'
+                            }}
+                        >
+                            <X size={13} /> फ़िल्टर साफ़ करें
+                        </button>
+                    </div>
+                )}
 
             </div>
 

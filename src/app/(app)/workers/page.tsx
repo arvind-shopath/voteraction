@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { useSession } from '@/hooks/useSafeSession';
 import { useView } from '@/context/ViewContext';
+import ClayFilterCard from '@/components/common/ClayFilterCard';
 
 export default function WorkersPage() {
     const [workers, setWorkers] = useState<any[]>([]);
@@ -35,6 +36,7 @@ export default function WorkersPage() {
     const [coverage, setCoverage] = useState<any>(null);
     const [assembly, setAssembly] = useState<any>(null);
     const [hasCreativeTeam, setHasCreativeTeam] = useState(false);
+    const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
 
     const [viewMode, setViewMode] = useState<'grid' | 'hierarchy'>('grid');
     const [showAdd, setShowAdd] = useState(false);
@@ -594,24 +596,41 @@ export default function WorkersPage() {
                         </button>
                     </div>
                     {viewMode === 'grid' && (
-                        <div className="mobile-full-width" style={{ position: 'relative' }}>
-                            <select
-                                value={filterType}
-                                onChange={(e) => setFilterType(e.target.value)}
-                                style={{ width: '100%', padding: '12px 16px', paddingRight: '40px', background: 'white', border: '1px solid #E2E8F0', borderRadius: '12px', fontWeight: '700', appearance: 'none', cursor: 'pointer' }}
-                            >
-                                <option value="ALL">सभी वालंटियर्स</option>
-                                {!isBoothManager && (
-                                    <>
-                                        <option value="ELECTION_MANAGER">इलेक्शन मैनेजर</option>
-                                        <option value="SOCIAL_MEDIA_INCHARGE">सोशल मीडिया इंचार्ज</option>
-                                        <option value="BOOTH_MANAGER">बूथ मैनेजर</option>
-                                        <option value="FIELD">ग्राउंड वालंटियर</option>
-                                    </>
-                                )}
-                                <option value="PANNA_PRAMUKH">पन्ना प्रमुख</option>
-                            </select>
-                            <Filter size={16} style={{ position: 'absolute', right: '16px', top: '50%', transform: 'translateY(-50%)', color: '#64748B', pointerEvents: 'none' }} />
+                        <div className="mobile-full-width" style={{ minWidth: '190px' }}>
+                            <ClayFilterCard
+                                id="workerType"
+                                title="कार्यकर्ता पद"
+                                icon={<Users size={18} color="#2563EB" strokeWidth={2.4} />}
+                                dishBg="linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)"
+                                accentColor="#2563EB"
+                                accentBorder="#93C5FD"
+                                shadowColor="rgba(37, 99, 235, 0.22)"
+                                isActive={filterType !== 'ALL'}
+                                activeLabel={
+                                    filterType === 'ELECTION_MANAGER' ? 'इलेक्शन मैनेजर' :
+                                    filterType === 'SOCIAL_MEDIA_INCHARGE' ? 'सोशल मीडिया' :
+                                    filterType === 'BOOTH_MANAGER' ? 'बूथ मैनेजर' :
+                                    filterType === 'FIELD' ? 'ग्राउंड वालंटियर' :
+                                    filterType === 'PANNA_PRAMUKH' ? 'पन्ना प्रमुख' : ''
+                                }
+                                defaultSubtitle="पद चुनें ⌄"
+                                options={[
+                                    { label: 'सभी वालंटियर्स', value: 'ALL' },
+                                    ...(!isBoothManager ? [
+                                        { label: 'इलेक्शन मैनेजर', value: 'ELECTION_MANAGER', color: '#7C3AED' },
+                                        { label: 'सोशल मीडिया इंचार्ज', value: 'SOCIAL_MEDIA_INCHARGE', color: '#EA580C' },
+                                        { label: 'बूथ मैनेजर', value: 'BOOTH_MANAGER', color: '#0284C7' },
+                                        { label: 'ग्राउंड वालंटियर', value: 'FIELD', color: '#059669' },
+                                    ] : []),
+                                    { label: 'पन्ना प्रमुख', value: 'PANNA_PRAMUKH', color: '#D97706' }
+                                ]}
+                                selectedValue={filterType}
+                                onSelect={(val: any) => setFilterType(val)}
+                                searchable={false}
+                                openDropdownId={openDropdownId}
+                                setOpenDropdownId={setOpenDropdownId}
+                                alignRight={true}
+                            />
                         </div>
                     )}
                     {!isBoothManager && (

@@ -9,6 +9,7 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Navigation, Clock, ChevronRight, X, MapPin, Calendar, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { getJansamparkRoutes, createJansamparkRoute, updateJansamparkVisit, getJansamparkSupportStats, getVillageCoverageData } from '@/app/actions/jansampark';
 import Portal from '@/components/Portal';
+import ClayFilterCard from '@/components/common/ClayFilterCard';
 
 /**
  * 👑 ULTRA PREMIUM CANDIDATE VIEW - JANSAMPARK
@@ -21,6 +22,7 @@ export default function CandidateJansamparkView({ assemblyId }: { assemblyId: nu
     const [showCreate, setShowCreate] = useState(false);
     const [editingVisit, setEditingVisit] = useState<any>(null);
     const [loading, setLoading] = useState(true);
+    const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
 
     // ⚡ Instant Cache Hydration (0ms load)
     useEffect(() => {
@@ -385,21 +387,38 @@ export default function CandidateJansamparkView({ assemblyId }: { assemblyId: nu
                             आगामी और पूर्व निर्धारित जनसंपर्क दौरों की पूरी सूची
                         </p>
                     </div>
-                    <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-                        <select
-                            value={routeDateFilter}
-                            onChange={(e) => setRouteDateFilter(e.target.value)}
-                            style={{ padding: '9px 14px', borderRadius: '12px', border: '1.5px solid #CBD5E1', fontSize: '13px', fontWeight: '800', background: 'white', cursor: 'pointer', outline: 'none' }}
-                        >
-                            <option value="All">सभी कार्यक्रम ({routes.length})</option>
-                            <option value="Future">आने वाले</option>
-                            <option value="Today">आज के</option>
-                            <option value="Past">पिछले</option>
-                        </select>
+                    <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+                        <div style={{ minWidth: isMobile ? '160px' : '200px' }}>
+                            <ClayFilterCard
+                                id="routeDate"
+                                title="कार्यक्रम अवधि"
+                                icon={<Calendar size={18} color="#2563EB" strokeWidth={2.4} />}
+                                dishBg="linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)"
+                                accentColor="#2563EB"
+                                accentBorder="#93C5FD"
+                                shadowColor="rgba(37, 99, 235, 0.22)"
+                                isActive={routeDateFilter !== 'All'}
+                                activeLabel={routeDateFilter === 'Future' ? 'आने वाले' : routeDateFilter === 'Today' ? 'आज के' : routeDateFilter === 'Past' ? 'पिछले' : ''}
+                                defaultSubtitle={`सभी (${routes.length}) ⌄`}
+                                options={[
+                                    { label: `सभी कार्यक्रम (${routes.length})`, value: 'All' },
+                                    { label: 'आने वाले (Future)', value: 'Future', color: '#2563EB' },
+                                    { label: 'आज के (Today)', value: 'Today', color: '#16A34A' },
+                                    { label: 'पिछले (Past)', value: 'Past', color: '#64748B' }
+                                ]}
+                                selectedValue={routeDateFilter}
+                                onSelect={(val: any) => setRouteDateFilter(val)}
+                                searchable={false}
+                                openDropdownId={openDropdownId}
+                                setOpenDropdownId={setOpenDropdownId}
+                                alignRight={true}
+                                isMobile={isMobile}
+                            />
+                        </div>
                         <button
                             onClick={() => setShowCreate(true)}
                             style={{
-                                background: '#2563EB', color: 'white', padding: '9px 18px', borderRadius: '12px', border: 'none',
+                                background: '#2563EB', color: 'white', padding: isMobile ? '10px 16px' : '14px 22px', borderRadius: '16px', border: 'none',
                                 fontWeight: '800', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px',
                                 boxShadow: '0 4px 12px rgba(37,99,235,0.25)'
                             }}

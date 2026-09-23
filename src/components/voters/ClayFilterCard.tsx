@@ -170,14 +170,14 @@ export function ClayFilterCard({
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '3px',
-                    padding: '2px 6px',
+                    padding: isActive ? '2px 8px' : '2px 4px',
                     borderRadius: '8px',
-                    fontSize: '10.5px',
+                    fontSize: '11px',
                     fontWeight: isActive ? '800' : '600',
-                    background: isActive ? `${accentColor}15` : '#F1F5F9',
+                    background: isActive ? `${accentColor}15` : 'transparent',
                     color: isActive ? accentColor : '#64748B',
                     border: isActive ? `1px solid ${accentBorder}` : '1px solid transparent',
-                    maxWidth: '94%',
+                    maxWidth: '96%',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
@@ -187,11 +187,12 @@ export function ClayFilterCard({
                         {displaySubtitle}
                     </span>
                     <ChevronDown
-                        size={10}
+                        size={11}
                         style={{
                             transform: isOpen ? 'rotate(180deg)' : 'none',
                             transition: 'transform 0.15s ease',
-                            flexShrink: 0
+                            flexShrink: 0,
+                            opacity: isActive ? 1 : 0.7
                         }}
                     />
                 </div>

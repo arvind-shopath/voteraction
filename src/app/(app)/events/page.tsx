@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSession } from '@/hooks/useSafeSession';
 import { useView } from '@/context/ViewContext';
-import { Calendar, Clock, CheckCircle2, Users, List, Plus, MapPin, Search, Filter, X, ChevronDown, AlertCircle, Edit2, Trash2, UserCheck } from 'lucide-react';
+import { Calendar, Clock, CheckCircle2, Users, List, Plus, MapPin, Search, Filter, X, ChevronDown, AlertCircle, Edit2, Trash2, UserCheck, Tag } from 'lucide-react';
+import ClayFilterCard from '@/components/common/ClayFilterCard';
 import { getEvents, createEvent, updateEvent, deleteEvent, recordEventAttendance } from '@/app/actions/events';
 import { getWorkersInAssembly } from '@/app/actions/worker';
 
@@ -54,159 +55,8 @@ interface FilterOption {
   sublabel?: string;
 }
 
-// ─── ClayFilterCard ──────────────────────────────────────────────────────────
-function ClayFilterCard({
-  label,
-  value,
-  options,
-  onChange,
-  id,
-  openDropdownId,
-  setOpenDropdownId,
-  accentColor = '#2563EB',
-}: {
-  label: string;
-  value: string;
-  options: FilterOption[];
-  onChange: (v: string) => void;
-  id: string;
-  openDropdownId: string | null;
-  setOpenDropdownId: (id: string | null) => void;
-  accentColor?: string;
-}) {
-  const isOpen = openDropdownId === id;
-  const selectedOpt = options.find((o) => o.value === value) || options[0];
 
-  return (
-    <div style={{ position: 'relative', flex: 1, minWidth: '120px' }}>
-      <button
-        onClick={() => setOpenDropdownId(isOpen ? null : id)}
-        style={{
-          width: '100%',
-          padding: '8px 12px',
-          borderRadius: '12px',
-          border: isOpen ? `1.5px solid ${accentColor}` : '1px solid rgba(207, 214, 196, 0.5)',
-          background: 'linear-gradient(145deg, #FFFFFF 0%, #FAF8F5 100%)',
-          boxShadow: isOpen
-            ? `0 0 0 3px ${accentColor}22, 0 8px 20px -4px rgba(90, 75, 60, 0.08)`
-            : '0 6px 14px -3px rgba(90, 75, 60, 0.06), inset 0 2px 2px #FFFFFF',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '8px',
-          cursor: 'pointer',
-          fontSize: '13px',
-          fontWeight: 800,
-          color: value !== 'ALL' ? accentColor : '#334155',
-          transition: 'all 0.15s ease',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', overflow: 'hidden' }}>
-          <span style={{ fontSize: '11px', color: '#64748B', fontWeight: 700, whiteSpace: 'nowrap' }}>
-            {label}:
-          </span>
-          {selectedOpt?.color && (
-            <span
-              style={{
-                width: '8px',
-                height: '8px',
-                borderRadius: '50%',
-                background: selectedOpt.color,
-                flexShrink: 0,
-              }}
-            />
-          )}
-          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {selectedOpt?.label}
-          </span>
-        </div>
-        <ChevronDown
-          size={14}
-          style={{
-            transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-            transition: 'transform 0.2s ease',
-            flexShrink: 0,
-            color: '#64748B',
-          }}
-        />
-      </button>
 
-      {isOpen && (
-        <div
-          style={{
-            position: 'absolute',
-            top: 'calc(100% + 6px)',
-            left: 0,
-            right: 0,
-            background: 'linear-gradient(145deg, #FFFFFF 0%, #FAF8F5 100%)',
-            border: `1.5px solid ${accentColor}33`,
-            borderRadius: '14px',
-            boxShadow: '0 20px 40px -8px rgba(90, 75, 60, 0.18), 0 8px 16px -4px rgba(90, 75, 60, 0.08)',
-            zIndex: 50,
-            overflow: 'hidden',
-            maxHeight: '280px',
-            overflowY: 'auto',
-          }}
-        >
-          {options.map((opt, i) => {
-            const isSelected = opt.value === value;
-            return (
-              <div
-                key={i}
-                onClick={() => {
-                  onChange(opt.value);
-                  setOpenDropdownId(null);
-                }}
-                style={{
-                  padding: '10px 14px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '8px',
-                  cursor: 'pointer',
-                  background: isSelected ? `${accentColor}10` : 'transparent',
-                  borderBottom: i < options.length - 1 ? '1px solid rgba(207, 214, 196, 0.3)' : 'none',
-                  transition: 'background 0.1s ease',
-                }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLDivElement).style.background = isSelected ? `${accentColor}18` : '#F8FAFC';
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLDivElement).style.background = isSelected ? `${accentColor}10` : 'transparent';
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', overflow: 'hidden' }}>
-                  {opt.color && (
-                    <span
-                      style={{
-                        width: '10px',
-                        height: '10px',
-                        borderRadius: '50%',
-                        background: opt.color,
-                        flexShrink: 0,
-                      }}
-                    />
-                  )}
-                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {opt.label}
-                  </span>
-                  {opt.sublabel && (
-                    <span style={{ fontSize: '10px', color: '#64748B', fontWeight: '500' }}>
-                      ({opt.sublabel})
-                    </span>
-                  )}
-                </div>
-                {isSelected && (
-                  <span style={{ fontSize: '13px', fontWeight: '900', color: accentColor }}>✓</span>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
 
 // ─── EventsPage ───────────────────────────────────────────────────────────────
 export default function EventsPage() {
@@ -1143,26 +993,103 @@ export default function EventsPage() {
         </div>
       )}
 
-      {/* ── Filters Row ── */}
+      {/* ── Filters Row (3D Clay Filter Cards Grid) ── */}
       <div
         style={{
           background: 'linear-gradient(145deg, #FFFFFF 0%, #FAF8F5 100%)',
-          padding: '14px 16px',
-          borderRadius: '20px',
+          padding: '16px 18px',
+          borderRadius: '24px',
           border: '1.5px solid rgba(207, 214, 196, 0.45)',
           marginBottom: '20px',
           boxShadow: '0 8px 20px -4px rgba(90, 75, 60, 0.08), inset 0 2px 2px #FFFFFF',
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        <form onSubmit={handleSearchSubmit} style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-          {/* Search */}
-          <div style={{ flex: 2, minWidth: '160px', position: 'relative' }}>
+        {/* 3 Large 3D Clay Filter Cards */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, 1fr)',
+            gap: isMobile ? '10px' : '14px',
+            marginBottom: '16px',
+          }}
+        >
+          {/* 1. गांव / वार्ड */}
+          <ClayFilterCard
+            id="village"
+            title="गांव / वार्ड"
+            icon={<MapPin size={isMobile ? 20 : 22} color="#0D9488" strokeWidth={2.4} />}
+            dishBg="linear-gradient(135deg, #F0FDFA 0%, #CCFBF1 100%)"
+            accentColor="#0D9488"
+            accentBorder="#5EEAD4"
+            shadowColor="rgba(13, 148, 136, 0.22)"
+            isActive={villageFilter !== 'ALL'}
+            activeLabel={villageFilter !== 'ALL' ? villageFilter : ''}
+            defaultSubtitle="गांव / वार्ड चुनें ⌄"
+            options={wardOptions}
+            selectedValue={villageFilter}
+            onSelect={(val: any) => setVillageFilter(val)}
+            searchable={true}
+            searchPlaceholder="वार्ड खोजें..."
+            openDropdownId={openDropdownId}
+            setOpenDropdownId={setOpenDropdownId}
+            isMobile={isMobile}
+          />
+
+          {/* 2. इवेंट प्रकार */}
+          <ClayFilterCard
+            id="type"
+            title="इवेंट प्रकार"
+            icon={<Tag size={isMobile ? 20 : 22} color="#2563EB" strokeWidth={2.4} />}
+            dishBg="linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)"
+            accentColor="#2563EB"
+            accentBorder="#93C5FD"
+            shadowColor="rgba(37, 99, 235, 0.22)"
+            isActive={typeFilter !== 'ALL'}
+            activeLabel={typeOptions.find((t) => t.value === typeFilter)?.label || ''}
+            defaultSubtitle="प्रकार चुनें ⌄"
+            options={typeOptions}
+            selectedValue={typeFilter}
+            onSelect={(val: any) => setTypeFilter(val)}
+            searchable={false}
+            searchPlaceholder="प्रकार खोजें..."
+            openDropdownId={openDropdownId}
+            setOpenDropdownId={setOpenDropdownId}
+            isMobile={isMobile}
+          />
+
+          {/* 3. स्टेटस */}
+          <ClayFilterCard
+            id="status"
+            title="स्टेटस"
+            icon={<CheckCircle2 size={isMobile ? 20 : 22} color="#7C3AED" strokeWidth={2.4} />}
+            dishBg="linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 100%)"
+            accentColor="#7C3AED"
+            accentBorder="#C4B5FD"
+            shadowColor="rgba(124, 58, 237, 0.22)"
+            isActive={statusFilter !== 'ALL'}
+            activeLabel={statusOptions.find((s) => s.value === statusFilter)?.label.split(' ')[0] || ''}
+            defaultSubtitle="स्टेटस चुनें ⌄"
+            options={statusOptions}
+            selectedValue={statusFilter}
+            onSelect={(val: any) => setStatusFilter(val)}
+            searchable={false}
+            searchPlaceholder="स्टेटस खोजें..."
+            openDropdownId={openDropdownId}
+            setOpenDropdownId={setOpenDropdownId}
+            alignRight={!isMobile}
+            isMobile={isMobile}
+          />
+        </div>
+
+        {/* Full-width Search Bar Below Cards */}
+        <form onSubmit={handleSearchSubmit} style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+          <div style={{ flex: 1, position: 'relative' }}>
             <Search
-              size={15}
+              size={16}
               style={{
                 position: 'absolute',
-                left: '10px',
+                left: '14px',
                 top: '50%',
                 transform: 'translateY(-50%)',
                 color: '#94A3B8',
@@ -1172,87 +1099,69 @@ export default function EventsPage() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="इवेंट खोजें..."
+              placeholder="इवेंट नाम, स्थान या जिम्मेदार व्यक्ति से खोजें..."
               style={{
                 width: '100%',
-                padding: '8px 12px 8px 32px',
-                borderRadius: '12px',
-                border: '1px solid rgba(207, 214, 196, 0.5)',
-                background: 'linear-gradient(145deg, #FFFFFF 0%, #FAF8F5 100%)',
-                fontSize: '13px',
+                padding: '11px 14px 11px 42px',
+                borderRadius: '14px',
+                border: '1.5px solid rgba(207, 214, 196, 0.6)',
+                background: '#FFFFFF',
+                fontSize: '13.5px',
                 fontWeight: 600,
-                color: '#334155',
+                color: '#1E293B',
                 outline: 'none',
                 boxSizing: 'border-box',
+                boxShadow: '0 2px 6px rgba(0,0,0,0.03)',
               }}
             />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                style={{
+                  position: 'absolute',
+                  right: '12px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'none',
+                  border: 'none',
+                  color: '#94A3B8',
+                  cursor: 'pointer',
+                }}
+              >
+                <X size={15} />
+              </button>
+            )}
           </div>
 
-          {/* Type filter */}
-          <ClayFilterCard
-            id="type"
-            label="प्रकार"
-            value={typeFilter}
-            options={typeOptions}
-            onChange={setTypeFilter}
-            openDropdownId={openDropdownId}
-            setOpenDropdownId={setOpenDropdownId}
-            accentColor="#2563EB"
-          />
-
-          {/* Status filter */}
-          <ClayFilterCard
-            id="status"
-            label="स्टेटस"
-            value={statusFilter}
-            options={statusOptions}
-            onChange={setStatusFilter}
-            openDropdownId={openDropdownId}
-            setOpenDropdownId={setOpenDropdownId}
-            accentColor="#D97706"
-          />
-
-          {/* Village filter */}
-          <ClayFilterCard
-            id="village"
-            label="गांव/वार्ड"
-            value={villageFilter}
-            options={wardOptions}
-            onChange={setVillageFilter}
-            openDropdownId={openDropdownId}
-            setOpenDropdownId={setOpenDropdownId}
-            accentColor="#047857"
-          />
-
-          {/* Search button */}
           <button
             type="submit"
             style={{
-              padding: '8px 16px',
-              borderRadius: '12px',
+              padding: '11px 22px',
+              borderRadius: '14px',
               border: 'none',
-              background: 'linear-gradient(135deg, #2563EB, #1D4ED8)',
+              background: '#0F172A',
               color: 'white',
-              fontSize: '13px',
+              fontSize: '13.5px',
               fontWeight: 800,
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              boxShadow: '0 4px 10px rgba(37, 99, 235, 0.25)',
+              boxShadow: '0 4px 12px rgba(15, 23, 42, 0.2)',
+              whiteSpace: 'nowrap',
             }}
           >
-            <Search size={14} /> खोजें
+            खोजें
           </button>
 
-          {/* Reset filters */}
           {activeFiltersCount > 0 && (
             <button
               type="button"
               onClick={resetFilters}
               style={{
-                padding: '8px 14px',
-                borderRadius: '12px',
+                padding: '11px 16px',
+                borderRadius: '14px',
                 border: '1.5px solid #DC2626',
                 background: 'white',
                 color: '#DC2626',
@@ -1262,9 +1171,10 @@ export default function EventsPage() {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '6px',
+                whiteSpace: 'nowrap',
               }}
             >
-              <X size={14} /> रीसेट ({activeFiltersCount})
+              <X size={15} /> रीसेट ({activeFiltersCount})
             </button>
           )}
         </form>

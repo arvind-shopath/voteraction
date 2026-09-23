@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { getBooths, createBooth, updateBooth, deleteBooth } from '@/app/actions/booth';
 import { getWorkersInAssembly } from '@/app/actions/worker';
-import { LayoutGrid, List, MapPin, User, CheckCircle2, TrendingUp, Plus, Search, Users, AlertCircle, Edit2, Trash2, X, Phone, Vote, ChevronDown } from 'lucide-react';
+import { LayoutGrid, List, MapPin, User, CheckCircle2, TrendingUp, Plus, Search, Users, AlertCircle, Edit2, Trash2, X, Phone, Vote, ChevronDown, Award, Target, ShieldAlert } from 'lucide-react';
+import ClayFilterCard from '@/components/common/ClayFilterCard';
 import { useSession } from '@/hooks/useSafeSession';
 
 export default function BoothsPage() {
@@ -16,6 +17,7 @@ export default function BoothsPage() {
     const [view, setView] = useState<'grid' | 'list'>('grid');
     const [showAdd, setShowAdd] = useState(false);
     const [editingBooth, setEditingBooth] = useState<any>(null);
+    const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
 
     // Filters & Search
     const [searchTerm, setSearchTerm] = useState('');
@@ -471,153 +473,137 @@ export default function BoothsPage() {
                     />
                 </div>
 
-                {/* 4 Filter Button Pills (Matching exact layout from reference photo) */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', width: '100%' }}>
-                    {/* 1. बूथ श्रेणी फिल्टर */}
-                    <div style={{
-                        position: 'relative',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        background: filters.boothCategory !== 'All' ? '#F0FDF4' : '#FFFFFF',
-                        border: filters.boothCategory !== 'All' ? '1.5px solid #22C55E' : '1.5px solid #CBD5E1',
-                        borderRadius: '16px',
-                        padding: '10px 14px',
-                        boxShadow: filters.boothCategory !== 'All' ? '0 2px 8px rgba(34, 197, 94, 0.15)' : '0 2px 6px rgba(0,0,0,0.03)',
-                        transition: 'all 0.2s ease',
-                        cursor: 'pointer'
-                    }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-                            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: filters.boothCategory !== 'All' ? '#16A34A' : '#94A3B8', flexShrink: 0 }} />
-                            <span style={{ fontSize: '13px', fontWeight: '800', color: '#334155', whiteSpace: 'nowrap' }}>
-                                बूथ श्रेणी फिल्टर:
-                            </span>
-                            <span style={{ fontSize: '13px', fontWeight: '900', color: filters.boothCategory !== 'All' ? '#16A34A' : '#0F172A', whiteSpace: 'nowrap' }}>
-                                {filters.boothCategory === 'All' ? 'ALL' : (filters.boothCategory === 'Strong' ? 'मजबूत (A)' : (filters.boothCategory === 'Medium' ? 'मुकाबला (B)' : 'कमजोर (C)'))}
-                            </span>
-                        </div>
-                        <ChevronDown size={16} color="#64748B" style={{ flexShrink: 0, marginLeft: '6px', pointerEvents: 'none' }} />
-                        <select
-                            value={filters.boothCategory}
-                            onChange={e => setFilters({ ...filters, boothCategory: e.target.value, status: e.target.value })}
-                            style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer', width: '100%', height: '100%' }}
-                        >
-                            <option value="All">ALL (सभी बूथ श्रेणी)</option>
-                            <option value="Strong">मजबूत बूथ (A ग्रेड / &gt;45% वोट)</option>
-                            <option value="Medium">कड़ा मुकाबला (B ग्रेड / 30-45% वोट)</option>
-                            <option value="Weak">कमजोर बूथ (C ग्रेड / &lt;30% वोट)</option>
-                        </select>
-                    </div>
+                {/* 4 3D Clay Filter Cards */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', width: '100%', marginBottom: '10px' }}>
+                    {/* 1. बूथ श्रेणी */}
+                    <ClayFilterCard
+                        id="boothCategory"
+                        title="बूथ श्रेणी"
+                        icon={<Award size={20} color="#D97706" strokeWidth={2.4} />}
+                        dishBg="linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%)"
+                        accentColor="#D97706"
+                        accentBorder="#FBBF24"
+                        shadowColor="rgba(217, 119, 6, 0.22)"
+                        isActive={filters.boothCategory !== 'All'}
+                        activeLabel={filters.boothCategory === 'Strong' ? 'मजबूत (A)' : filters.boothCategory === 'Medium' ? 'मुकाबला (B)' : filters.boothCategory === 'Weak' ? 'कमजोर (C)' : ''}
+                        defaultSubtitle="श्रेणी चुनें ⌄"
+                        options={[
+                            { label: 'ALL (सभी बूथ श्रेणी)', value: 'All' },
+                            { label: 'मजबूत बूथ (A ग्रेड / >45% वोट)', value: 'Strong', color: '#16A34A' },
+                            { label: 'कड़ा मुकाबला (B ग्रेड / 30-45% वोट)', value: 'Medium', color: '#2563EB' },
+                            { label: 'कमजोर बूथ (C ग्रेड / <30% वोट)', value: 'Weak', color: '#DC2626' }
+                        ]}
+                        selectedValue={filters.boothCategory}
+                        onSelect={(val: any) => setFilters(prev => ({ ...prev, boothCategory: val, status: val }))}
+                        searchable={false}
+                        openDropdownId={openDropdownId}
+                        setOpenDropdownId={setOpenDropdownId}
+                    />
 
                     {/* 2. कवरेज स्थिति */}
-                    <div style={{
-                        position: 'relative',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        background: filters.coverageStatus !== 'All' ? '#EFF6FF' : '#FFFFFF',
-                        border: filters.coverageStatus !== 'All' ? '1.5px solid #3B82F6' : '1.5px solid #CBD5E1',
-                        borderRadius: '16px',
-                        padding: '10px 14px',
-                        boxShadow: filters.coverageStatus !== 'All' ? '0 2px 8px rgba(59, 130, 246, 0.15)' : '0 2px 6px rgba(0,0,0,0.03)',
-                        transition: 'all 0.2s ease',
-                        cursor: 'pointer'
-                    }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-                            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: filters.coverageStatus !== 'All' ? '#2563EB' : '#94A3B8', flexShrink: 0 }} />
-                            <span style={{ fontSize: '13px', fontWeight: '800', color: '#334155', whiteSpace: 'nowrap' }}>
-                                कवरेज स्थिति:
-                            </span>
-                            <span style={{ fontSize: '13px', fontWeight: '900', color: filters.coverageStatus !== 'All' ? '#2563EB' : '#0F172A', whiteSpace: 'nowrap' }}>
-                                {filters.coverageStatus === 'All' ? 'ALL' : (filters.coverageStatus === 'High' ? '>50%' : (filters.coverageStatus === 'Medium' ? '20-50%' : (filters.coverageStatus === 'Low' ? '<20%' : '0% शेष')))}
-                            </span>
-                        </div>
-                        <ChevronDown size={16} color="#64748B" style={{ flexShrink: 0, marginLeft: '6px', pointerEvents: 'none' }} />
-                        <select
-                            value={filters.coverageStatus}
-                            onChange={e => setFilters({ ...filters, coverageStatus: e.target.value })}
-                            style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer', width: '100%', height: '100%' }}
-                        >
-                            <option value="All">ALL (सभी कवरेज स्थिति)</option>
-                            <option value="High">&gt;50% उच्च कवरेज</option>
-                            <option value="Medium">20% - 50% मध्यम कवरेज</option>
-                            <option value="Low">&lt;20% कम कवरेज</option>
-                            <option value="Zero">0% सम्पर्क शुरू नहीं</option>
-                        </select>
-                    </div>
+                    <ClayFilterCard
+                        id="coverageStatus"
+                        title="कवरेज स्थिति"
+                        icon={<Target size={20} color="#2563EB" strokeWidth={2.4} />}
+                        dishBg="linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)"
+                        accentColor="#2563EB"
+                        accentBorder="#93C5FD"
+                        shadowColor="rgba(37, 99, 235, 0.22)"
+                        isActive={filters.coverageStatus !== 'All'}
+                        activeLabel={filters.coverageStatus === 'High' ? '>50% उच्च' : filters.coverageStatus === 'Medium' ? '20-50% मध्यम' : filters.coverageStatus === 'Low' ? '<20% कम' : filters.coverageStatus === 'Zero' ? '0% शेष' : ''}
+                        defaultSubtitle="कवरेज चुनें ⌄"
+                        options={[
+                            { label: 'ALL (सभी कवरेज स्थिति)', value: 'All' },
+                            { label: '>50% उच्च कवरेज', value: 'High', color: '#16A34A' },
+                            { label: '20% - 50% मध्यम कवरेज', value: 'Medium', color: '#2563EB' },
+                            { label: '<20% कम कवरेज', value: 'Low', color: '#D97706' },
+                            { label: '0% सम्पर्क शुरू नहीं', value: 'Zero', color: '#DC2626' }
+                        ]}
+                        selectedValue={filters.coverageStatus}
+                        onSelect={(val: any) => setFilters(prev => ({ ...prev, coverageStatus: val }))}
+                        searchable={false}
+                        openDropdownId={openDropdownId}
+                        setOpenDropdownId={setOpenDropdownId}
+                    />
 
                     {/* 3. संवेदनशीलता */}
-                    <div style={{
-                        position: 'relative',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        background: filters.sensitivity !== 'All' ? '#FEF2F2' : '#FFFFFF',
-                        border: filters.sensitivity !== 'All' ? '1.5px solid #EF4444' : '1.5px solid #CBD5E1',
-                        borderRadius: '16px',
-                        padding: '10px 14px',
-                        boxShadow: filters.sensitivity !== 'All' ? '0 2px 8px rgba(239, 68, 68, 0.15)' : '0 2px 6px rgba(0,0,0,0.03)',
-                        transition: 'all 0.2s ease',
-                        cursor: 'pointer'
-                    }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-                            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: filters.sensitivity !== 'All' ? '#DC2626' : '#94A3B8', flexShrink: 0 }} />
-                            <span style={{ fontSize: '13px', fontWeight: '800', color: '#334155', whiteSpace: 'nowrap' }}>
-                                संवेदनशीलता:
-                            </span>
-                            <span style={{ fontSize: '13px', fontWeight: '900', color: filters.sensitivity !== 'All' ? '#DC2626' : '#0F172A', whiteSpace: 'nowrap' }}>
-                                {filters.sensitivity === 'All' ? 'ALL' : (filters.sensitivity === 'Critical' ? 'अतिसंवेदनशील' : (filters.sensitivity === 'Sensitive' ? 'संवेदनशील' : 'सामान्य'))}
-                            </span>
-                        </div>
-                        <ChevronDown size={16} color="#64748B" style={{ flexShrink: 0, marginLeft: '6px', pointerEvents: 'none' }} />
-                        <select
-                            value={filters.sensitivity}
-                            onChange={e => setFilters({ ...filters, sensitivity: e.target.value })}
-                            style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer', width: '100%', height: '100%' }}
-                        >
-                            <option value="All">ALL (सभी संवेदनशीलता)</option>
-                            <option value="Normal">सामान्य बूथ (Normal)</option>
-                            <option value="Sensitive">संवेदनशील बूथ (Sensitive)</option>
-                            <option value="Critical">अतिसंवेदनशील बूथ (Critical / Alert)</option>
-                        </select>
-                    </div>
+                    <ClayFilterCard
+                        id="sensitivity"
+                        title="संवेदनशीलता"
+                        icon={<ShieldAlert size={20} color="#DC2626" strokeWidth={2.4} />}
+                        dishBg="linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%)"
+                        accentColor="#DC2626"
+                        accentBorder="#F87171"
+                        shadowColor="rgba(220, 38, 38, 0.22)"
+                        isActive={filters.sensitivity !== 'All'}
+                        activeLabel={filters.sensitivity === 'Critical' ? 'अतिसंवेदनशील' : filters.sensitivity === 'Sensitive' ? 'संवेदनशील' : filters.sensitivity === 'Normal' ? 'सामान्य' : ''}
+                        defaultSubtitle="संवेदनशीलता चुनें ⌄"
+                        options={[
+                            { label: 'ALL (सभी संवेदनशीलता)', value: 'All' },
+                            { label: 'सामान्य बूथ (Normal)', value: 'Normal', color: '#16A34A' },
+                            { label: 'संवेदनशील बूथ (Sensitive)', value: 'Sensitive', color: '#D97706' },
+                            { label: 'अतिसंवेदनशील बूथ (Critical / Alert)', value: 'Critical', color: '#DC2626' }
+                        ]}
+                        selectedValue={filters.sensitivity}
+                        onSelect={(val: any) => setFilters(prev => ({ ...prev, sensitivity: val }))}
+                        searchable={false}
+                        openDropdownId={openDropdownId}
+                        setOpenDropdownId={setOpenDropdownId}
+                    />
 
                     {/* 4. मतदाता संख्या */}
-                    <div style={{
-                        position: 'relative',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        background: filters.voterRange !== 'All' ? '#FFFBEB' : '#FFFFFF',
-                        border: filters.voterRange !== 'All' ? '1.5px solid #F59E0B' : '1.5px solid #CBD5E1',
-                        borderRadius: '16px',
-                        padding: '10px 14px',
-                        boxShadow: filters.voterRange !== 'All' ? '0 2px 8px rgba(245, 158, 11, 0.15)' : '0 2px 6px rgba(0,0,0,0.03)',
-                        transition: 'all 0.2s ease',
-                        cursor: 'pointer'
-                    }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-                            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: filters.voterRange !== 'All' ? '#D97706' : '#94A3B8', flexShrink: 0 }} />
-                            <span style={{ fontSize: '13px', fontWeight: '800', color: '#334155', whiteSpace: 'nowrap' }}>
-                                मतदाता संख्या:
-                            </span>
-                            <span style={{ fontSize: '13px', fontWeight: '900', color: filters.voterRange !== 'All' ? '#D97706' : '#0F172A', whiteSpace: 'nowrap' }}>
-                                {filters.voterRange === 'All' ? 'ALL' : (filters.voterRange === 'Small' ? '<600' : (filters.voterRange === 'Medium' ? '600-1000' : '>1000'))}
-                            </span>
-                        </div>
-                        <ChevronDown size={16} color="#64748B" style={{ flexShrink: 0, marginLeft: '6px', pointerEvents: 'none' }} />
-                        <select
-                            value={filters.voterRange}
-                            onChange={e => setFilters({ ...filters, voterRange: e.target.value })}
-                            style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer', width: '100%', height: '100%' }}
-                        >
-                            <option value="All">ALL (सभी मतदाता संख्या)</option>
-                            <option value="Small">&lt; 600 मतदाता (छोटे बूथ)</option>
-                            <option value="Medium">600 - 1000 मतदाता (मध्यम बूथ)</option>
-                            <option value="Large">&gt; 1000 मतदाता (बड़े बूथ)</option>
-                        </select>
-                    </div>
+                    <ClayFilterCard
+                        id="voterRange"
+                        title="मतदाता संख्या"
+                        icon={<Users size={20} color="#0D9488" strokeWidth={2.4} />}
+                        dishBg="linear-gradient(135deg, #CCFBF1 0%, #99F6E4 100%)"
+                        accentColor="#0D9488"
+                        accentBorder="#5EEAD4"
+                        shadowColor="rgba(13, 148, 136, 0.22)"
+                        isActive={filters.voterRange !== 'All'}
+                        activeLabel={filters.voterRange === 'Small' ? '<600' : filters.voterRange === 'Medium' ? '600-1000' : filters.voterRange === 'Large' ? '>1000' : ''}
+                        defaultSubtitle="संख्या चुनें ⌄"
+                        options={[
+                            { label: 'ALL (सभी मतदाता संख्या)', value: 'All' },
+                            { label: '< 600 मतदाता (छोटे बूथ)', value: 'Small', color: '#0D9488' },
+                            { label: '600 - 1000 मतदाता (मध्यम बूथ)', value: 'Medium', color: '#2563EB' },
+                            { label: '> 1000 मतदाता (बड़े बूथ)', value: 'Large', color: '#7C3AED' }
+                        ]}
+                        selectedValue={filters.voterRange}
+                        onSelect={(val: any) => setFilters(prev => ({ ...prev, voterRange: val }))}
+                        searchable={false}
+                        openDropdownId={openDropdownId}
+                        setOpenDropdownId={setOpenDropdownId}
+                    />
                 </div>
+
+                {/* Reset button when any filter or search active */}
+                {(filters.boothCategory !== 'All' || filters.coverageStatus !== 'All' || filters.sensitivity !== 'All' || filters.voterRange !== 'All' || searchTerm) && (
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '6px' }}>
+                        <button
+                            onClick={() => {
+                                setFilters(prev => ({ ...prev, boothCategory: 'All', coverageStatus: 'All', sensitivity: 'All', voterRange: 'All', status: 'All' }));
+                                setSearchTerm('');
+                                setOpenDropdownId(null);
+                            }}
+                            style={{
+                                padding: '6px 14px',
+                                borderRadius: '10px',
+                                border: '1.5px solid #DC2626',
+                                background: '#FFFFFF',
+                                color: '#DC2626',
+                                fontSize: '12px',
+                                fontWeight: '800',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '6px'
+                            }}
+                        >
+                            <X size={13} /> फ़िल्टर साफ़ करें
+                        </button>
+                    </div>
+                )}
             </div>
 
             {/* Content View */}
