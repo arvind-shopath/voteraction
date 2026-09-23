@@ -309,7 +309,7 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
     if (!Array.isArray(stats.resolvedIncidents)) stats.resolvedIncidents = [];
 
     return (
-        <div className="stagger-entrance" style={{ padding: isMobile ? '10px' : '24px', maxWidth: '1600px', margin: '0 auto', fontFamily: 'var(--font-geist-sans)' }}>
+        <div className="stagger-entrance" style={{ padding: isMobile ? '10px' : '24px', maxWidth: '1600px', margin: '0 auto', fontFamily: 'var(--font-geist-sans)', overflowX: 'hidden' }}>
 
             {/* 1. HEADER & STATS BANNER */}
             <div style={{
@@ -411,112 +411,132 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
                     return (
                         <div style={{
                             display: 'grid',
-                            gridTemplateColumns: isMobile ? '1fr' : '260px 1fr',
+                            gridTemplateColumns: isMobile ? '1fr' : 'repeat(2, 1fr)',
                             gap: isMobile ? '16px' : '24px',
                             marginTop: isMobile ? '20px' : '28px',
                             position: 'relative',
                             zIndex: 10
                         }}>
-                            {/* LEFT: 5 COMPACT STAT CARDS (EXACT ORDER REQUESTED) */}
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                                {/* 1. कुल मतदाता */}
+                            {/* LEFT: 5 COMPACT STAT CARDS IN 2 COLUMNS (EQUAL 50% AREA) */}
+                            <div style={{
+                                display: 'grid',
+                                gridTemplateColumns: 'repeat(2, 1fr)',
+                                gap: '12px'
+                            }}>
+                                {/* Card 1: कुल मतदाता */}
                                 <div style={{
                                     background: 'rgba(255, 255, 255, 0.05)',
-                                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                                    padding: '10px 14px',
-                                    borderRadius: '14px',
+                                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                                    padding: '12px 14px',
+                                    borderRadius: '16px',
                                     display: 'flex',
                                     justifyContent: 'space-between',
                                     alignItems: 'center',
-                                    boxShadow: '0 2px 8px rgba(0,0,0,0.15)'
+                                    boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.08), 0 4px 12px rgba(0,0,0,0.2)'
                                 }}>
-                                    <div style={{ fontSize: '11.5px', color: '#94A3B8', fontWeight: '800' }}>1. कुल मतदाता</div>
+                                    <div style={{ fontSize: '12px', color: '#94A3B8', fontWeight: '800' }}>कुल मतदाता</div>
                                     <div style={{ fontSize: '18px', fontWeight: '950', color: '#E2E8F0' }}>
                                         {stats.totalVoters?.toLocaleString() || 0}
                                     </div>
                                 </div>
 
-                                {/* 2. कुल वोट पड़े */}
+                                {/* Card 2: कुल मतदान */}
                                 <div style={{
                                     background: 'rgba(255, 255, 255, 0.05)',
-                                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                                    padding: '10px 14px',
-                                    borderRadius: '14px',
+                                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                                    padding: '12px 14px',
+                                    borderRadius: '16px',
                                     display: 'flex',
                                     justifyContent: 'space-between',
                                     alignItems: 'center',
-                                    boxShadow: '0 2px 8px rgba(0,0,0,0.15)'
+                                    boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.08), 0 4px 12px rgba(0,0,0,0.2)'
                                 }}>
-                                    <div style={{ fontSize: '11.5px', color: '#94A3B8', fontWeight: '800' }}>2. कुल वोट पड़े</div>
+                                    <div style={{ fontSize: '12px', color: '#94A3B8', fontWeight: '800' }}>कुल मतदान</div>
                                     <div style={{ fontSize: '18px', fontWeight: '950', color: '#FFFFFF' }}>
                                         {stats.totalVoted?.toLocaleString() || 0}
                                     </div>
                                 </div>
 
-                                {/* 3. मतदान प्रतिशत */}
+                                {/* Card 3: मतदान प्रतिशत */}
                                 <div style={{
                                     background: 'rgba(255, 255, 255, 0.05)',
-                                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                                    padding: '10px 14px',
-                                    borderRadius: '14px',
+                                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                                    padding: '12px 14px',
+                                    borderRadius: '16px',
                                     display: 'flex',
                                     justifyContent: 'space-between',
                                     alignItems: 'center',
-                                    boxShadow: '0 2px 8px rgba(0,0,0,0.15)'
+                                    boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.08), 0 4px 12px rgba(0,0,0,0.2)'
                                 }}>
-                                    <div style={{ fontSize: '11.5px', color: '#94A3B8', fontWeight: '800' }}>3. मतदान प्रतिशत</div>
+                                    <div style={{ fontSize: '12px', color: '#94A3B8', fontWeight: '800' }}>मतदान प्रतिशत</div>
                                     <div style={{ fontSize: '18px', fontWeight: '950', color: stats.avgTurnout > 50 ? '#4ADE80' : '#FCD34D' }}>
                                         {stats.avgTurnout}%
                                     </div>
                                 </div>
 
-                                {/* 4. हमारे वोट */}
+                                {/* Card 4: हमारे वोट */}
                                 <div style={{
                                     background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.22) 0%, rgba(185, 28, 28, 0.22) 100%)',
                                     border: '1.5px solid rgba(239, 68, 68, 0.45)',
-                                    padding: '10px 14px',
-                                    borderRadius: '14px',
+                                    padding: '12px 14px',
+                                    borderRadius: '16px',
                                     display: 'flex',
                                     justifyContent: 'space-between',
                                     alignItems: 'center',
-                                    boxShadow: '0 4px 12px rgba(239, 68, 68, 0.2)'
+                                    boxShadow: '0 4px 14px rgba(239, 68, 68, 0.25), inset 0 1px 1px rgba(255,255,255,0.1)'
                                 }}>
-                                    <div style={{ fontSize: '11.5px', color: '#FCA5A5', fontWeight: '900', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                        <span>🚴</span> 4. हमारे वोट
+                                    <div style={{ fontSize: '12px', color: '#FCA5A5', fontWeight: '900', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                        <span>🚴</span> हमारे वोट
                                     </div>
                                     <div style={{ fontSize: '19px', fontWeight: '950', color: '#FCA5A5' }}>
                                         {ourVotes.toLocaleString()}
                                     </div>
                                 </div>
 
-                                {/* 5. सक्रिय अलर्ट */}
-                                <div style={{
-                                    background: (stats.activeIncidents || 0) > 0 ? 'rgba(239, 68, 68, 0.18)' : 'rgba(255, 255, 255, 0.05)',
-                                    border: (stats.activeIncidents || 0) > 0 ? '1px solid #EF4444' : '1px solid rgba(255, 255, 255, 0.1)',
-                                    padding: '10px 14px',
-                                    borderRadius: '14px',
-                                    display: 'flex',
-                                    justifyContent: 'space-between',
-                                    alignItems: 'center',
-                                    boxShadow: '0 2px 8px rgba(0,0,0,0.15)'
-                                }}>
-                                    <div style={{ fontSize: '11.5px', color: (stats.activeIncidents || 0) > 0 ? '#FCA5A5' : '#94A3B8', fontWeight: '800' }}>5. सक्रिय अलर्ट</div>
-                                    <div style={{ fontSize: '18px', fontWeight: '950', color: (stats.activeIncidents || 0) > 0 ? '#EF4444' : '#4ADE80' }}>
+                                {/* Card 5: सक्रिय अलर्ट */}
+                                <div
+                                    onClick={() => setShowDrawer(true)}
+                                    style={{
+                                        gridColumn: '1 / -1',
+                                        background: (stats.activeIncidents || 0) > 0 ? 'rgba(239, 68, 68, 0.22)' : 'rgba(255, 255, 255, 0.05)',
+                                        border: (stats.activeIncidents || 0) > 0 ? '1.5px solid #EF4444' : '1px solid rgba(255, 255, 255, 0.12)',
+                                        padding: '12px 16px',
+                                        borderRadius: '16px',
+                                        display: 'flex',
+                                        justifyContent: 'space-between',
+                                        alignItems: 'center',
+                                        cursor: 'pointer',
+                                        boxShadow: (stats.activeIncidents || 0) > 0 ? '0 4px 16px rgba(239,68,68,0.3)' : 'inset 0 1px 1px rgba(255,255,255,0.08), 0 4px 12px rgba(0,0,0,0.2)',
+                                        transition: 'all 0.2s'
+                                    }}
+                                >
+                                    <div style={{ fontSize: '13px', color: (stats.activeIncidents || 0) > 0 ? '#FCA5A5' : '#E2E8F0', fontWeight: '900', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <span>🚨</span> सक्रिय अलर्ट
+                                    </div>
+                                    <div style={{
+                                        fontSize: '16px',
+                                        fontWeight: '950',
+                                        color: (stats.activeIncidents || 0) > 0 ? '#EF4444' : '#4ADE80',
+                                        background: (stats.activeIncidents || 0) > 0 ? '#FEE2E2' : 'rgba(74, 222, 128, 0.15)',
+                                        padding: '3px 14px',
+                                        borderRadius: '12px',
+                                        boxShadow: '0 2px 6px rgba(0,0,0,0.1)'
+                                    }}>
                                         {stats.activeIncidents || 0}
                                     </div>
                                 </div>
                             </div>
 
-                            {/* RIGHT: LIVE DYNAMIC VOTES BAR CHART */}
+                            {/* RIGHT: LIVE DYNAMIC VOTES BAR CHART (EQUAL 50% AREA) */}
                             <div style={{
                                 background: 'rgba(255, 255, 255, 0.04)',
                                 border: '1px solid rgba(255, 255, 255, 0.1)',
-                                borderRadius: '20px',
-                                padding: isMobile ? '16px 14px' : '18px 22px',
+                                borderRadius: '24px',
+                                padding: isMobile ? '16px 14px' : '20px 24px',
                                 display: 'flex',
                                 flexDirection: 'column',
                                 justifyContent: 'space-between',
-                                boxShadow: 'inset 0 1px 2px rgba(255,255,255,0.06)'
+                                boxShadow: 'inset 0 1px 2px rgba(255,255,255,0.06), 0 8px 24px rgba(0,0,0,0.25)'
                             }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -530,7 +550,7 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
                                     </span>
                                 </div>
 
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                                     {sortedParties.map((p, pIdx) => {
                                         const count = p.count || 0;
                                         const sharePct = totalVoted > 0 ? Math.round((count / totalVoted) * 100) : (pIdx === 0 ? 54 : 33);
@@ -538,7 +558,7 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
                                         const isLeader = pIdx === 0;
 
                                         return (
-                                            <div key={p.id || pIdx} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                            <div key={p.id || pIdx} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px' }}>
                                                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                                                         <span style={{ fontSize: '15px' }}>{p.symbol}</span>
@@ -546,7 +566,7 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
                                                             {p.name}
                                                         </span>
                                                         {isLeader && (
-                                                            <span style={{ fontSize: '10px', fontWeight: '900', background: 'linear-gradient(135deg, #10B981, #059669)', color: 'white', padding: '1px 7px', borderRadius: '8px' }}>
+                                                            <span style={{ fontSize: '10px', fontWeight: '900', background: 'linear-gradient(135deg, #10B981, #059669)', color: 'white', padding: '1px 7px', borderRadius: '8px', boxShadow: '0 2px 6px rgba(16,185,129,0.3)' }}>
                                                                 👑 बढ़त
                                                             </span>
                                                         )}
@@ -561,29 +581,42 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
                                                     </div>
                                                 </div>
 
-                                                {/* Bar Container */}
+                                                {/* 3D Cylindrical Bar Container & Track */}
                                                 <div style={{
                                                     width: '100%',
-                                                    height: isLeader ? '18px' : '12px',
-                                                    background: 'rgba(255, 255, 255, 0.08)',
-                                                    borderRadius: '10px',
+                                                    height: isLeader ? '20px' : '16px',
+                                                    background: 'rgba(15, 23, 42, 0.75)',
+                                                    borderRadius: '999px',
                                                     overflow: 'hidden',
-                                                    position: 'relative'
+                                                    position: 'relative',
+                                                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                                                    boxShadow: 'inset 0 2px 4px rgba(0, 0, 0, 0.7), inset 0 -1px 2px rgba(255, 255, 255, 0.05)'
                                                 }}>
                                                     <div style={{
                                                         width: `${widthPct}%`,
                                                         height: '100%',
-                                                        background: `linear-gradient(90deg, ${p.color}, ${p.color}dd)`,
-                                                        borderRadius: '10px',
+                                                        background: `linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, ${p.color} 30%, ${p.color} 70%, rgba(0, 0, 0, 0.4) 100%)`,
+                                                        borderRadius: '999px',
                                                         transition: 'width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)',
-                                                        boxShadow: `0 0 12px ${p.color}66`,
+                                                        boxShadow: `0 2px 6px rgba(0, 0, 0, 0.5), inset 0 1.5px 1.5px rgba(255, 255, 255, 0.75), inset 0 -2px 3px rgba(0, 0, 0, 0.5), 0 0 14px ${p.color}55`,
                                                         position: 'relative'
                                                     }}>
+                                                        {/* Top specular highlight pill */}
+                                                        <div style={{
+                                                            position: 'absolute',
+                                                            top: '1px',
+                                                            left: '4px',
+                                                            right: '4px',
+                                                            height: '35%',
+                                                            borderRadius: '999px',
+                                                            background: 'linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 100%)',
+                                                            pointerEvents: 'none'
+                                                        }} />
                                                         {isLeader && (
                                                             <div style={{
                                                                 position: 'absolute',
                                                                 inset: 0,
-                                                                background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent)',
+                                                                background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent)',
                                                                 animation: 'barGleam 2.5s infinite linear'
                                                             }} />
                                                         )}
@@ -1124,44 +1157,129 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
             )}
 
             {/* ============================================================ */}
-            {/* 5. BROADCAST / DIRECT ALERT MODAL */}
+            {/* 5. BROADCAST / DIRECT ALERT MODAL (MODERN WARM CLAY THEME WITH RICH DEPTH) */}
             {/* ============================================================ */}
             {showAlertModal && (
-                <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(15, 23, 42, 0.7)', zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: isMobile ? '12px' : '24px', backdropFilter: 'blur(6px)' }}>
-                    <div style={{ background: 'white', borderRadius: '24px', width: '100%', maxWidth: '600px', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)', position: 'relative' }}>
+                <div style={{
+                    position: 'fixed',
+                    top: 0,
+                    left: 0,
+                    width: '100vw',
+                    height: '100vh',
+                    background: 'rgba(15, 23, 42, 0.7)',
+                    zIndex: 10000,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: isMobile ? '12px' : '24px',
+                    backdropFilter: 'blur(8px)'
+                }}>
+                    <div style={{
+                        background: '#FFFFFF',
+                        borderRadius: '28px',
+                        width: '100%',
+                        maxWidth: '620px',
+                        maxHeight: '92vh',
+                        overflowY: 'auto',
+                        border: '1.5px solid rgba(255, 255, 255, 0.8)',
+                        boxShadow: '0 30px 60px -12px rgba(15, 23, 42, 0.4), 0 16px 32px -8px rgba(15, 23, 42, 0.2), inset 0 1px 1px #FFFFFF',
+                        position: 'relative'
+                    }}>
                         {/* Header */}
-                        <div style={{ padding: '20px 24px', borderBottom: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#F8FAFC' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                <div style={{ width: '38px', height: '38px', borderRadius: '12px', background: '#FEE2E2', color: '#EF4444', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                    <Megaphone size={20} />
+                        <div style={{
+                            padding: isMobile ? '18px 20px' : '22px 28px',
+                            borderBottom: '1.5px solid #F1F5F9',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            background: 'linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%)'
+                        }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                                <div style={{
+                                    width: '46px',
+                                    height: '46px',
+                                    borderRadius: '16px',
+                                    background: 'linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%)',
+                                    border: '1.5px solid #FCA5A5',
+                                    color: '#EF4444',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    boxShadow: '0 4px 12px rgba(239, 68, 68, 0.2), inset 0 1px 1px #FFFFFF'
+                                }}>
+                                    <Megaphone size={22} strokeWidth={2.4} />
                                 </div>
                                 <div>
-                                    <h3 style={{ fontSize: '18px', fontWeight: '950', color: '#0F172A', margin: 0 }}>अलर्ट व निर्देश भेजें</h3>
-                                    <p style={{ fontSize: '12px', color: '#64748B', fontWeight: '700', margin: '2px 0 0 0' }}>वॉर रूम से कार्यकर्ताओं तक सीधा संदेश</p>
+                                    <h3 style={{ fontSize: '19px', fontWeight: '950', color: '#0F172A', margin: 0, letterSpacing: '-0.3px' }}>
+                                        अलर्ट व निर्देश भेजें
+                                    </h3>
+                                    <p style={{ fontSize: '12.5px', color: '#64748B', fontWeight: '700', margin: '3px 0 0 0' }}>
+                                        वॉर रूम से कार्यकर्ताओं तक सीधा संदेश
+                                    </p>
                                 </div>
                             </div>
-                            <button onClick={() => setShowAlertModal(false)} style={{ background: '#F1F5F9', border: 'none', borderRadius: '10px', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#64748B' }}>
+                            <button
+                                onClick={() => setShowAlertModal(false)}
+                                style={{
+                                    background: '#F1F5F9',
+                                    border: '1px solid #E2E8F0',
+                                    borderRadius: '12px',
+                                    width: '38px',
+                                    height: '38px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    cursor: 'pointer',
+                                    color: '#64748B',
+                                    boxShadow: '0 2px 4px rgba(0,0,0,0.04)',
+                                    transition: 'all 0.15s'
+                                }}
+                            >
                                 <X size={20} />
                             </button>
                         </div>
 
                         {/* Form */}
-                        <form onSubmit={handleSendAlert} style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                        <form onSubmit={handleSendAlert} style={{ padding: isMobile ? '20px' : '26px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
                             {alertSuccessMsg && (
-                                <div style={{ background: '#DCFCE7', color: '#16A34A', padding: '14px', borderRadius: '12px', fontWeight: '800', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <CheckCircle2 size={18} /> {alertSuccessMsg}
+                                <div style={{
+                                    background: 'linear-gradient(135deg, #DCFCE7 0%, #BBF7D0 100%)',
+                                    border: '1.5px solid #86EFAC',
+                                    color: '#15803D',
+                                    padding: '14px 18px',
+                                    borderRadius: '16px',
+                                    fontWeight: '900',
+                                    fontSize: '13.5px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '10px',
+                                    boxShadow: '0 4px 12px rgba(22, 163, 74, 0.15)'
+                                }}>
+                                    <CheckCircle2 size={20} /> {alertSuccessMsg}
                                 </div>
                             )}
 
                             {/* Target Selection */}
                             <div>
-                                <label style={{ display: 'block', fontSize: '13px', fontWeight: '800', color: '#334155', marginBottom: '8px' }}>
+                                <label style={{ display: 'block', fontSize: '13px', fontWeight: '900', color: '#1E293B', marginBottom: '8px' }}>
                                     1. किसे भेजना है (Target Audience):
                                 </label>
                                 <select
                                     value={alertTargetType}
                                     onChange={(e) => setAlertTargetType(e.target.value)}
-                                    style={{ width: '100%', padding: '12px 14px', borderRadius: '12px', border: '1px solid #CBD5E1', fontWeight: '800', fontSize: '14px', background: 'white' }}
+                                    style={{
+                                        width: '100%',
+                                        padding: '13px 16px',
+                                        borderRadius: '14px',
+                                        border: '1.5px solid #CBD5E1',
+                                        fontWeight: '800',
+                                        fontSize: '14px',
+                                        background: '#F8FAFC',
+                                        boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.04)',
+                                        outline: 'none',
+                                        cursor: 'pointer',
+                                        color: '#0F172A'
+                                    }}
                                 >
                                     <option value="ALL">🌐 पूरी विधानसभा टीम (सभी बूथ मैनेजर व पन्ना प्रमुख)</option>
                                     <option value="BOOTH_MANAGERS">👤 केवल सभी बूथ मैनेजर्स (All Booth Managers)</option>
@@ -1174,14 +1292,26 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
                             {/* If Target is BOOTH */}
                             {alertTargetType === 'BOOTH' && (
                                 <div>
-                                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '800', color: '#334155', marginBottom: '8px' }}>
+                                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '900', color: '#1E293B', marginBottom: '8px' }}>
                                         बूथ चुनें:
                                     </label>
                                     <select
                                         value={alertTargetBooth}
                                         onChange={(e) => setAlertTargetBooth(Number(e.target.value))}
                                         required
-                                        style={{ width: '100%', padding: '12px 14px', borderRadius: '12px', border: '1px solid #CBD5E1', fontWeight: '800', fontSize: '14px', background: 'white' }}
+                                        style={{
+                                            width: '100%',
+                                            padding: '13px 16px',
+                                            borderRadius: '14px',
+                                            border: '1.5px solid #CBD5E1',
+                                            fontWeight: '800',
+                                            fontSize: '14px',
+                                            background: '#F8FAFC',
+                                            boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.04)',
+                                            outline: 'none',
+                                            cursor: 'pointer',
+                                            color: '#0F172A'
+                                        }}
                                     >
                                         <option value="">-- बूथ संख्या चुनें --</option>
                                         {data.booths?.map((b: any) => (
@@ -1194,14 +1324,26 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
                             {/* If Target is WORKER */}
                             {alertTargetType === 'WORKER' && (
                                 <div>
-                                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '800', color: '#334155', marginBottom: '8px' }}>
+                                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '900', color: '#1E293B', marginBottom: '8px' }}>
                                         कार्यकर्ता चुनें:
                                     </label>
                                     <select
                                         value={alertTargetWorkerId}
                                         onChange={(e) => setAlertTargetWorkerId(Number(e.target.value))}
                                         required
-                                        style={{ width: '100%', padding: '12px 14px', borderRadius: '12px', border: '1px solid #CBD5E1', fontWeight: '800', fontSize: '14px', background: 'white' }}
+                                        style={{
+                                            width: '100%',
+                                            padding: '13px 16px',
+                                            borderRadius: '14px',
+                                            border: '1.5px solid #CBD5E1',
+                                            fontWeight: '800',
+                                            fontSize: '14px',
+                                            background: '#F8FAFC',
+                                            boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.04)',
+                                            outline: 'none',
+                                            cursor: 'pointer',
+                                            color: '#0F172A'
+                                        }}
                                     >
                                         <option value="">-- कार्यकर्ता चुनें --</option>
                                         {workersList.map((w: any) => (
@@ -1215,7 +1357,7 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
 
                             {/* Priority Level */}
                             <div>
-                                <label style={{ display: 'block', fontSize: '13px', fontWeight: '800', color: '#334155', marginBottom: '8px' }}>
+                                <label style={{ display: 'block', fontSize: '13px', fontWeight: '900', color: '#1E293B', marginBottom: '8px' }}>
                                     2. प्राथमिकता (Priority Level):
                                 </label>
                                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
@@ -1223,10 +1365,16 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
                                         type="button"
                                         onClick={() => setAlertPriority('Urgent')}
                                         style={{
-                                            padding: '10px', borderRadius: '10px',
-                                            border: alertPriority === 'Urgent' ? '2px solid #EF4444' : '1px solid #E2E8F0',
-                                            background: alertPriority === 'Urgent' ? '#FEF2F2' : 'white',
-                                            color: '#EF4444', fontWeight: '900', fontSize: '12px', cursor: 'pointer'
+                                            padding: '12px 14px',
+                                            borderRadius: '14px',
+                                            border: alertPriority === 'Urgent' ? '2px solid #EF4444' : '1.5px solid #E2E8F0',
+                                            background: alertPriority === 'Urgent' ? 'linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%)' : '#F8FAFC',
+                                            boxShadow: alertPriority === 'Urgent' ? '0 4px 12px rgba(239,68,68,0.25), inset 0 1px 1px #FFFFFF' : '0 2px 4px rgba(0,0,0,0.03)',
+                                            color: alertPriority === 'Urgent' ? '#DC2626' : '#64748B',
+                                            fontWeight: '950',
+                                            fontSize: '12.5px',
+                                            cursor: 'pointer',
+                                            transition: 'all 0.15s'
                                         }}
                                     >
                                         🔴 अति आवश्यक (Urgent)
@@ -1235,10 +1383,16 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
                                         type="button"
                                         onClick={() => setAlertPriority('High')}
                                         style={{
-                                            padding: '10px', borderRadius: '10px',
-                                            border: alertPriority === 'High' ? '2px solid #F59E0B' : '1px solid #E2E8F0',
-                                            background: alertPriority === 'High' ? '#FFFBEB' : 'white',
-                                            color: '#D97706', fontWeight: '900', fontSize: '12px', cursor: 'pointer'
+                                            padding: '12px 14px',
+                                            borderRadius: '14px',
+                                            border: alertPriority === 'High' ? '2px solid #F59E0B' : '1.5px solid #E2E8F0',
+                                            background: alertPriority === 'High' ? 'linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%)' : '#F8FAFC',
+                                            boxShadow: alertPriority === 'High' ? '0 4px 12px rgba(245,158,11,0.25), inset 0 1px 1px #FFFFFF' : '0 2px 4px rgba(0,0,0,0.03)',
+                                            color: alertPriority === 'High' ? '#B45309' : '#64748B',
+                                            fontWeight: '950',
+                                            fontSize: '12.5px',
+                                            cursor: 'pointer',
+                                            transition: 'all 0.15s'
                                         }}
                                     >
                                         ⚡ टर्नआउट बढ़ाएँ (High)
@@ -1247,10 +1401,16 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
                                         type="button"
                                         onClick={() => setAlertPriority('Medium')}
                                         style={{
-                                            padding: '10px', borderRadius: '10px',
-                                            border: alertPriority === 'Medium' ? '2px solid #3B82F6' : '1px solid #E2E8F0',
-                                            background: alertPriority === 'Medium' ? '#EFF6FF' : 'white',
-                                            color: '#2563EB', fontWeight: '900', fontSize: '12px', cursor: 'pointer'
+                                            padding: '12px 14px',
+                                            borderRadius: '14px',
+                                            border: alertPriority === 'Medium' ? '2px solid #3B82F6' : '1.5px solid #E2E8F0',
+                                            background: alertPriority === 'Medium' ? 'linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)' : '#F8FAFC',
+                                            boxShadow: alertPriority === 'Medium' ? '0 4px 12px rgba(59,130,246,0.25), inset 0 1px 1px #FFFFFF' : '0 2px 4px rgba(0,0,0,0.03)',
+                                            color: alertPriority === 'Medium' ? '#1D4ED8' : '#64748B',
+                                            fontWeight: '950',
+                                            fontSize: '12.5px',
+                                            cursor: 'pointer',
+                                            transition: 'all 0.15s'
                                         }}
                                     >
                                         ℹ️ सामान्य निर्देश (Normal)
@@ -1260,7 +1420,7 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
 
                             {/* Title & Message */}
                             <div>
-                                <label style={{ display: 'block', fontSize: '13px', fontWeight: '800', color: '#334155', marginBottom: '8px' }}>
+                                <label style={{ display: 'block', fontSize: '13px', fontWeight: '900', color: '#1E293B', marginBottom: '8px' }}>
                                     3. अलर्ट का शीर्षक:
                                 </label>
                                 <input
@@ -1268,12 +1428,23 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
                                     value={alertTitle}
                                     onChange={(e) => setAlertTitle(e.target.value)}
                                     required
-                                    style={{ width: '100%', padding: '12px 14px', borderRadius: '12px', border: '1px solid #CBD5E1', fontWeight: '700', fontSize: '14px', outline: 'none' }}
+                                    style={{
+                                        width: '100%',
+                                        padding: '13px 16px',
+                                        borderRadius: '14px',
+                                        border: '1.5px solid #CBD5E1',
+                                        fontWeight: '700',
+                                        fontSize: '14px',
+                                        background: '#F8FAFC',
+                                        boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.04)',
+                                        outline: 'none',
+                                        color: '#0F172A'
+                                    }}
                                 />
                             </div>
 
                             <div>
-                                <label style={{ display: 'block', fontSize: '13px', fontWeight: '800', color: '#334155', marginBottom: '8px' }}>
+                                <label style={{ display: 'block', fontSize: '13px', fontWeight: '900', color: '#1E293B', marginBottom: '8px' }}>
                                     4. संदेश / दिशा-निर्देश:
                                 </label>
                                 <textarea
@@ -1282,29 +1453,43 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
                                     onChange={(e) => setAlertMessage(e.target.value)}
                                     required
                                     rows={3}
-                                    style={{ width: '100%', padding: '12px 14px', borderRadius: '12px', border: '1px solid #CBD5E1', fontWeight: '600', fontSize: '14px', outline: 'none' }}
+                                    style={{
+                                        width: '100%',
+                                        padding: '13px 16px',
+                                        borderRadius: '14px',
+                                        border: '1.5px solid #CBD5E1',
+                                        fontWeight: '600',
+                                        fontSize: '14px',
+                                        background: '#F8FAFC',
+                                        boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.04)',
+                                        outline: 'none',
+                                        color: '#0F172A'
+                                    }}
                                 />
                             </div>
 
                             {/* Buttons */}
-                            <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+                            <div style={{ display: 'flex', gap: '12px', marginTop: '8px', flexWrap: 'wrap' }}>
                                 <button
                                     type="submit"
                                     disabled={sendingAlert}
                                     style={{
                                         flex: 1,
-                                        background: 'linear-gradient(135deg, #EF4444, #DC2626)',
+                                        minWidth: '220px',
+                                        background: 'linear-gradient(180deg, #F87171 0%, #EF4444 35%, #DC2626 100%)',
                                         color: 'white',
-                                        border: 'none',
-                                        padding: '14px',
-                                        borderRadius: '12px',
-                                        fontWeight: '900',
-                                        fontSize: '14px',
+                                        border: '1px solid #B91C1C',
+                                        padding: '15px 20px',
+                                        borderRadius: '16px',
+                                        fontWeight: '950',
+                                        fontSize: '15px',
                                         cursor: 'pointer',
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'center',
-                                        gap: '8px'
+                                        gap: '10px',
+                                        boxShadow: '0 8px 24px -4px rgba(239, 68, 68, 0.45), inset 0 1.5px 2px rgba(255,255,255,0.4), inset 0 -2px 3px rgba(0,0,0,0.3)',
+                                        transition: 'all 0.15s'
                                     }}
                                 >
                                     {sendingAlert ? <Loader2 className="animate-spin" size={18} /> : <Send size={18} />}
@@ -1317,16 +1502,18 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         style={{
-                                            background: '#25D366',
+                                            background: 'linear-gradient(180deg, #4ADE80 0%, #22C55E 35%, #16A34A 100%)',
+                                            border: '1px solid #15803D',
                                             color: 'white',
-                                            padding: '14px 18px',
-                                            borderRadius: '12px',
-                                            fontWeight: '900',
+                                            padding: '15px 22px',
+                                            borderRadius: '16px',
+                                            fontWeight: '950',
                                             fontSize: '14px',
                                             textDecoration: 'none',
                                             display: 'flex',
                                             alignItems: 'center',
-                                            gap: '6px'
+                                            gap: '8px',
+                                            boxShadow: '0 8px 24px -4px rgba(34, 197, 94, 0.45), inset 0 1.5px 2px rgba(255,255,255,0.4), inset 0 -2px 3px rgba(0,0,0,0.3)'
                                         }}
                                         title="व्हाट्सएप पर शेयर करें"
                                     >
@@ -1340,93 +1527,238 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
             )}
 
             {/* ============================================================ */}
-            {/* 6. INCIDENTS DRAWER (ALL ISSUES) */}
+            {/* 6. INCIDENTS DRAWER (ALL ISSUES) - CONDITIONALLY MOUNTED */}
             {/* ============================================================ */}
-            <div style={{
-                position: 'fixed', top: 0, right: 0, height: '100vh', width: isMobile ? '100%' : '450px',
-                background: 'white', zIndex: 10000,
-                boxShadow: '-10px 0 40px rgba(0,0,0,0.1)',
-                transform: showDrawer ? 'translateX(0)' : 'translateX(100%)',
-                transition: 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
-                display: 'flex', flexDirection: 'column'
-            }}>
-                <div style={{ padding: '24px', borderBottom: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#F8FAFC' }}>
-                    <div>
-                        <h2 style={{ fontSize: '20px', fontWeight: '950', color: '#0F172A', margin: 0 }}>शिकायत व अलर्ट नियंत्रण</h2>
-                        <p style={{ fontSize: '13px', color: '#64748B', fontWeight: '600', margin: '2px 0 0 0' }}>लाइव अलर्ट्स और इतिहास</p>
+            {showDrawer && (
+                <>
+                    {/* Dark Blurred Backdrop */}
+                    <div
+                        onClick={() => setShowDrawer(false)}
+                        style={{
+                            position: 'fixed',
+                            top: 0,
+                            left: 0,
+                            width: '100vw',
+                            height: '100vh',
+                            background: 'rgba(15, 23, 42, 0.65)',
+                            backdropFilter: 'blur(6px)',
+                            zIndex: 9999
+                        }}
+                    />
+
+                    {/* Sliding Drawer Panel */}
+                    <div style={{
+                        position: 'fixed',
+                        top: 0,
+                        right: 0,
+                        height: '100vh',
+                        width: isMobile ? '100%' : '460px',
+                        background: '#FAF9F6',
+                        zIndex: 10000,
+                        boxShadow: '-12px 0 50px rgba(0,0,0,0.35)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        animation: 'slideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1)'
+                    }}>
+                        {/* Drawer Header */}
+                        <div style={{
+                            padding: '22px 24px',
+                            borderBottom: '1.5px solid #E2E8F0',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            background: '#FFFFFF'
+                        }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <div style={{
+                                    width: '42px',
+                                    height: '42px',
+                                    borderRadius: '14px',
+                                    background: 'linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%)',
+                                    border: '1.5px solid #FCA5A5',
+                                    color: '#EF4444',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    boxShadow: '0 3px 8px rgba(239,68,68,0.18)'
+                                }}>
+                                    <AlertTriangle size={20} strokeWidth={2.4} />
+                                </div>
+                                <div>
+                                    <h2 style={{ fontSize: '19px', fontWeight: '950', color: '#0F172A', margin: 0 }}>
+                                        शिकायत व अलर्ट नियंत्रण
+                                    </h2>
+                                    <p style={{ fontSize: '12.5px', color: '#64748B', fontWeight: '700', margin: '2px 0 0 0' }}>
+                                        लाइव अलर्ट्स और इतिहास
+                                    </p>
+                                </div>
+                            </div>
+                            <button
+                                onClick={() => setShowDrawer(false)}
+                                style={{
+                                    background: '#F1F5F9',
+                                    border: '1px solid #CBD5E1',
+                                    borderRadius: '12px',
+                                    width: '36px',
+                                    height: '36px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    cursor: 'pointer',
+                                    color: '#64748B'
+                                }}
+                            >
+                                <X size={20} />
+                            </button>
+                        </div>
+
+                        {/* Drawer Tabs */}
+                        <div style={{ padding: '8px 16px', borderBottom: '1.5px solid #E2E8F0', display: 'flex', gap: '8px', background: '#FFFFFF' }}>
+                            <button
+                                onClick={() => setActiveTab('live')}
+                                style={{
+                                    flex: 1,
+                                    padding: '10px 14px',
+                                    borderRadius: '12px',
+                                    fontWeight: '900',
+                                    fontSize: '13px',
+                                    border: activeTab === 'live' ? '1.5px solid #EF4444' : '1px solid transparent',
+                                    background: activeTab === 'live' ? '#FEF2F2' : 'transparent',
+                                    color: activeTab === 'live' ? '#DC2626' : '#64748B',
+                                    cursor: 'pointer',
+                                    transition: 'all 0.15s'
+                                }}
+                            >
+                                सक्रिय अलर्ट ({stats.incidents.length})
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('history')}
+                                style={{
+                                    flex: 1,
+                                    padding: '10px 14px',
+                                    borderRadius: '12px',
+                                    fontWeight: '900',
+                                    fontSize: '13px',
+                                    border: activeTab === 'history' ? '1.5px solid #10B981' : '1px solid transparent',
+                                    background: activeTab === 'history' ? '#DCFCE7' : 'transparent',
+                                    color: activeTab === 'history' ? '#15803D' : '#64748B',
+                                    cursor: 'pointer',
+                                    transition: 'all 0.15s'
+                                }}
+                            >
+                                समाधान इतिहास
+                            </button>
+                        </div>
+
+                        {/* Drawer Content */}
+                        <div style={{ flex: 1, overflowY: 'auto', padding: '20px', background: '#F8FAFC' }}>
+                            {activeTab === 'live' && (
+                                <div style={{ display: 'grid', gap: '14px' }}>
+                                    {stats.incidents.length === 0 && (
+                                        <div style={{ textAlign: 'center', padding: '50px 20px', color: '#94A3B8', fontWeight: '800' }}>
+                                            <div style={{ fontSize: '32px', marginBottom: '8px' }}>🎉</div>
+                                            कोई सक्रिय अलर्ट नहीं है
+                                        </div>
+                                    )}
+                                    {stats.incidents.map((incident: any) => (
+                                        <div
+                                            key={incident.id}
+                                            style={{
+                                                background: 'white',
+                                                padding: '16px',
+                                                borderRadius: '18px',
+                                                border: '1.5px solid #FECACA',
+                                                borderLeft: '5px solid #EF4444',
+                                                boxShadow: '0 4px 12px rgba(239,68,68,0.08)'
+                                            }}
+                                        >
+                                            <div style={{ display: 'flex', gap: '12px', marginBottom: '12px' }}>
+                                                <div style={{
+                                                    background: '#FEE2E2',
+                                                    padding: '8px',
+                                                    borderRadius: '12px',
+                                                    height: 'fit-content',
+                                                    color: '#EF4444'
+                                                }}>
+                                                    <AlertTriangle size={18} strokeWidth={2.4} />
+                                                </div>
+                                                <div style={{ flex: 1 }}>
+                                                    <div style={{ fontSize: '14px', fontWeight: '950', color: '#0F172A' }}>
+                                                        {incident.title} {incident.boothNumber ? `(बूथ #${incident.boothNumber})` : ''}
+                                                    </div>
+                                                    <div style={{ fontSize: '13px', color: '#334155', marginTop: '4px', whiteSpace: 'pre-wrap', lineHeight: '1.5' }}>
+                                                        {incident.description}
+                                                    </div>
+                                                    <span style={{ fontSize: '11px', color: '#94A3B8', fontWeight: '800', display: 'block', marginTop: '6px' }}>
+                                                        {incident.createdAt ? new Date(incident.createdAt).toLocaleTimeString('hi-IN') : '--:--'} • द्वारा: {incident.reportedBy || 'वॉर रूम'}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <button
+                                                onClick={async () => {
+                                                    if (confirm('क्या यह समस्या सुलझ गई है?')) {
+                                                        await updateIssueStatus(incident.id, 'Resolved');
+                                                        load();
+                                                    }
+                                                }}
+                                                style={{
+                                                    width: '100%',
+                                                    padding: '10px',
+                                                    borderRadius: '12px',
+                                                    background: 'linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 100%)',
+                                                    color: '#15803D',
+                                                    border: '1px solid #86EFAC',
+                                                    fontWeight: '900',
+                                                    fontSize: '13px',
+                                                    cursor: 'pointer',
+                                                    boxShadow: '0 2px 6px rgba(22, 163, 74, 0.1)'
+                                                }}
+                                            >
+                                                ✓ समाधान हो गया (Mark Resolved)
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            {activeTab === 'history' && (
+                                <div style={{ display: 'grid', gap: '12px' }}>
+                                    {stats.resolvedIncidents?.length === 0 && (
+                                        <div style={{ textAlign: 'center', padding: '50px 20px', color: '#94A3B8', fontWeight: '800' }}>
+                                            कोई हल की गई शिकायत नहीं है
+                                        </div>
+                                    )}
+                                    {stats.resolvedIncidents?.map((incident: any) => (
+                                        <div
+                                            key={incident.id}
+                                            style={{
+                                                background: 'white',
+                                                padding: '14px 16px',
+                                                borderRadius: '16px',
+                                                border: '1.5px solid #E2E8F0',
+                                                borderLeft: '5px solid #10B981',
+                                                boxShadow: '0 2px 8px rgba(0,0,0,0.04)'
+                                            }}
+                                        >
+                                            <div style={{ fontSize: '13.5px', fontWeight: '900', color: '#0F172A' }}>{incident.title}</div>
+                                            <div style={{ fontSize: '12.5px', color: '#64748B', marginTop: '3px' }}>{incident.description}</div>
+                                            <div style={{ fontSize: '11px', color: '#10B981', fontWeight: '900', marginTop: '6px' }}>✓ हल हो चुका है</div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
                     </div>
-                    <button onClick={() => setShowDrawer(false)} style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: '8px' }}>
-                        <X size={24} color="#64748B" />
-                    </button>
-                </div>
-
-                <div style={{ padding: '0 24px', borderBottom: '1px solid #E2E8F0', display: 'flex' }}>
-                    <button onClick={() => setActiveTab('live')} style={{ flex: 1, padding: '16px', borderBottom: `2px solid ${activeTab === 'live' ? '#EF4444' : 'transparent'}`, fontWeight: '800', color: activeTab === 'live' ? '#EF4444' : '#64748B', background: 'none', cursor: 'pointer' }}>
-                        सक्रिय अलर्ट ({stats.incidents.length})
-                    </button>
-                    <button onClick={() => setActiveTab('history')} style={{ flex: 1, padding: '16px', borderBottom: `2px solid ${activeTab === 'history' ? '#10B981' : 'transparent'}`, fontWeight: '800', color: activeTab === 'history' ? '#10B981' : '#64748B', background: 'none', cursor: 'pointer' }}>
-                        समाधान इतिहास
-                    </button>
-                </div>
-
-                <div style={{ flex: 1, overflowY: 'auto', padding: '24px', background: '#F8FAFC' }}>
-                    {activeTab === 'live' && (
-                        <div style={{ display: 'grid', gap: '16px' }}>
-                            {stats.incidents.length === 0 && <div style={{ textAlign: 'center', padding: '40px', color: '#94A3B8', fontWeight: '700' }}>कोई सक्रिय अलर्ट नहीं है 🎉</div>}
-                            {stats.incidents.map((incident: any) => (
-                                <div key={incident.id} style={{ background: 'white', padding: '16px', borderRadius: '16px', border: '1px solid #FECACA', borderLeft: '4px solid #EF4444' }}>
-                                    <div style={{ display: 'flex', gap: '12px', marginBottom: '12px' }}>
-                                        <div style={{ background: '#FEE2E2', padding: '8px', borderRadius: '50%', height: 'fit-content' }}>
-                                            <AlertTriangle size={16} color="#EF4444" />
-                                        </div>
-                                        <div>
-                                            <div style={{ fontSize: '14px', fontWeight: '900', color: '#0F172A' }}>
-                                                {incident.title} {incident.boothNumber ? `(बूथ #${incident.boothNumber})` : ''}
-                                            </div>
-                                            <div style={{ fontSize: '13px', color: '#334155', marginTop: '4px', whiteSpace: 'pre-wrap' }}>
-                                                {incident.description}
-                                            </div>
-                                            <span style={{ fontSize: '11px', color: '#94A3B8', fontWeight: '700', display: 'block', marginTop: '6px' }}>
-                                                {incident.createdAt ? new Date(incident.createdAt).toLocaleTimeString('hi-IN') : '--:--'} • द्वारा: {incident.reportedBy || 'वॉर रूम'}
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <button
-                                        onClick={async () => {
-                                            if (confirm('क्या यह समस्या सुलझ गई है?')) {
-                                                await updateIssueStatus(incident.id, 'Resolved');
-                                                load();
-                                            }
-                                        }}
-                                        style={{ width: '100%', padding: '10px', borderRadius: '8px', background: '#DCFCE7', color: '#16A34A', border: 'none', fontWeight: '800', cursor: 'pointer' }}
-                                    >
-                                        ✓ समाधान हो गया (Mark Resolved)
-                                    </button>
-                                </div>
-                            ))}
-                        </div>
-                    )}
-
-                    {activeTab === 'history' && (
-                        <div style={{ display: 'grid', gap: '12px' }}>
-                            {stats.resolvedIncidents?.length === 0 && <div style={{ textAlign: 'center', padding: '40px', color: '#94A3B8', fontWeight: '700' }}>कोई हल की गई शिकायत नहीं है</div>}
-                            {stats.resolvedIncidents?.map((incident: any) => (
-                                <div key={incident.id} style={{ background: 'white', padding: '14px', borderRadius: '14px', border: '1px solid #E2E8F0', borderLeft: '4px solid #10B981' }}>
-                                    <div style={{ fontSize: '13px', fontWeight: '800', color: '#0F172A' }}>{incident.title}</div>
-                                    <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>{incident.description}</div>
-                                    <div style={{ fontSize: '10px', color: '#10B981', fontWeight: '800', marginTop: '6px' }}>✓ हल हो चुका है</div>
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                </div>
-            </div>
-
-            {showDrawer && <div onClick={() => setShowDrawer(false)} style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', background: 'rgba(0,0,0,0.5)', zIndex: 9999 }}></div>}
+                </>
+            )}
 
             {(stats.activeIncidents || 0) > 0 && <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', border: '6px solid #EF4444', pointerEvents: 'none', zIndex: 9990, animation: 'emergency-flash 1.5s infinite' }}></div>}
 
             <style jsx global>{`
+                @keyframes slideInRight {
+                    from { transform: translateX(100%); }
+                    to { transform: translateX(0); }
+                }
                 @keyframes pulse-soft-red {
                     0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.2); }
                     50% { transform: scale(1.01); box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }

@@ -110,7 +110,7 @@ export default function PollDayPage() {
     }
 
     return (
-        <div style={{ paddingBottom: '80px', maxWidth: '1600px', margin: '0 auto' }}>
+        <div style={{ paddingBottom: '80px', maxWidth: '1600px', margin: '0 auto', overflowX: 'hidden' }}>
             {/* Admin Switcher Bar */}
             {isAdmin && (
                 <div style={{
