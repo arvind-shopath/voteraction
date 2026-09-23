@@ -1489,114 +1489,151 @@ export default function CandidateVotersView() {
                     zIndex: 20,
                     border: '1px solid #F1F5F9'
                 }}>
-                    {/* 🔍 Prominent Search Bar (Always Visible Outside Filters) */}
-                    <div style={{ position: 'relative', marginBottom: '12px' }}>
-                        <Search style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#64748B' }} size={18} />
-                        <input
-                            name="search"
-                            placeholder="मतदाता खोजें (नाम, EPIC, पिता/पति, मोबाइल, मकान नं, गाँव/मोहल्ला)..."
-                            value={filters.search}
-                            onChange={handleFilterChange}
-                            style={{
-                                width: '100%',
-                                padding: isMobile ? '12px 38px 12px 42px' : '14px 44px 14px 44px',
-                                borderRadius: '14px',
-                                border: filters.search ? '1.5px solid #2563EB' : '1.5px solid #E2E8F0',
-                                background: filters.search ? '#EFF6FF' : '#F8FAFC',
-                                fontSize: isMobile ? '13px' : '14px',
-                                fontWeight: '600',
-                                color: '#0F172A',
-                                outline: 'none',
-                                boxShadow: filters.search ? '0 0 0 3px rgba(37, 99, 235, 0.12)' : 'none',
-                                transition: 'all 0.2s'
-                            }}
-                        />
-                        {filters.search && (
-                            <button
-                                type="button"
-                                onClick={() => setFilters(prev => ({ ...prev, search: '', page: 1 }))}
+                    {/* 🔍 Search Input & Filter Icon Button in Single Row */}
+                    <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '10px',
+                        width: '100%',
+                        marginBottom: isFilterExpanded ? '14px' : 0
+                    }}>
+                        <div style={{ position: 'relative', flex: 1 }}>
+                            <Search style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: '#64748B' }} size={18} />
+                            <input
+                                name="search"
+                                placeholder="मतदाता खोजें (नाम, EPIC, पिता/पति, मोबाइल, मकान नं, गाँव/मोहल्ला)..."
+                                value={filters.search}
+                                onChange={handleFilterChange}
                                 style={{
+                                    width: '100%',
+                                    padding: isMobile ? '12px 38px 12px 42px' : '14px 44px 14px 44px',
+                                    borderRadius: '14px',
+                                    border: filters.search ? '1.5px solid #2563EB' : '1.5px solid #E2E8F0',
+                                    background: filters.search ? '#EFF6FF' : '#F8FAFC',
+                                    fontSize: isMobile ? '13px' : '14px',
+                                    fontWeight: '600',
+                                    color: '#0F172A',
+                                    outline: 'none',
+                                    boxShadow: filters.search ? '0 0 0 3px rgba(37, 99, 235, 0.12)' : 'none',
+                                    transition: 'all 0.2s'
+                                }}
+                            />
+                            {filters.search && (
+                                <button
+                                    type="button"
+                                    onClick={() => setFilters(prev => ({ ...prev, search: '', page: 1 }))}
+                                    style={{
+                                        position: 'absolute',
+                                        right: '12px',
+                                        top: '50%',
+                                        transform: 'translateY(-50%)',
+                                        background: '#E2E8F0',
+                                        border: 'none',
+                                        borderRadius: '50%',
+                                        width: '24px',
+                                        height: '24px',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        cursor: 'pointer',
+                                        color: '#475569'
+                                    }}
+                                >
+                                    <X size={14} />
+                                </button>
+                            )}
+                        </div>
+
+                        {/* 🎛️ Filter Icon Button (Replaces the wide strip) */}
+                        <button
+                            type="button"
+                            onClick={() => setIsFilterExpanded(!isFilterExpanded)}
+                            title={isFilterExpanded ? 'फ़िल्टर छिपाएं' : 'फ़िल्टर खोलें'}
+                            aria-label="फ़िल्टर"
+                            style={{
+                                position: 'relative',
+                                height: isMobile ? '46px' : '50px',
+                                width: isMobile ? '46px' : '50px',
+                                minWidth: isMobile ? '46px' : '50px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                borderRadius: '14px',
+                                border: isFilterExpanded
+                                    ? '1.5px solid #2563EB'
+                                    : activeFilterCount > 0
+                                        ? '1.5px solid #3B82F6'
+                                        : '1.5px solid #CBD5E1',
+                                background: isFilterExpanded
+                                    ? '#EFF6FF'
+                                    : activeFilterCount > 0
+                                        ? '#EFF6FF'
+                                        : '#F8FAFC',
+                                color: isFilterExpanded || activeFilterCount > 0 ? '#2563EB' : '#475569',
+                                boxShadow: isFilterExpanded
+                                    ? '0 0 0 3px rgba(37, 99, 235, 0.15)'
+                                    : '0 1px 3px rgba(0,0,0,0.04)',
+                                cursor: 'pointer',
+                                transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                                flexShrink: 0
+                            }}
+                        >
+                            <SlidersHorizontal size={20} color={isFilterExpanded || activeFilterCount > 0 ? '#2563EB' : '#64748B'} />
+                            {activeFilterCount > 0 && (
+                                <span style={{
                                     position: 'absolute',
-                                    right: '12px',
-                                    top: '50%',
-                                    transform: 'translateY(-50%)',
-                                    background: '#E2E8F0',
-                                    border: 'none',
-                                    borderRadius: '50%',
-                                    width: '24px',
-                                    height: '24px',
+                                    top: '-4px',
+                                    right: '-4px',
+                                    background: '#EF4444',
+                                    color: 'white',
+                                    fontSize: '11px',
+                                    fontWeight: '900',
+                                    minWidth: '18px',
+                                    height: '18px',
+                                    padding: '0 4px',
+                                    borderRadius: '999px',
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center',
-                                    cursor: 'pointer',
-                                    color: '#475569'
-                                }}
-                            >
-                                <X size={14} />
-                            </button>
-                        )}
-                    </div>
-
-                    {/* 🎛️ Clickable Filter Bar (Click anywhere to open/close) */}
-                    <div
-                        onClick={() => setIsFilterExpanded(!isFilterExpanded)}
-                        style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            padding: '10px 14px',
-                            background: isFilterExpanded ? '#F8FAFC' : '#F1F5F9',
-                            borderRadius: '14px',
-                            cursor: 'pointer',
-                            transition: 'all 0.2s ease',
-                            border: isFilterExpanded ? '1px solid #CBD5E1' : '1px solid transparent',
-                            marginBottom: isFilterExpanded ? '16px' : 0
-                        }}
-                    >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                            <div style={{ background: '#EFF6FF', padding: '6px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                <SlidersHorizontal size={18} color="#2563EB" />
-                            </div>
-                            <h3 style={{ fontSize: isMobile ? '14px' : '16px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '8px', color: '#0F172A', margin: 0 }}>
-                                फिल्टर सेलेक्ट करें
-                                {activeFilterCount > 0 && (
-                                    <span style={{ background: '#2563EB', color: 'white', padding: '2px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: '800' }}>
-                                        {activeFilterCount} सक्रिय
-                                    </span>
-                                )}
-                                {isOfflineMode && <span style={{ color: '#B91C1C', fontSize: '10px' }}>(Offline)</span>}
-                            </h3>
-                        </div>
-
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                            {activeFilterCount > 0 && (
-                                <button
-                                    onClick={handleClearFilters}
-                                    style={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: '4px',
-                                        padding: '5px 12px',
-                                        borderRadius: '10px',
-                                        border: '1px solid #FECACA',
-                                        background: '#FEF2F2',
-                                        color: '#DC2626',
-                                        fontSize: '12px',
-                                        fontWeight: '700',
-                                        cursor: 'pointer'
-                                    }}
-                                >
-                                    <X size={13} /> फ़िल्टर साफ़ करें
-                                </button>
+                                    border: '2px solid white',
+                                    boxShadow: '0 2px 4px rgba(0,0,0,0.15)'
+                                }}>
+                                    {activeFilterCount}
+                                </span>
                             )}
-                            <div style={{ padding: '6px', background: 'white', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-                                {isFilterExpanded ? <ChevronUp size={16} color="#475569" /> : <ChevronDown size={16} color="#475569" />}
-                            </div>
-                        </div>
+                        </button>
                     </div>
 
                     {isFilterExpanded && (
-                        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill, minmax(200px, 1fr))', gap: '12px', animation: 'fadeIn 0.25s ease', marginTop: '14px' }}>
+                        <div style={{ animation: 'fadeIn 0.25s ease' }}>
+                            {activeFilterCount > 0 && (
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', padding: '0 2px' }}>
+                                    <span style={{ fontSize: '13px', fontWeight: '800', color: '#2563EB', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                        <SlidersHorizontal size={14} color="#2563EB" />
+                                        {activeFilterCount} फ़िल्टर सक्रिय
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={handleClearFilters}
+                                        style={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '4px',
+                                            padding: '4px 10px',
+                                            borderRadius: '8px',
+                                            border: '1px solid #FECACA',
+                                            background: '#FEF2F2',
+                                            color: '#DC2626',
+                                            fontSize: '12px',
+                                            fontWeight: '700',
+                                            cursor: 'pointer'
+                                        }}
+                                    >
+                                        <X size={13} /> फ़िल्टर साफ़ करें
+                                    </button>
+                                </div>
+                            )}
+                            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill, minmax(200px, 1fr))', gap: '12px' }}>
                             {!isBoothManager && (
                                 <SearchableSelect
                                     icon={<MapPin size={15} color="#2563EB" />}
@@ -1873,7 +1910,8 @@ export default function CandidateVotersView() {
                                 <ToggleCheck name="isInfluencer" checked={filters.isInfluencer} onChange={handleFilterChange} label="इन्फ्लुएंसर" icon="🌟" />
                             </div>
                         </div>
-                    )}
+                    </div>
+                )}
                 </div>
 
                 {/* Booth Manager Banner (Shown when a booth is selected) */}
