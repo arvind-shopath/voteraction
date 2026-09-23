@@ -77,6 +77,16 @@ const EMPTY_FORM: FormData = {
   status: 'Open',
 };
 
+export const normalizeIssueStatus = (s?: string): string => {
+  if (!s) return 'Open';
+  const clean = s.replace(/_/g, '').trim().toLowerCase();
+  if (clean === 'inprogress') return 'InProgress';
+  if (clean === 'closed' || clean === 'resolved') return 'Closed';
+  if (clean === 'rejected') return 'Rejected';
+  if (clean === 'open') return 'Open';
+  return s;
+};
+
 // ─── Clay Filter Card Component ───────────────────────────────────────────────
 
 interface ClayFilterCardProps {
@@ -506,7 +516,8 @@ export default function IssuesPage() {
         const tx = db.transaction('issues', 'readonly');
         const req = tx.objectStore('issues').getAll();
         req.onsuccess = () => {
-          setIssues(req.result || []);
+          const raw = (req.result || []) as Issue[];
+          setIssues(raw.map((i) => ({ ...i, status: normalizeIssueStatus(i.status) })));
           setLoading(false);
         };
         req.onerror = () => setLoading(false);
@@ -522,7 +533,8 @@ export default function IssuesPage() {
           req.onerror = () => r([]);
         });
       });
-      setIssues((data as Issue[]) || []);
+      const rawList = (data as Issue[]) || [];
+      setIssues(rawList.map((i) => ({ ...i, status: normalizeIssueStatus(i.status) })));
     } catch (e) {
       console.error('Fetch issues error:', e);
     } finally {
@@ -813,7 +825,7 @@ export default function IssuesPage() {
 
       // Status filter
       if (statusFilter !== 'All') {
-        if (issue.status !== statusFilter) return false;
+        if (normalizeIssueStatus(issue.status) !== statusFilter) return false;
       }
 
       // Village / Ward filter
@@ -863,10 +875,10 @@ export default function IssuesPage() {
     setCategoryFilter('All');
   };
 
-  const openCount = issues.filter((i) => i.status === 'Open').length;
-  const inProgressCount = issues.filter((i) => i.status === 'InProgress').length;
-  const closedCount = issues.filter((i) => i.status === 'Closed').length;
-  const rejectedCount = issues.filter((i) => i.status === 'Rejected').length;
+  const openCount = issues.filter((i) => normalizeIssueStatus(i.status) === 'Open').length;
+  const inProgressCount = issues.filter((i) => normalizeIssueStatus(i.status) === 'InProgress').length;
+  const closedCount = issues.filter((i) => normalizeIssueStatus(i.status) === 'Closed').length;
+  const rejectedCount = issues.filter((i) => normalizeIssueStatus(i.status) === 'Rejected').length;
 
   const columns = [
     { name: 'लंबित / खुली हुई', status: 'Open', color: '#DC2626', bg: '#FEE2E2', border: '#FCA5A5' },
@@ -1901,35 +1913,6 @@ export default function IssuesPage() {
                   </div>
                 </div>
 
-                {/* Quick Suggestion Chips */}
-                <div>
-                  <label style={{ ...labelStyle, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <Sparkles size={14} color="#6366F1" /> त्वरित रिमार्क सुझाव (क्लिक करके भरें):
-                  </label>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                    {quickRemarks.map((qText, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => setActionNoteText(qText)}
-                        style={{
-                          padding: '4px 10px',
-                          borderRadius: '8px',
-                          border: '1px solid #CBD5E1',
-                          background: actionNoteText === qText ? '#EEF2FF' : '#FFFFFF',
-                          color: actionNoteText === qText ? '#4338CA' : '#475569',
-                          fontSize: '11px',
-                          fontWeight: 750,
-                          cursor: 'pointer',
-                          textAlign: 'left',
-                        }}
-                      >
-                        + {qText.length > 38 ? `${qText.slice(0, 38)}...` : qText}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
                 {/* Remarks & Reason Textarea */}
                 <div>
                   <label style={labelStyle}>
@@ -2063,7 +2046,7 @@ export default function IssuesPage() {
           }}
         >
           {columns.map((col) => {
-            const colIssues = filteredIssues.filter((i) => i.status === col.status);
+            const colIssues = filteredIssues.filter((i) => normalizeIssueStatus(i.status) === col.status);
             return (
               <div
                 key={col.status}

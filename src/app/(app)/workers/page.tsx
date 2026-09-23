@@ -23,11 +23,32 @@ import {
     UserPlus, Plus, Phone, Users, Share2, X, ShieldCheck,
     LayoutList, Filter, Search, CheckCircle, ChevronRight,
     Home, UserCheck, AlertCircle, Calendar, RefreshCcw,
-    TrendingUp, Zap, Map as MapIcon, Edit2, Lock, Key, ChevronDown, User, Network, MapPin, Trash2, UserMinus, Loader2
+    TrendingUp, Zap, Map as MapIcon, Edit, Edit2, Lock, Key, ChevronDown, User, Network, MapPin, Trash2, UserMinus, Loader2
 } from 'lucide-react';
 import { useSession } from '@/hooks/useSafeSession';
 import { useView } from '@/context/ViewContext';
 import ClayFilterCard from '@/components/common/ClayFilterCard';
+
+const tactileInputStyle: React.CSSProperties = {
+    width: '100%',
+    padding: '12px 14px',
+    borderRadius: '14px',
+    border: '1.5px solid rgba(207, 214, 196, 0.7)',
+    background: 'linear-gradient(150deg, #ECE8DF 0%, #F4F0E8 100%)',
+    boxShadow: 'inset 1.5px 2px 4px rgba(110, 95, 80, 0.12), inset -1px -1px 2px #FFFFFF',
+    fontWeight: '700',
+    fontSize: '13.5px',
+    color: '#1E293B',
+    outline: 'none',
+};
+
+const tactileLabelStyle: React.CSSProperties = {
+    fontSize: '12.5px',
+    fontWeight: '900',
+    color: '#334155',
+    display: 'block',
+    marginBottom: '6px',
+};
 
 export default function WorkersPage() {
     const [workers, setWorkers] = useState<any[]>([]);
@@ -66,6 +87,7 @@ export default function WorkersPage() {
         boothId: '',
         boothIds: [] as string[],
         assignedVillages: [] as string[],
+        pollingStationName: '',
         password: '',
         epic: '',
         voterId: null as number | null,
@@ -79,7 +101,8 @@ export default function WorkersPage() {
         type: '',
         boothId: '',
         boothIds: [] as string[],
-        assignedVillages: [] as string[]
+        assignedVillages: [] as string[],
+        pollingStationName: ''
     });
 
     const [newPassword, setNewPassword] = useState('');
@@ -324,6 +347,7 @@ export default function WorkersPage() {
             boothId: formData.boothId ? parseInt(formData.boothId) : undefined,
             boothIds: formData.type === 'BOOTH_MANAGER' && formData.boothIds.length > 0 ? formData.boothIds.map(id => parseInt(id)) : undefined,
             assignedVillages: formData.type === 'FIELD' && formData.assignedVillages.length > 0 ? formData.assignedVillages : undefined,
+            pollingStationName: formData.type === 'POLLING_STATION_INCHARGE' && formData.pollingStationName ? formData.pollingStationName.trim() : undefined,
             epic: formData.type === 'PANNA_PRAMUKH' && formData.epic ? formData.epic.trim().toUpperCase() : undefined,
             voterId: formData.type === 'PANNA_PRAMUKH' && formData.voterId ? formData.voterId : undefined,
             assemblyId
@@ -355,6 +379,7 @@ export default function WorkersPage() {
             boothId: '',
             boothIds: [],
             assignedVillages: [],
+            pollingStationName: '',
             password: '',
             epic: '',
             voterId: null,
@@ -376,7 +401,8 @@ export default function WorkersPage() {
                 ? (editData.boothIds.length > 0 ? parseInt(editData.boothIds[0]) : (editData.boothId ? parseInt(editData.boothId) : null))
                 : null,
             boothIds: editData.type === 'BOOTH_MANAGER' ? editData.boothIds.map(id => parseInt(id)) : [],
-            assignedVillages: editData.type === 'FIELD' ? editData.assignedVillages : []
+            assignedVillages: editData.type === 'FIELD' ? editData.assignedVillages : [],
+            pollingStationName: editData.type === 'POLLING_STATION_INCHARGE' ? (editData.pollingStationName?.trim() || null) : null
         });
         setShowEdit(null);
         fetchData();
@@ -418,7 +444,8 @@ export default function WorkersPage() {
             type: worker.type,
             boothId: worker.boothId?.toString() || '',
             boothIds: existingBoothIds,
-            assignedVillages: existingVillages
+            assignedVillages: existingVillages,
+            pollingStationName: worker.pollingStationName || ''
         });
         setBoothSearch('');
         setVillageSearch('');
@@ -503,6 +530,29 @@ export default function WorkersPage() {
         setShowDatePanel(false);
         fetchData();
     };
+
+    const pollingStations = useMemo(() => {
+        const set = new Set<string>();
+        booths.forEach((b: any) => {
+            const name = b.name || b.nameHi || '';
+            if (name) {
+                const clean = name
+                    .replace(/\s*[\(\[\{]\s*(?:कक्ष|कमरा|रूम|भाग|room|chamber|hall)?\s*(?:संख्या|नं\.?|क्र\.?|नंबर|no\.?)?\s*[-–:.]?\s*\d*\s*[\)\]\}]\s*$/gi, '')
+                    .replace(/\s*(?:कमरा|कक्ष|रूम|भाग|room|chamber|hall)\s*(?:संख्या|नं\.?|क्र\.?|नंबर|no\.?)?\s*[-–:.]?\s*\d*\s*$/gi, '')
+                    .replace(/\s+[-–:.]?\s*(?:नं\.?|no\.?)?\s*\d+\s*$/gi, '')
+                    .replace(/[\(\[\{][-–:.,\s]*$/g, '')
+                    .replace(/[-–,।\s]+$/, '')
+                    .trim();
+                if (clean) set.add(clean);
+            }
+        });
+        workers.forEach((w: any) => {
+            if (w.pollingStationName && w.pollingStationName.trim()) {
+                set.add(w.pollingStationName.trim());
+            }
+        });
+        return Array.from(set).sort();
+    }, [booths, workers]);
 
     const filteredWorkers = workers
         .filter(w => {
@@ -608,6 +658,7 @@ export default function WorkersPage() {
                                 isActive={filterType !== 'ALL'}
                                 activeLabel={
                                     filterType === 'ELECTION_MANAGER' ? 'इलेक्शन मैनेजर' :
+                                    filterType === 'POLLING_STATION_INCHARGE' ? 'पोलिंग स्टेशन इंचार्ज' :
                                     filterType === 'SOCIAL_MEDIA_INCHARGE' ? 'सोशल मीडिया' :
                                     filterType === 'BOOTH_MANAGER' ? 'बूथ मैनेजर' :
                                     filterType === 'FIELD' ? 'ग्राउंड वालंटियर' :
@@ -618,11 +669,14 @@ export default function WorkersPage() {
                                     { label: 'सभी वालंटियर्स', value: 'ALL' },
                                     ...(!isBoothManager ? [
                                         { label: 'इलेक्शन मैनेजर', value: 'ELECTION_MANAGER', color: '#7C3AED' },
-                                        { label: 'सोशल मीडिया इंचार्ज', value: 'SOCIAL_MEDIA_INCHARGE', color: '#EA580C' },
+                                        { label: 'पोलिंग स्टेशन इंचार्ज', value: 'POLLING_STATION_INCHARGE', color: '#4F46E5' },
                                         { label: 'बूथ मैनेजर', value: 'BOOTH_MANAGER', color: '#0284C7' },
+                                        { label: 'पन्ना प्रमुख', value: 'PANNA_PRAMUKH', color: '#D97706' },
+                                        { label: 'सोशल मीडिया इंचार्ज', value: 'SOCIAL_MEDIA_INCHARGE', color: '#EA580C' },
                                         { label: 'ग्राउंड वालंटियर', value: 'FIELD', color: '#059669' },
-                                    ] : []),
-                                    { label: 'पन्ना प्रमुख', value: 'PANNA_PRAMUKH', color: '#D97706' }
+                                    ] : [
+                                        { label: 'पन्ना प्रमुख', value: 'PANNA_PRAMUKH', color: '#D97706' }
+                                    ])
                                 ]}
                                 selectedValue={filterType}
                                 onSelect={(val: any) => setFilterType(val)}
@@ -691,14 +745,26 @@ export default function WorkersPage() {
                                         <div style={{ fontWeight: '800', fontSize: '18px' }}>{worker.name}</div>
                                         <div style={{
                                             marginTop: '6px', fontSize: '11px', fontWeight: '800',
-                                            color: worker.type === 'ELECTION_MANAGER' ? '#7C3AED' : worker.type === 'SOCIAL_MEDIA_INCHARGE' ? '#EA580C' : '#2563EB',
-                                            background: worker.type === 'ELECTION_MANAGER' ? '#F5F3FF' : worker.type === 'SOCIAL_MEDIA_INCHARGE' ? '#FFF7ED' : '#EFF6FF',
+                                            color: worker.type === 'ELECTION_MANAGER' ? '#7C3AED' : worker.type === 'SOCIAL_MEDIA_INCHARGE' ? '#EA580C' : worker.type === 'POLLING_STATION_INCHARGE' ? '#4F46E5' : '#2563EB',
+                                            background: worker.type === 'ELECTION_MANAGER' ? '#F5F3FF' : worker.type === 'SOCIAL_MEDIA_INCHARGE' ? '#FFF7ED' : worker.type === 'POLLING_STATION_INCHARGE' ? '#EEF2FF' : '#EFF6FF',
                                             padding: '2px 8px', borderRadius: '6px', display: 'inline-block'
                                         }}>
-                                            {worker.type === 'ELECTION_MANAGER' ? '🗄️ इलेक्शन मैनेजर' : worker.type === 'SOCIAL_MEDIA_INCHARGE' ? '📱 सोशल मीडिया इंचार्ज' : ['BOOTH_MANAGER', 'BOOTH'].includes(worker.type) ? '🏢 बूथ मैनेजर' : ['PANNA_PRAMUKH', 'PANNA'].includes(worker.type) ? '📄 पन्ना प्रमुख' : '🚶‍♂️ ग्राउंड वालंटियर'}
+                                            {worker.type === 'ELECTION_MANAGER' ? '🗄️ इलेक्शन मैनेजर' : worker.type === 'SOCIAL_MEDIA_INCHARGE' ? '📱 सोशल मीडिया इंचार्ज' : worker.type === 'POLLING_STATION_INCHARGE' ? '🏫 पोलिंग स्टेशन इंचार्ज' : ['BOOTH_MANAGER', 'BOOTH'].includes(worker.type) ? '🏢 बूथ मैनेजर' : ['PANNA_PRAMUKH', 'PANNA'].includes(worker.type) ? '📄 पन्ना प्रमुख' : '🚶‍♂️ ग्राउंड वालंटियर'}
                                         </div>
                                     </div>
                                 </div>
+
+                                {worker.type === 'POLLING_STATION_INCHARGE' && (
+                                    <div style={{ marginBottom: '16px', fontSize: '13px', color: '#3730A3', fontWeight: '700', padding: '8px 12px', background: '#EEF2FF', borderRadius: '12px', border: '1.5px solid #C7D2FE' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                            <span>🏫</span>
+                                            <span>असाइंड पोलिंग स्टेशन:</span>
+                                        </div>
+                                        <div style={{ marginTop: '4px', fontSize: '12.5px', color: '#4338CA', fontWeight: '900' }}>
+                                            {worker.pollingStationName || 'स्टेशन असाइन नहीं है'}
+                                        </div>
+                                    </div>
+                                )}
 
                                 {worker.type === 'BOOTH_MANAGER' && (() => {
                                     let bIds: string[] = [];
@@ -864,43 +930,235 @@ export default function WorkersPage() {
             )}
 
             {/* Modals */}
+            {/* Add Worker Modal */}
             {showAdd && (
-                <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px', overflowY: 'auto' }}>
-                    <div className="card" style={{ background: 'white', width: '100%', maxWidth: '520px', padding: '28px 32px', borderRadius: '24px', maxHeight: '90vh', overflowY: 'auto', margin: 'auto', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-                            <h2 style={{ fontSize: '22px', fontWeight: '900' }}>नया सदस्य जोड़ें</h2>
-                            <button onClick={() => setShowAdd(false)} style={{ background: '#F1F5F9', border: 'none', borderRadius: '50%', padding: '6px', cursor: 'pointer' }}><X size={20} /></button>
-                        </div>
-                        <form onSubmit={handleCreateWorker}>
-                            <div style={{ marginBottom: '16px' }}>
-                                <label style={{ display: 'block', fontSize: '14px', fontWeight: '800', marginBottom: '8px' }}>नाम (Full Name)</label>
-                                <input required type="text" placeholder="नाम लिखें" value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} style={{ width: '100%', padding: '14px', border: '1px solid #E2E8F0', borderRadius: '12px' }} />
-                            </div>
-                            <div style={{ marginBottom: '16px' }}>
-                                <label style={{ display: 'block', fontSize: '14px', fontWeight: '800', marginBottom: '8px' }}>मोबाइल नंबर (Login Username)</label>
-                                <input required type="text" placeholder="10 अंकों का मोबाइल नंबर" value={formData.mobile} onChange={e => setFormData({ ...formData, mobile: e.target.value })} style={{ width: '100%', padding: '14px', border: '1px solid #E2E8F0', borderRadius: '12px' }} />
-                            </div>
-                            <div style={{ marginBottom: '16px' }}>
-                                <label style={{ display: 'block', fontSize: '14px', fontWeight: '800', marginBottom: '8px' }}>पासवर्ड (Login)</label>
-                                <input required type="text" placeholder="Abc@1234" value={formData.password} onChange={e => setFormData({ ...formData, password: e.target.value })} style={{ width: '100%', padding: '14px', border: '1px solid #E2E8F0', borderRadius: '12px' }} />
-                                <div style={{ marginTop: '6px', fontSize: '11px', color: '#64748B', fontWeight: '700' }}>
-                                    अनिवार्य: कम से कम 6 अक्षर, 1 बड़ा अक्षर (Caps), 1 स्पेशल चिन्ह, 1 अंक
+                <div
+                    style={{
+                        position: 'fixed',
+                        inset: 0,
+                        background: 'rgba(15, 23, 42, 0.65)',
+                        backdropFilter: 'blur(8px)',
+                        WebkitBackdropFilter: 'blur(8px)',
+                        zIndex: 99999,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '16px',
+                        overflowY: 'auto',
+                    }}
+                    onClick={(e) => {
+                        if (e.target === e.currentTarget) setShowAdd(false);
+                    }}
+                >
+                    <div
+                        style={{
+                            width: '100%',
+                            maxWidth: '560px',
+                            background: 'linear-gradient(145deg, #FFFFFF 0%, #FAF8F5 100%)',
+                            borderRadius: '26px',
+                            border: '2px solid rgba(255, 255, 255, 0.95)',
+                            boxShadow: '0 25px 60px -15px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(0,0,0,0.06)',
+                            overflow: 'hidden',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            maxHeight: '90vh',
+                            margin: 'auto',
+                        }}
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {/* Header */}
+                        <div
+                            style={{
+                                padding: '18px 24px',
+                                borderBottom: '1px solid rgba(207, 214, 196, 0.5)',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                background: 'linear-gradient(150deg, #ECE8DF 0%, #F4F0E8 100%)',
+                                boxShadow: 'inset 0 -1.5px 2px rgba(255, 255, 255, 0.8)',
+                            }}
+                        >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <div
+                                    style={{
+                                        width: '42px',
+                                        height: '42px',
+                                        borderRadius: '14px',
+                                        background: 'linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        color: 'white',
+                                        boxShadow: '0 4px 12px rgba(37, 99, 235, 0.35)',
+                                        flexShrink: 0,
+                                    }}
+                                >
+                                    <UserPlus size={22} />
+                                </div>
+                                <div>
+                                    <h3 style={{ fontSize: '18px', fontWeight: 950, color: '#0F172A', margin: 0, letterSpacing: '-0.3px' }}>
+                                        नया सदस्य जोड़ें
+                                    </h3>
+                                    <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748B', fontWeight: 700 }}>
+                                        अभियान टीम में नए कार्यकर्ता / प्रभारी का पंजीकरण व भूमिका आवंटन
+                                    </p>
                                 </div>
                             </div>
-                            <div style={{ marginBottom: '16px' }}>
-                                <label style={{ display: 'block', fontSize: '14px', fontWeight: '800', marginBottom: '8px' }}>प्रकार (Role / पद)</label>
-                                <select value={formData.type} onChange={e => {
-                                    setFormData({ ...formData, type: e.target.value, boothId: '', boothIds: [], assignedVillages: [] });
-                                    setBoothSearch('');
-                                    setVillageSearch('');
-                                }} style={{ width: '100%', padding: '14px', border: '1px solid #E2E8F0', borderRadius: '12px', background: 'white' }}>
+                            <button
+                                type="button"
+                                onClick={() => setShowAdd(false)}
+                                style={{
+                                    width: '34px',
+                                    height: '34px',
+                                    borderRadius: '50%',
+                                    border: '1px solid rgba(207, 214, 196, 0.6)',
+                                    background: '#FFFFFF',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    cursor: 'pointer',
+                                    color: '#64748B',
+                                    boxShadow: '0 2px 6px rgba(90, 75, 60, 0.1)',
+                                }}
+                            >
+                                <X size={18} />
+                            </button>
+                        </div>
+
+                        {/* Form Body */}
+                        <form onSubmit={handleCreateWorker} style={{ padding: '22px 26px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                            <div>
+                                <label style={tactileLabelStyle}>नाम (Full Name) *</label>
+                                <input
+                                    required
+                                    type="text"
+                                    placeholder="कार्यकर्ता का पूरा नाम लिखें"
+                                    value={formData.name}
+                                    onChange={e => setFormData({ ...formData, name: e.target.value })}
+                                    style={tactileInputStyle}
+                                />
+                            </div>
+
+                            <div>
+                                <label style={tactileLabelStyle}>मोबाइल नंबर (Login Username) *</label>
+                                <input
+                                    required
+                                    type="text"
+                                    placeholder="10 अंकों का मोबाइल नंबर"
+                                    value={formData.mobile}
+                                    onChange={e => setFormData({ ...formData, mobile: e.target.value })}
+                                    style={tactileInputStyle}
+                                />
+                            </div>
+
+                            <div>
+                                <label style={tactileLabelStyle}>पासवर्ड (Login) *</label>
+                                <input
+                                    required
+                                    type="text"
+                                    placeholder="उदा. Abc@1234"
+                                    value={formData.password}
+                                    onChange={e => setFormData({ ...formData, password: e.target.value })}
+                                    style={tactileInputStyle}
+                                />
+                                <div style={{ marginTop: '6px', fontSize: '11px', color: '#64748B', fontWeight: '700' }}>
+                                    🔒 अनिवार्य: कम से कम 6 अक्षर, 1 बड़ा अक्षर (Caps), 1 स्पेशल चिन्ह, 1 अंक
+                                </div>
+                            </div>
+
+                            <div>
+                                <label style={tactileLabelStyle}>प्रकार (Role / पद) *</label>
+                                <select
+                                    value={formData.type}
+                                    onChange={e => {
+                                        setFormData({
+                                            ...formData,
+                                            type: e.target.value,
+                                            boothId: '',
+                                            boothIds: [],
+                                            assignedVillages: [],
+                                            pollingStationName: ''
+                                        });
+                                        setBoothSearch('');
+                                        setVillageSearch('');
+                                    }}
+                                    style={tactileInputStyle}
+                                >
                                     <option value="ELECTION_MANAGER">🗄️ इलेक्शन मैनेजर (Election Manager)</option>
-                                    <option value="SOCIAL_MEDIA_INCHARGE">📱 सोशल मीडिया इंचार्ज (Social Media Incharge)</option>
+                                    <option value="POLLING_STATION_INCHARGE">🏫 पोलिंग स्टेशन इंचार्ज (Polling Station Incharge)</option>
                                     <option value="BOOTH_MANAGER">🏢 बूथ मैनेजर (Booth Manager)</option>
                                     <option value="PANNA_PRAMUKH">📄 पन्ना प्रमुख (Panna Pramukh)</option>
+                                    <option value="SOCIAL_MEDIA_INCHARGE">📱 सोशल मीडिया इंचार्ज (Social Media Incharge)</option>
                                     <option value="FIELD">🚶‍♂️ ग्राउंड वालंटियर (Ground Volunteer)</option>
                                 </select>
                             </div>
+
+                            {/* Polling Station Incharge: Polling Station Picker */}
+                            {formData.type === 'POLLING_STATION_INCHARGE' && (
+                                <div style={{
+                                    background: 'linear-gradient(150deg, #EEF2FF 0%, #E0E7FF 100%)',
+                                    padding: '16px',
+                                    borderRadius: '16px',
+                                    border: '1.5px solid #C7D2FE',
+                                    boxShadow: 'inset 0 1px 2px #FFFFFF',
+                                }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                                        <label style={{ ...tactileLabelStyle, color: '#3730A3', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: 0 }}>
+                                            🏫 पोलिंग स्टेशन चुनें <span style={{ color: '#EF4444' }}>*</span>
+                                        </label>
+                                        <span style={{ fontSize: '11px', fontWeight: '800', color: '#4F46E5', background: '#FFFFFF', padding: '2px 8px', borderRadius: '6px' }}>
+                                            {pollingStations.length} स्टेशन उपलब्ध
+                                        </span>
+                                    </div>
+
+                                    <select
+                                        required
+                                        value={formData.pollingStationName}
+                                        onChange={(e) => setFormData({ ...formData, pollingStationName: e.target.value })}
+                                        style={{
+                                            ...tactileInputStyle,
+                                            background: '#FFFFFF',
+                                            border: '1.5px solid #A5B4FC',
+                                            marginBottom: '10px',
+                                        }}
+                                    >
+                                        <option value="">-- पोलिंग स्टेशन चुनें --</option>
+                                        {pollingStations.map((stationName) => (
+                                            <option key={stationName} value={stationName}>
+                                                {stationName}
+                                            </option>
+                                        ))}
+                                    </select>
+
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                                        <span style={{ fontSize: '11px', color: '#64748B', fontWeight: '700' }}>या कस्टम नाम लिखें:</span>
+                                    </div>
+                                    <input
+                                        type="text"
+                                        placeholder="उदा. प्राथमिक विद्यालय सीतापुर"
+                                        value={formData.pollingStationName}
+                                        onChange={(e) => setFormData({ ...formData, pollingStationName: e.target.value })}
+                                        style={{
+                                            ...tactileInputStyle,
+                                            background: '#FFFFFF',
+                                            padding: '9px 12px',
+                                            fontSize: '12.5px',
+                                        }}
+                                    />
+
+                                    {formData.pollingStationName && (() => {
+                                        const matchedBooths = booths.filter((b: any) =>
+                                            (b.name && b.name.toLowerCase().includes(formData.pollingStationName.toLowerCase())) ||
+                                            (b.nameHi && b.nameHi.toLowerCase().includes(formData.pollingStationName.toLowerCase()))
+                                        );
+                                        return matchedBooths.length > 0 ? (
+                                            <div style={{ marginTop: '10px', padding: '8px 12px', background: 'rgba(255,255,255,0.9)', borderRadius: '10px', fontSize: '12px', color: '#4338CA', fontWeight: '800', border: '1px solid #C7D2FE' }}>
+                                                🏛️ इस स्टेशन के अंतर्गत कुल {matchedBooths.length} बूथ: {matchedBooths.map((b: any) => `बूथ #${b.number}`).join(', ')}
+                                            </div>
+                                        ) : null;
+                                    })()}
+                                </div>
+                            )}
 
                             {/* Booth Manager: Searchable Multi-Booth Picker */}
                             {formData.type === 'BOOTH_MANAGER' && (() => {
@@ -910,29 +1168,34 @@ export default function WorkersPage() {
                                     (b.villageNameHi && b.villageNameHi.toLowerCase().includes(boothSearch.toLowerCase()))
                                 );
                                 return (
-                                    <div style={{ marginBottom: '24px' }}>
+                                    <div style={{
+                                        background: 'linear-gradient(150deg, #F0FDF4 0%, #DCFCE7 100%)',
+                                        padding: '16px',
+                                        borderRadius: '16px',
+                                        border: '1.5px solid #BBF7D0',
+                                        boxShadow: 'inset 0 1px 2px #FFFFFF',
+                                    }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                                            <label style={{ fontSize: '14px', fontWeight: '800' }}>🗳️ बूथ चुनें (एक से अधिक)</label>
+                                            <label style={{ ...tactileLabelStyle, color: '#166534', marginBottom: 0 }}>🗳️ बूथ चुनें (एक से अधिक)</label>
                                             <div style={{ display: 'flex', gap: '8px' }}>
-                                                <button type="button" onClick={() => setFormData({ ...formData, boothIds: availableBoothsForForm.map(b => b.id.toString()), boothId: availableBoothsForForm[0]?.id.toString() || '' })} style={{ fontSize: '11px', color: '#2563EB', fontWeight: '700', background: 'none', border: 'none', cursor: 'pointer' }}>सभी चुनें</button>
-                                                <span style={{ color: '#CBD5E1' }}>|</span>
-                                                <button type="button" onClick={() => setFormData({ ...formData, boothIds: [], boothId: '' })} style={{ fontSize: '11px', color: '#EF4444', fontWeight: '700', background: 'none', border: 'none', cursor: 'pointer' }}>हटाएं</button>
+                                                <button type="button" onClick={() => setFormData({ ...formData, boothIds: availableBoothsForForm.map(b => b.id.toString()), boothId: availableBoothsForForm[0]?.id.toString() || '' })} style={{ fontSize: '11px', color: '#16A34A', fontWeight: '800', background: '#FFFFFF', border: '1px solid #BBF7D0', padding: '2px 8px', borderRadius: '6px', cursor: 'pointer' }}>सभी चुनें</button>
+                                                <button type="button" onClick={() => setFormData({ ...formData, boothIds: [], boothId: '' })} style={{ fontSize: '11px', color: '#EF4444', fontWeight: '800', background: '#FFFFFF', border: '1px solid #FECDD3', padding: '2px 8px', borderRadius: '6px', cursor: 'pointer' }}>हटाएं</button>
                                             </div>
                                         </div>
 
                                         {/* Sticky Search Bar */}
                                         <div style={{ position: 'relative', marginBottom: '8px' }}>
-                                            <Search size={16} style={{ position: 'absolute', left: '12px', top: '12px', color: '#94A3B8' }} />
+                                            <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }} />
                                             <input
                                                 type="text"
                                                 placeholder="🔍 बूथ नंबर, नाम या गांव से खोजें..."
                                                 value={boothSearch}
                                                 onChange={e => setBoothSearch(e.target.value)}
-                                                style={{ width: '100%', padding: '10px 12px 10px 36px', border: '1px solid #CBD5E1', borderRadius: '10px', fontSize: '13px', background: 'white' }}
+                                                style={{ ...tactileInputStyle, background: '#FFFFFF', padding: '9px 12px 9px 36px', fontSize: '12.5px' }}
                                             />
                                         </div>
 
-                                        <div style={{ maxHeight: '200px', overflowY: 'auto', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '8px', background: '#FAFAFA' }}>
+                                        <div style={{ maxHeight: '200px', overflowY: 'auto', border: '1.5px solid rgba(207, 214, 196, 0.6)', borderRadius: '12px', padding: '8px', background: '#FFFFFF' }}>
                                             {filteredBooths.length === 0 ? (
                                                 <div style={{ padding: '16px', textAlign: 'center', color: '#94A3B8', fontSize: '13px' }}>कोई बूथ नहीं मिला</div>
                                             ) : (
@@ -954,8 +1217,8 @@ export default function WorkersPage() {
                                                                 style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#2563EB' }}
                                                             />
                                                             <div>
-                                                                <span style={{ fontSize: '14px', fontWeight: '700' }}>बूथ {b.number}: {b.name || 'N/A'}</span>
-                                                                {b.villageNameHi && <span style={{ fontSize: '12px', color: '#64748B', marginLeft: '6px' }}>({b.villageNameHi})</span>}
+                                                                <span style={{ fontSize: '13.5px', fontWeight: '800', color: '#1E293B' }}>बूथ {b.number}: {b.name || 'N/A'}</span>
+                                                                {b.villageNameHi && <span style={{ fontSize: '11.5px', color: '#64748B', marginLeft: '6px' }}>({b.villageNameHi})</span>}
                                                             </div>
                                                         </label>
                                                     );
@@ -963,7 +1226,7 @@ export default function WorkersPage() {
                                             )}
                                         </div>
                                         {formData.boothIds.length > 0 && (
-                                            <div style={{ marginTop: '8px', padding: '8px 12px', background: '#DCFCE7', borderRadius: '8px', fontSize: '12px', fontWeight: '700', color: '#15803D' }}>
+                                            <div style={{ marginTop: '8px', padding: '8px 12px', background: '#FFFFFF', borderRadius: '8px', fontSize: '12px', fontWeight: '800', color: '#15803D', border: '1px solid #BBF7D0' }}>
                                                 ✅ {formData.boothIds.length} बूथ चुने गए — प्राइमरी: बूथ #{availableBoothsForForm.find(b => b.id.toString() === formData.boothIds[0])?.number || '-'}
                                             </div>
                                         )}
@@ -973,14 +1236,20 @@ export default function WorkersPage() {
 
                             {/* Panna Pramukh: Single Booth & EPIC auto-assign */}
                             {formData.type === 'PANNA_PRAMUKH' && (
-                                <div style={{ marginBottom: '24px', background: '#F8FAFC', padding: '16px', borderRadius: '16px', border: '1px solid #E2E8F0' }}>
+                                <div style={{
+                                    background: 'linear-gradient(150deg, #FFFBEB 0%, #FEF3C7 100%)',
+                                    padding: '16px',
+                                    borderRadius: '16px',
+                                    border: '1.5px solid #FDE68A',
+                                    boxShadow: 'inset 0 1px 2px #FFFFFF',
+                                }}>
                                     {isEpicAssignEnabled && (
                                         <div style={{ marginBottom: '16px' }}>
                                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                                                <label style={{ fontSize: '13px', fontWeight: '800', color: '#1E293B' }}>
+                                                <label style={{ ...tactileLabelStyle, color: '#92400E', marginBottom: 0 }}>
                                                     🪪 पन्ना प्रमुख का वोटर ID (EPIC) <span style={{ color: '#EF4444' }}>*</span>
                                                 </label>
-                                                <span style={{ fontSize: '11px', background: '#FEF3C7', color: '#92400E', padding: '2px 8px', borderRadius: '6px', fontWeight: '700' }}>
+                                                <span style={{ fontSize: '11px', background: '#FFFFFF', color: '#92400E', padding: '2px 8px', borderRadius: '6px', fontWeight: '800', border: '1px solid #FDE68A' }}>
                                                     सुपर एडमिन फ़ीचर एक्टिव
                                                 </span>
                                             </div>
@@ -993,7 +1262,7 @@ export default function WorkersPage() {
                                                         setFormData({ ...formData, epic: e.target.value.toUpperCase(), voterId: null });
                                                         setVerifiedVoter(null);
                                                     }}
-                                                    style={{ flex: 1, padding: '12px 14px', border: '1px solid #CBD5E1', borderRadius: '10px', fontSize: '14px', fontWeight: '700', textTransform: 'uppercase' }}
+                                                    style={{ ...tactileInputStyle, flex: 1, background: '#FFFFFF', textTransform: 'uppercase' }}
                                                 />
                                                 <button
                                                     type="button"
@@ -1001,16 +1270,17 @@ export default function WorkersPage() {
                                                     disabled={verifyingEpic || !formData.epic.trim()}
                                                     style={{
                                                         padding: '0 16px',
-                                                        background: '#2563EB',
+                                                        background: 'linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)',
                                                         color: 'white',
                                                         border: 'none',
-                                                        borderRadius: '10px',
-                                                        fontWeight: '700',
+                                                        borderRadius: '12px',
+                                                        fontWeight: '800',
                                                         fontSize: '13px',
                                                         cursor: verifyingEpic || !formData.epic.trim() ? 'not-allowed' : 'pointer',
                                                         display: 'flex',
                                                         alignItems: 'center',
                                                         gap: '6px',
+                                                        boxShadow: '0 4px 10px rgba(37,99,235,0.25)',
                                                         opacity: verifyingEpic || !formData.epic.trim() ? 0.6 : 1
                                                     }}
                                                 >
@@ -1048,7 +1318,7 @@ export default function WorkersPage() {
                                                         {formData.autoAssignProximity && (
                                                             <div style={{ marginTop: '8px', marginLeft: '24px', display: 'flex', alignItems: 'center', gap: '14px' }}>
                                                                 <span style={{ fontSize: '12px', fontWeight: '700', color: '#065F46' }}>संख्या चुनें:</span>
-                                                                <label style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}>
+                                                                <label style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: '750', cursor: 'pointer' }}>
                                                                     <input
                                                                         type="radio"
                                                                         name="autoAssignCount"
@@ -1058,7 +1328,7 @@ export default function WorkersPage() {
                                                                     />
                                                                     50 मतदाता
                                                                 </label>
-                                                                <label style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}>
+                                                                <label style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: '750', cursor: 'pointer' }}>
                                                                     <input
                                                                         type="radio"
                                                                         name="autoAssignCount"
@@ -1077,14 +1347,14 @@ export default function WorkersPage() {
                                     )}
 
                                     <div>
-                                        <label style={{ display: 'block', fontSize: '13px', fontWeight: '800', marginBottom: '6px', color: '#1E293B' }}>
+                                        <label style={{ ...tactileLabelStyle, color: '#92400E' }}>
                                             बूथ चुनें <span style={{ color: '#EF4444' }}>*</span>
                                         </label>
                                         <select
                                             required
                                             value={formData.boothId}
                                             onChange={e => setFormData({ ...formData, boothId: e.target.value })}
-                                            style={{ width: '100%', padding: '12px 14px', border: '1px solid #CBD5E1', borderRadius: '10px', background: 'white', fontSize: '13px' }}
+                                            style={{ ...tactileInputStyle, background: '#FFFFFF', border: '1.5px solid #FCD34D' }}
                                         >
                                             <option value="">बूथ चुनें...</option>
                                             {availableBoothsForForm.map(b => (
@@ -1103,29 +1373,34 @@ export default function WorkersPage() {
                                     v.name.toLowerCase().includes(villageSearch.toLowerCase())
                                 );
                                 return (
-                                    <div style={{ marginBottom: '24px' }}>
+                                    <div style={{
+                                        background: 'linear-gradient(150deg, #F0FDF4 0%, #DCFCE7 100%)',
+                                        padding: '16px',
+                                        borderRadius: '16px',
+                                        border: '1.5px solid #A7F3D0',
+                                        boxShadow: 'inset 0 1px 2px #FFFFFF',
+                                    }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                                            <label style={{ fontSize: '14px', fontWeight: '800' }}>🏡 गांव असाइन करें (एक से अधिक चुन सकते हैं)</label>
+                                            <label style={{ ...tactileLabelStyle, color: '#065F46', marginBottom: 0 }}>🏡 गांव असाइन करें (एक से अधिक चुन सकते हैं)</label>
                                             <div style={{ display: 'flex', gap: '8px' }}>
-                                                <button type="button" onClick={() => setFormData({ ...formData, assignedVillages: villages.map(v => v.name) })} style={{ fontSize: '11px', color: '#2563EB', fontWeight: '700', background: 'none', border: 'none', cursor: 'pointer' }}>सभी चुनें</button>
-                                                <span style={{ color: '#CBD5E1' }}>|</span>
-                                                <button type="button" onClick={() => setFormData({ ...formData, assignedVillages: [] })} style={{ fontSize: '11px', color: '#EF4444', fontWeight: '700', background: 'none', border: 'none', cursor: 'pointer' }}>हटाएं</button>
+                                                <button type="button" onClick={() => setFormData({ ...formData, assignedVillages: villages.map(v => v.name) })} style={{ fontSize: '11px', color: '#047857', fontWeight: '800', background: '#FFFFFF', border: '1px solid #A7F3D0', padding: '2px 8px', borderRadius: '6px', cursor: 'pointer' }}>सभी चुनें</button>
+                                                <button type="button" onClick={() => setFormData({ ...formData, assignedVillages: [] })} style={{ fontSize: '11px', color: '#EF4444', fontWeight: '800', background: '#FFFFFF', border: '1px solid #FECDD3', padding: '2px 8px', borderRadius: '6px', cursor: 'pointer' }}>हटाएं</button>
                                             </div>
                                         </div>
 
                                         {/* Sticky Village Search Bar */}
                                         <div style={{ position: 'relative', marginBottom: '8px' }}>
-                                            <Search size={16} style={{ position: 'absolute', left: '12px', top: '12px', color: '#94A3B8' }} />
+                                            <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }} />
                                             <input
                                                 type="text"
                                                 placeholder="🔍 गांव का नाम खोजें..."
                                                 value={villageSearch}
                                                 onChange={e => setVillageSearch(e.target.value)}
-                                                style={{ width: '100%', padding: '10px 12px 10px 36px', border: '1px solid #CBD5E1', borderRadius: '10px', fontSize: '13px', background: 'white' }}
+                                                style={{ ...tactileInputStyle, background: '#FFFFFF', padding: '9px 12px 9px 36px', fontSize: '12.5px' }}
                                             />
                                         </div>
 
-                                        <div style={{ maxHeight: '180px', overflowY: 'auto', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '8px', background: '#FAFAFA' }}>
+                                        <div style={{ maxHeight: '180px', overflowY: 'auto', border: '1.5px solid rgba(207, 214, 196, 0.6)', borderRadius: '12px', padding: '8px', background: '#FFFFFF' }}>
                                             {filteredVillages.length === 0 ? (
                                                 <div style={{ padding: '16px', textAlign: 'center', color: '#94A3B8', fontSize: '13px' }}>कोई गांव नहीं मिला</div>
                                             ) : (
@@ -1146,9 +1421,9 @@ export default function WorkersPage() {
                                                                     }}
                                                                     style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#059669' }}
                                                                 />
-                                                                <span style={{ fontSize: '14px', fontWeight: '700', color: '#1E293B' }}>{v.name}</span>
+                                                                <span style={{ fontSize: '13.5px', fontWeight: '800', color: '#1E293B' }}>{v.name}</span>
                                                             </div>
-                                                            <span style={{ fontSize: '11px', fontWeight: '700', color: '#047857', background: '#D1FAE5', padding: '2px 8px', borderRadius: '6px' }}>
+                                                            <span style={{ fontSize: '11px', fontWeight: '800', color: '#047857', background: '#D1FAE5', padding: '2px 8px', borderRadius: '6px' }}>
                                                                 {v.voterCount.toLocaleString('hi-IN')} वोटर
                                                             </span>
                                                         </label>
@@ -1157,7 +1432,7 @@ export default function WorkersPage() {
                                             )}
                                         </div>
                                         {formData.assignedVillages.length > 0 && (
-                                            <div style={{ marginTop: '8px', padding: '8px 12px', background: '#ECFDF5', borderRadius: '8px', fontSize: '12px', fontWeight: '700', color: '#047857' }}>
+                                            <div style={{ marginTop: '8px', padding: '8px 12px', background: '#FFFFFF', borderRadius: '8px', fontSize: '12px', fontWeight: '800', color: '#047857', border: '1px solid #A7F3D0' }}>
                                                 ✅ {formData.assignedVillages.length} गांव चुने गए: {formData.assignedVillages.join(', ')}
                                             </div>
                                         )}
@@ -1165,9 +1440,48 @@ export default function WorkersPage() {
                                 );
                             })()}
 
-                            <div style={{ display: 'flex', gap: '12px', marginTop: '32px' }}>
-                                <button type="button" onClick={() => setShowAdd(false)} style={{ flex: 1, padding: '14px', border: '1px solid #E2E8F0', borderRadius: '12px' }}>कैंसिल</button>
-                                <button type="submit" style={{ flex: 1, padding: '14px', background: 'var(--primary-bg)', color: 'white', border: 'none', borderRadius: '12px', fontWeight: '900' }}>जोड़ें</button>
+                            {/* Buttons */}
+                            <div style={{ display: 'flex', gap: '12px', marginTop: '16px' }}>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowAdd(false)}
+                                    style={{
+                                        flex: 1,
+                                        padding: '13px',
+                                        borderRadius: '14px',
+                                        border: '1.5px solid rgba(207, 214, 196, 0.7)',
+                                        background: 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFC 100%)',
+                                        color: '#64748B',
+                                        fontWeight: '800',
+                                        fontSize: '14px',
+                                        cursor: 'pointer',
+                                        boxShadow: '0 2px 6px rgba(90, 75, 60, 0.08)',
+                                    }}
+                                >
+                                    कैंसिल
+                                </button>
+                                <button
+                                    type="submit"
+                                    style={{
+                                        flex: 1,
+                                        padding: '13px',
+                                        borderRadius: '14px',
+                                        border: 'none',
+                                        background: 'linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)',
+                                        color: 'white',
+                                        fontWeight: '900',
+                                        fontSize: '14px',
+                                        cursor: 'pointer',
+                                        boxShadow: '0 6px 18px rgba(37, 99, 235, 0.35)',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        gap: '8px',
+                                    }}
+                                >
+                                    <UserPlus size={18} />
+                                    सदस्य जोड़ें
+                                </button>
                             </div>
                         </form>
                     </div>
@@ -1176,38 +1490,224 @@ export default function WorkersPage() {
 
             {/* Edit Worker Modal */}
             {showEdit && (
-                <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.6)', backdropFilter: 'blur(4px)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', overflowY: 'auto' }}>
-                    <div className="card" style={{ background: 'white', width: '100%', maxWidth: '520px', padding: '28px 32px', borderRadius: '24px', maxHeight: '90vh', overflowY: 'auto', margin: 'auto', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-                            <h2 style={{ fontSize: '22px', fontWeight: '900' }}>वालंटियर विवरण अपडेट करें</h2>
-                            <div style={{ display: 'flex', gap: '8px' }}>
-                                <button type="button" onClick={() => setShowPasswordReset(showEdit)} style={{ background: '#FEF2F2', color: '#DC2626', border: 'none', borderRadius: '50%', padding: '8px', cursor: 'pointer' }}><Key size={18} /></button>
-                                <button onClick={() => setShowEdit(null)} style={{ background: '#F1F5F9', border: 'none', borderRadius: '50%', padding: '6px', cursor: 'pointer' }}><X size={20} /></button>
+                <div
+                    style={{
+                        position: 'fixed',
+                        inset: 0,
+                        background: 'rgba(15, 23, 42, 0.65)',
+                        backdropFilter: 'blur(8px)',
+                        zIndex: 1000,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '16px',
+                        overflowY: 'auto',
+                    }}
+                    onClick={(e) => {
+                        if (e.target === e.currentTarget) setShowEdit(null);
+                    }}
+                >
+                    <div
+                        style={{
+                            width: '100%',
+                            maxWidth: '560px',
+                            background: 'linear-gradient(145deg, #FFFFFF 0%, #FAF8F5 100%)',
+                            borderRadius: '26px',
+                            border: '2px solid rgba(255, 255, 255, 0.95)',
+                            boxShadow: '0 25px 60px -15px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(0,0,0,0.06)',
+                            overflow: 'hidden',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            maxHeight: '90vh',
+                            margin: 'auto',
+                        }}
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {/* Header */}
+                        <div
+                            style={{
+                                padding: '18px 24px',
+                                borderBottom: '1px solid rgba(207, 214, 196, 0.5)',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                background: 'linear-gradient(150deg, #ECE8DF 0%, #F4F0E8 100%)',
+                                boxShadow: 'inset 0 -1.5px 2px rgba(255, 255, 255, 0.8)',
+                            }}
+                        >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <div
+                                    style={{
+                                        width: '42px',
+                                        height: '42px',
+                                        borderRadius: '14px',
+                                        background: 'linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        color: 'white',
+                                        boxShadow: '0 4px 12px rgba(37, 99, 235, 0.35)',
+                                        flexShrink: 0,
+                                    }}
+                                >
+                                    <Edit size={20} />
+                                </div>
+                                <div>
+                                    <h3 style={{ fontSize: '18px', fontWeight: 950, color: '#0F172A', margin: 0, letterSpacing: '-0.3px' }}>
+                                        कार्यकर्ता विवरण अपडेट करें
+                                    </h3>
+                                    <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748B', fontWeight: 700 }}>
+                                        भूमिका, कार्यक्षेत्र या मोबाइल नंबर में संशोधन करें
+                                    </p>
+                                </div>
+                            </div>
+                            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPasswordReset(showEdit)}
+                                    title="पासवर्ड बदलें"
+                                    style={{
+                                        width: '34px',
+                                        height: '34px',
+                                        borderRadius: '50%',
+                                        border: '1px solid #FECDD3',
+                                        background: '#FEF2F2',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        cursor: 'pointer',
+                                        color: '#DC2626',
+                                        boxShadow: '0 2px 6px rgba(220, 38, 38, 0.15)',
+                                    }}
+                                >
+                                    <Key size={16} />
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowEdit(null)}
+                                    style={{
+                                        width: '34px',
+                                        height: '34px',
+                                        borderRadius: '50%',
+                                        border: '1px solid rgba(207, 214, 196, 0.6)',
+                                        background: '#FFFFFF',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        cursor: 'pointer',
+                                        color: '#64748B',
+                                        boxShadow: '0 2px 6px rgba(90, 75, 60, 0.1)',
+                                    }}
+                                >
+                                    <X size={18} />
+                                </button>
                             </div>
                         </div>
-                        <form onSubmit={handleUpdateWorker}>
-                            <div style={{ marginBottom: '16px' }}>
-                                <label style={{ display: 'block', fontSize: '14px', fontWeight: '800', marginBottom: '8px' }}>नाम</label>
-                                <input required type="text" value={editData.name} onChange={e => setEditData({ ...editData, name: e.target.value })} style={{ width: '100%', padding: '14px', border: '1px solid #E2E8F0', borderRadius: '12px' }} />
+
+                        {/* Form Body */}
+                        <form onSubmit={handleUpdateWorker} style={{ padding: '22px 26px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                            <div>
+                                <label style={tactileLabelStyle}>नाम (Full Name) *</label>
+                                <input
+                                    required
+                                    type="text"
+                                    value={editData.name}
+                                    onChange={e => setEditData({ ...editData, name: e.target.value })}
+                                    style={tactileInputStyle}
+                                />
                             </div>
-                            <div style={{ marginBottom: '16px' }}>
-                                <label style={{ display: 'block', fontSize: '14px', fontWeight: '800', marginBottom: '8px' }}>मोबाइल</label>
-                                <input required type="text" value={editData.mobile} onChange={e => setEditData({ ...editData, mobile: e.target.value })} style={{ width: '100%', padding: '14px', border: '1px solid #E2E8F0', borderRadius: '12px' }} />
+
+                            <div>
+                                <label style={tactileLabelStyle}>मोबाइल नंबर *</label>
+                                <input
+                                    required
+                                    type="text"
+                                    value={editData.mobile}
+                                    onChange={e => setEditData({ ...editData, mobile: e.target.value })}
+                                    style={tactileInputStyle}
+                                />
                             </div>
-                            <div style={{ marginBottom: '16px' }}>
-                                <label style={{ display: 'block', fontSize: '14px', fontWeight: '800', marginBottom: '8px' }}>वालंटियर पद (Role)</label>
-                                <select value={editData.type} onChange={e => {
-                                    setEditData({ ...editData, type: e.target.value });
-                                    setBoothSearch('');
-                                    setVillageSearch('');
-                                }} style={{ width: '100%', padding: '14px', border: '1px solid #E2E8F0', borderRadius: '12px', background: 'white' }}>
+
+                            <div>
+                                <label style={tactileLabelStyle}>प्रकार (Role / पद) *</label>
+                                <select
+                                    value={editData.type}
+                                    onChange={e => {
+                                        setEditData({ ...editData, type: e.target.value });
+                                        setBoothSearch('');
+                                        setVillageSearch('');
+                                    }}
+                                    style={{ ...tactileInputStyle, background: '#FFFFFF' }}
+                                >
                                     <option value="ELECTION_MANAGER">🗄️ इलेक्शन मैनेजर (Election Manager)</option>
-                                    <option value="SOCIAL_MEDIA_INCHARGE">📱 सोशल मीडिया इंचार्ज (Social Media Incharge)</option>
+                                    <option value="POLLING_STATION_INCHARGE">🏫 पोलिंग स्टेशन इंचार्ज (Polling Station Incharge)</option>
                                     <option value="BOOTH_MANAGER">🏢 बूथ मैनेजर (Booth Manager)</option>
                                     <option value="PANNA_PRAMUKH">📄 पन्ना प्रमुख (Panna Pramukh)</option>
+                                    <option value="SOCIAL_MEDIA_INCHARGE">📱 सोशल मीडिया इंचार्ज (Social Media Incharge)</option>
                                     <option value="FIELD">🚶‍♂️ ग्राउंड वालंटियर (Ground Volunteer)</option>
                                 </select>
                             </div>
+
+                            {/* Polling Station Incharge: Station Selector & Search */}
+                            {editData.type === 'POLLING_STATION_INCHARGE' && (
+                                <div style={{
+                                    background: 'linear-gradient(150deg, #EEF2FF 0%, #E0E7FF 100%)',
+                                    padding: '16px',
+                                    borderRadius: '16px',
+                                    border: '1.5px solid #C7D2FE',
+                                    boxShadow: 'inset 0 1px 2px #FFFFFF',
+                                }}>
+                                    <label style={{ ...tactileLabelStyle, color: '#3730A3' }}>
+                                        🏫 पोलिंग स्टेशन (मतदान केंद्र भवन) चुनें <span style={{ color: '#EF4444' }}>*</span>
+                                    </label>
+                                    <div style={{ fontSize: '11.5px', color: '#4338CA', marginBottom: '8px', fontWeight: '700' }}>
+                                        इस भवन/स्कूल के अंतर्गत आने वाले सभी बूथ इस इंचार्ज के अधिकार क्षेत्र में होंगे
+                                    </div>
+
+                                    {pollingStations.length > 0 && (
+                                        <select
+                                            value={editData.pollingStationName}
+                                            onChange={(e) => setEditData({ ...editData, pollingStationName: e.target.value })}
+                                            style={{
+                                                ...tactileInputStyle,
+                                                background: '#FFFFFF',
+                                                marginBottom: '10px',
+                                                border: '1.5px solid #A5B4FC',
+                                            }}
+                                        >
+                                            <option value="">-- उपलब्ध पोलिंग स्टेशनों में से चुनें --</option>
+                                            {pollingStations.map(ps => (
+                                                <option key={ps} value={ps}>{ps}</option>
+                                            ))}
+                                        </select>
+                                    )}
+
+                                    <input
+                                        type="text"
+                                        placeholder="या सीधे स्टेशन का नाम लिखें..."
+                                        value={editData.pollingStationName}
+                                        onChange={(e) => setEditData({ ...editData, pollingStationName: e.target.value })}
+                                        style={{
+                                            ...tactileInputStyle,
+                                            background: '#FFFFFF',
+                                            padding: '9px 12px',
+                                            fontSize: '12.5px',
+                                        }}
+                                    />
+
+                                    {editData.pollingStationName && (() => {
+                                        const matchedBooths = booths.filter((b: any) =>
+                                            (b.name && b.name.toLowerCase().includes(editData.pollingStationName.toLowerCase())) ||
+                                            (b.nameHi && b.nameHi.toLowerCase().includes(editData.pollingStationName.toLowerCase()))
+                                        );
+                                        return matchedBooths.length > 0 ? (
+                                            <div style={{ marginTop: '10px', padding: '8px 12px', background: 'rgba(255,255,255,0.9)', borderRadius: '10px', fontSize: '12px', color: '#4338CA', fontWeight: '800', border: '1px solid #C7D2FE' }}>
+                                                🏛️ इस स्टेशन के अंतर्गत कुल {matchedBooths.length} बूथ: {matchedBooths.map((b: any) => `बूथ #${b.number}`).join(', ')}
+                                            </div>
+                                        ) : null;
+                                    })()}
+                                </div>
+                            )}
 
                             {/* Booth Manager: Searchable Multi-Booth Picker in Edit Modal */}
                             {editData.type === 'BOOTH_MANAGER' && (() => {
@@ -1217,36 +1717,41 @@ export default function WorkersPage() {
                                     (b.villageNameHi && b.villageNameHi.toLowerCase().includes(boothSearch.toLowerCase()))
                                 );
                                 return (
-                                    <div style={{ marginBottom: '24px' }}>
+                                    <div style={{
+                                        background: 'linear-gradient(150deg, #F0FDF4 0%, #DCFCE7 100%)',
+                                        padding: '16px',
+                                        borderRadius: '16px',
+                                        border: '1.5px solid #BBF7D0',
+                                        boxShadow: 'inset 0 1px 2px #FFFFFF',
+                                    }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                                            <label style={{ fontSize: '14px', fontWeight: '800' }}>🗳️ बूथ चुनें (एक से अधिक)</label>
+                                            <label style={{ ...tactileLabelStyle, color: '#166534', marginBottom: 0 }}>🗳️ बूथ चुनें (एक से अधिक)</label>
                                             <div style={{ display: 'flex', gap: '8px' }}>
-                                                <button type="button" onClick={() => setEditData({ ...editData, boothIds: availableBoothsForEdit.map(b => b.id.toString()), boothId: availableBoothsForEdit[0]?.id.toString() || '' })} style={{ fontSize: '11px', color: '#2563EB', fontWeight: '700', background: 'none', border: 'none', cursor: 'pointer' }}>सभी चुनें</button>
-                                                <span style={{ color: '#CBD5E1' }}>|</span>
-                                                <button type="button" onClick={() => setEditData({ ...editData, boothIds: [], boothId: '' })} style={{ fontSize: '11px', color: '#EF4444', fontWeight: '700', background: 'none', border: 'none', cursor: 'pointer' }}>हटाएं</button>
+                                                <button type="button" onClick={() => setEditData({ ...editData, boothIds: availableBoothsForEdit.map(b => b.id.toString()), boothId: availableBoothsForEdit[0]?.id.toString() || '' })} style={{ fontSize: '11px', color: '#16A34A', fontWeight: '800', background: '#FFFFFF', border: '1px solid #BBF7D0', padding: '2px 8px', borderRadius: '6px', cursor: 'pointer' }}>सभी चुनें</button>
+                                                <button type="button" onClick={() => setEditData({ ...editData, boothIds: [], boothId: '' })} style={{ fontSize: '11px', color: '#EF4444', fontWeight: '800', background: '#FFFFFF', border: '1px solid #FECDD3', padding: '2px 8px', borderRadius: '6px', cursor: 'pointer' }}>हटाएं</button>
                                             </div>
                                         </div>
 
                                         {/* Sticky Search Bar */}
                                         <div style={{ position: 'relative', marginBottom: '8px' }}>
-                                            <Search size={16} style={{ position: 'absolute', left: '12px', top: '12px', color: '#94A3B8' }} />
+                                            <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }} />
                                             <input
                                                 type="text"
                                                 placeholder="🔍 बूथ नंबर, नाम या गांव से खोजें..."
                                                 value={boothSearch}
                                                 onChange={e => setBoothSearch(e.target.value)}
-                                                style={{ width: '100%', padding: '10px 12px 10px 36px', border: '1px solid #CBD5E1', borderRadius: '10px', fontSize: '13px', background: 'white' }}
+                                                style={{ ...tactileInputStyle, background: '#FFFFFF', padding: '9px 12px 9px 36px', fontSize: '12.5px' }}
                                             />
                                         </div>
 
-                                        <div style={{ maxHeight: '200px', overflowY: 'auto', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '8px', background: '#FAFAFA' }}>
+                                        <div style={{ maxHeight: '200px', overflowY: 'auto', border: '1.5px solid rgba(207, 214, 196, 0.6)', borderRadius: '12px', padding: '8px', background: '#FFFFFF' }}>
                                             {filteredBooths.length === 0 ? (
                                                 <div style={{ padding: '16px', textAlign: 'center', color: '#94A3B8', fontSize: '13px' }}>कोई बूथ नहीं मिला</div>
                                             ) : (
                                                 filteredBooths.map((b: any) => {
                                                     const isChecked = editData.boothIds.includes(b.id.toString());
                                                     return (
-                                                        <label key={b.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 12px', borderRadius: '10px', cursor: 'pointer', background: isChecked ? '#EFF6FF' : 'transparent', marginBottom: '4px', border: isChecked ? '1px solid #BFDBFE' : '1px solid transparent' }}>
+                                                        <label key={b.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 12px', borderRadius: '8px', cursor: 'pointer', background: isChecked ? '#EFF6FF' : 'transparent', marginBottom: '4px', border: isChecked ? '1px solid #BFDBFE' : '1px solid transparent' }}>
                                                             <input
                                                                 type="checkbox"
                                                                 value={b.id}
@@ -1261,8 +1766,8 @@ export default function WorkersPage() {
                                                                 style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#2563EB' }}
                                                             />
                                                             <div>
-                                                                <div style={{ fontSize: '14px', fontWeight: '700', color: '#1E293B' }}>बूथ {b.number}: {b.name || 'N/A'}</div>
-                                                                {b.villageNameHi && <div style={{ fontSize: '11px', color: '#64748B' }}>गांव: {b.villageNameHi}</div>}
+                                                                <span style={{ fontSize: '13.5px', fontWeight: '800', color: '#1E293B' }}>बूथ {b.number}: {b.name || 'N/A'}</span>
+                                                                {b.villageNameHi && <span style={{ fontSize: '11.5px', color: '#64748B', marginLeft: '6px' }}>({b.villageNameHi})</span>}
                                                             </div>
                                                         </label>
                                                     );
@@ -1270,7 +1775,7 @@ export default function WorkersPage() {
                                             )}
                                         </div>
                                         {editData.boothIds.length > 0 && (
-                                            <div style={{ marginTop: '8px', padding: '8px 12px', background: '#DCFCE7', borderRadius: '8px', fontSize: '12px', fontWeight: '700', color: '#15803D' }}>
+                                            <div style={{ marginTop: '8px', padding: '8px 12px', background: '#FFFFFF', borderRadius: '8px', fontSize: '12px', fontWeight: '800', color: '#15803D', border: '1px solid #BBF7D0' }}>
                                                 ✅ {editData.boothIds.length} बूथ चुने गए — प्राइमरी: बूथ #{availableBoothsForEdit.find((b: any) => b.id.toString() === editData.boothIds[0])?.number || '-'}
                                             </div>
                                         )}
@@ -1280,11 +1785,27 @@ export default function WorkersPage() {
 
                             {/* Panna Pramukh: Single Booth in Edit Modal */}
                             {editData.type === 'PANNA_PRAMUKH' && (
-                                <div style={{ marginBottom: '24px' }}>
-                                    <label style={{ display: 'block', fontSize: '14px', fontWeight: '800', marginBottom: '8px' }}>बूथ बदलें</label>
-                                    <select value={editData.boothId} onChange={e => setEditData({ ...editData, boothId: e.target.value })} style={{ width: '100%', padding: '14px', border: '1px solid #E2E8F0', borderRadius: '12px', background: 'white' }}>
+                                <div style={{
+                                    background: 'linear-gradient(150deg, #FFFBEB 0%, #FEF3C7 100%)',
+                                    padding: '16px',
+                                    borderRadius: '16px',
+                                    border: '1.5px solid #FDE68A',
+                                    boxShadow: 'inset 0 1px 2px #FFFFFF',
+                                }}>
+                                    <label style={{ ...tactileLabelStyle, color: '#92400E' }}>
+                                        बूथ बदलें <span style={{ color: '#EF4444' }}>*</span>
+                                    </label>
+                                    <select
+                                        value={editData.boothId}
+                                        onChange={e => setEditData({ ...editData, boothId: e.target.value })}
+                                        style={{ ...tactileInputStyle, background: '#FFFFFF', border: '1.5px solid #FCD34D' }}
+                                    >
                                         <option value="">कोई बूथ नहीं</option>
-                                        {availableBoothsForEdit.map((b: any) => <option key={b.id} value={b.id}>बूथ {b.number}: {b.name || 'N/A'}</option>)}
+                                        {availableBoothsForEdit.map((b: any) => (
+                                            <option key={b.id} value={b.id}>
+                                                बूथ {b.number}: {b.name || 'N/A'}
+                                            </option>
+                                        ))}
                                     </select>
                                 </div>
                             )}
@@ -1295,29 +1816,34 @@ export default function WorkersPage() {
                                     v.name.toLowerCase().includes(villageSearch.toLowerCase())
                                 );
                                 return (
-                                    <div style={{ marginBottom: '24px' }}>
+                                    <div style={{
+                                        background: 'linear-gradient(150deg, #F0FDF4 0%, #DCFCE7 100%)',
+                                        padding: '16px',
+                                        borderRadius: '16px',
+                                        border: '1.5px solid #A7F3D0',
+                                        boxShadow: 'inset 0 1px 2px #FFFFFF',
+                                    }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                                            <label style={{ fontSize: '14px', fontWeight: '800' }}>🏡 गांव असाइन करें (एक से अधिक चुन सकते हैं)</label>
+                                            <label style={{ ...tactileLabelStyle, color: '#065F46', marginBottom: 0 }}>🏡 गांव असाइन करें (एक से अधिक चुन सकते हैं)</label>
                                             <div style={{ display: 'flex', gap: '8px' }}>
-                                                <button type="button" onClick={() => setEditData({ ...editData, assignedVillages: villages.map(v => v.name) })} style={{ fontSize: '11px', color: '#2563EB', fontWeight: '700', background: 'none', border: 'none', cursor: 'pointer' }}>सभी चुनें</button>
-                                                <span style={{ color: '#CBD5E1' }}>|</span>
-                                                <button type="button" onClick={() => setEditData({ ...editData, assignedVillages: [] })} style={{ fontSize: '11px', color: '#EF4444', fontWeight: '700', background: 'none', border: 'none', cursor: 'pointer' }}>हटाएं</button>
+                                                <button type="button" onClick={() => setEditData({ ...editData, assignedVillages: villages.map(v => v.name) })} style={{ fontSize: '11px', color: '#047857', fontWeight: '800', background: '#FFFFFF', border: '1px solid #A7F3D0', padding: '2px 8px', borderRadius: '6px', cursor: 'pointer' }}>सभी चुनें</button>
+                                                <button type="button" onClick={() => setEditData({ ...editData, assignedVillages: [] })} style={{ fontSize: '11px', color: '#EF4444', fontWeight: '800', background: '#FFFFFF', border: '1px solid #FECDD3', padding: '2px 8px', borderRadius: '6px', cursor: 'pointer' }}>हटाएं</button>
                                             </div>
                                         </div>
 
                                         {/* Sticky Village Search Bar */}
                                         <div style={{ position: 'relative', marginBottom: '8px' }}>
-                                            <Search size={16} style={{ position: 'absolute', left: '12px', top: '12px', color: '#94A3B8' }} />
+                                            <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }} />
                                             <input
                                                 type="text"
                                                 placeholder="🔍 गांव का नाम खोजें..."
                                                 value={villageSearch}
                                                 onChange={e => setVillageSearch(e.target.value)}
-                                                style={{ width: '100%', padding: '10px 12px 10px 36px', border: '1px solid #CBD5E1', borderRadius: '10px', fontSize: '13px', background: 'white' }}
+                                                style={{ ...tactileInputStyle, background: '#FFFFFF', padding: '9px 12px 9px 36px', fontSize: '12.5px' }}
                                             />
                                         </div>
 
-                                        <div style={{ maxHeight: '180px', overflowY: 'auto', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '8px', background: '#FAFAFA' }}>
+                                        <div style={{ maxHeight: '180px', overflowY: 'auto', border: '1.5px solid rgba(207, 214, 196, 0.6)', borderRadius: '12px', padding: '8px', background: '#FFFFFF' }}>
                                             {filteredVillages.length === 0 ? (
                                                 <div style={{ padding: '16px', textAlign: 'center', color: '#94A3B8', fontSize: '13px' }}>कोई गांव नहीं मिला</div>
                                             ) : (
@@ -1338,9 +1864,9 @@ export default function WorkersPage() {
                                                                     }}
                                                                     style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#059669' }}
                                                                 />
-                                                                <span style={{ fontSize: '14px', fontWeight: '700', color: '#1E293B' }}>{v.name}</span>
+                                                                <span style={{ fontSize: '13.5px', fontWeight: '800', color: '#1E293B' }}>{v.name}</span>
                                                             </div>
-                                                            <span style={{ fontSize: '11px', fontWeight: '700', color: '#047857', background: '#D1FAE5', padding: '2px 8px', borderRadius: '6px' }}>
+                                                            <span style={{ fontSize: '11px', fontWeight: '800', color: '#047857', background: '#D1FAE5', padding: '2px 8px', borderRadius: '6px' }}>
                                                                 {v.voterCount.toLocaleString('hi-IN')} वोटर
                                                             </span>
                                                         </label>
@@ -1349,16 +1875,51 @@ export default function WorkersPage() {
                                             )}
                                         </div>
                                         {editData.assignedVillages.length > 0 && (
-                                            <div style={{ marginTop: '8px', padding: '8px 12px', background: '#ECFDF5', borderRadius: '8px', fontSize: '12px', fontWeight: '700', color: '#047857' }}>
+                                            <div style={{ marginTop: '8px', padding: '8px 12px', background: '#FFFFFF', borderRadius: '8px', fontSize: '12px', fontWeight: '800', color: '#047857', border: '1px solid #A7F3D0' }}>
                                                 ✅ {editData.assignedVillages.length} गांव चुने गए: {editData.assignedVillages.join(', ')}
                                             </div>
                                         )}
                                     </div>
                                 );
                             })()}
+
+                            {/* Buttons */}
                             <div style={{ display: 'flex', gap: '12px', marginTop: '16px' }}>
-                                <button type="button" onClick={() => setShowEdit(null)} style={{ flex: 1, padding: '14px', border: '1px solid #E2E8F0', borderRadius: '12px' }}>कैंसिल</button>
-                                <button type="submit" style={{ flex: 1, padding: '14px', background: '#2563EB', color: 'white', border: 'none', borderRadius: '12px', fontWeight: '900' }}>अपडेट करें</button>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowEdit(null)}
+                                    style={{
+                                        flex: 1,
+                                        padding: '13px',
+                                        borderRadius: '14px',
+                                        border: '1.5px solid rgba(207, 214, 196, 0.7)',
+                                        background: 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFC 100%)',
+                                        color: '#64748B',
+                                        fontWeight: '800',
+                                        fontSize: '14px',
+                                        cursor: 'pointer',
+                                        boxShadow: '0 2px 6px rgba(90, 75, 60, 0.08)',
+                                    }}
+                                >
+                                    कैंसिल
+                                </button>
+                                <button
+                                    type="submit"
+                                    style={{
+                                        flex: 1,
+                                        padding: '13px',
+                                        borderRadius: '14px',
+                                        border: 'none',
+                                        background: 'linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)',
+                                        color: 'white',
+                                        fontWeight: '900',
+                                        fontSize: '14px',
+                                        cursor: 'pointer',
+                                        boxShadow: '0 6px 18px rgba(37, 99, 235, 0.35)',
+                                    }}
+                                >
+                                    अपडेट करें
+                                </button>
                             </div>
                         </form>
                     </div>
