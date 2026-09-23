@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Search, X, ChevronDown } from 'lucide-react';
+import { Search, X, ChevronDown, Check } from 'lucide-react';
 
 export interface ClayFilterOption {
     label: string;
@@ -21,15 +21,17 @@ export interface ClayFilterCardProps {
     isActive: boolean;
     activeLabel?: string;
     defaultSubtitle?: string;
-    options: ClayFilterOption[];
-    selectedValue: any;
-    onSelect: (val: any) => void;
+    options?: ClayFilterOption[];
+    selectedValue?: any;
+    onSelect?: (val: any) => void;
     searchable?: boolean;
     searchPlaceholder?: string;
-    openDropdownId: string | null;
-    setOpenDropdownId: (id: string | null) => void;
+    openDropdownId?: string | null;
+    setOpenDropdownId?: (id: string | null) => void;
     alignRight?: boolean;
     isMobile?: boolean;
+    isToggle?: boolean;
+    onToggle?: () => void;
 }
 
 export function ClayFilterCard({
@@ -42,8 +44,7 @@ export function ClayFilterCard({
     shadowColor,
     isActive,
     activeLabel,
-    defaultSubtitle,
-    options,
+    options = [],
     selectedValue,
     onSelect,
     searchable = true,
@@ -51,7 +52,9 @@ export function ClayFilterCard({
     openDropdownId,
     setOpenDropdownId,
     alignRight = false,
-    isMobile = false
+    isMobile = false,
+    isToggle = false,
+    onToggle
 }: ClayFilterCardProps) {
     const isOpen = openDropdownId === id;
     const [searchQuery, setSearchQuery] = useState('');
@@ -72,7 +75,7 @@ export function ClayFilterCard({
         if (!isOpen) return;
         const handleOutside = (e: MouseEvent) => {
             if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-                setOpenDropdownId(null);
+                setOpenDropdownId?.(null);
             }
         };
         document.addEventListener('mousedown', handleOutside);
@@ -89,9 +92,13 @@ export function ClayFilterCard({
         );
     }, [options, searchQuery]);
 
-    const displaySubtitle = isActive
-        ? activeLabel
-        : (defaultSubtitle || 'सभी ⌄');
+    const handleClick = () => {
+        if (isToggle) {
+            onToggle?.();
+        } else if (setOpenDropdownId) {
+            setOpenDropdownId(isOpen ? null : id);
+        }
+    };
 
     return (
         <div
@@ -103,47 +110,48 @@ export function ClayFilterCard({
             }}
         >
             <div
-                onClick={() => setOpenDropdownId(isOpen ? null : id)}
+                onClick={handleClick}
                 style={{
                     background: isOpen
                         ? 'linear-gradient(145deg, #FFFFFF 0%, #EEF2F6 100%)'
                         : (isActive
-                            ? 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFC 100%)'
+                            ? 'linear-gradient(145deg, #FFFFFF 0%, #F0FDF4 100%)'
                             : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFC 100%)'),
-                    borderRadius: '16px',
-                    padding: isMobile ? '8px 4px 7px' : '10px 6px 9px',
+                    borderRadius: '14px',
+                    padding: isMobile ? '6px 3px 5px' : '7px 4px 6px',
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
                     justifyContent: 'center',
                     textAlign: 'center',
                     cursor: 'pointer',
-                    transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+                    transition: 'all 0.18s cubic-bezier(0.16, 1, 0.3, 1)',
                     border: isOpen
                         ? `2px solid ${accentColor}`
                         : (isActive ? `2px solid ${accentBorder}` : '1.5px solid #E2E8F0'),
                     boxShadow: isOpen
-                        ? `0 12px 24px -4px ${shadowColor}, inset 0 2px 2px #FFFFFF`
+                        ? `0 10px 20px -3px ${shadowColor}, inset 0 2px 2px #FFFFFF`
                         : (isActive
-                            ? `0 8px 18px -4px ${shadowColor}, inset 0 2px 2px #FFFFFF`
-                            : '0 4px 12px rgba(0, 0, 0, 0.04), inset 0 2px 2px #FFFFFF'),
-                    minHeight: isMobile ? '92px' : '100px',
-                    width: '100%'
+                            ? `0 6px 14px -3px ${shadowColor}, inset 0 2px 2px #FFFFFF`
+                            : '0 2px 8px rgba(0, 0, 0, 0.04), inset 0 1.5px 1.5px #FFFFFF'),
+                    minHeight: isMobile ? '56px' : '62px',
+                    width: '100%',
+                    transform: isActive ? 'scale(1.02)' : 'none'
                 }}
             >
-                {/* 3D Inset Dish with Icon */}
+                {/* 3D Inset Dish with Icon (Compact Size) */}
                 <div style={{
-                    width: isMobile ? '32px' : '36px',
-                    height: isMobile ? '32px' : '36px',
-                    borderRadius: '11px',
+                    width: isMobile ? '24px' : '28px',
+                    height: isMobile ? '24px' : '28px',
+                    borderRadius: '9px',
                     background: dishBg,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    boxShadow: 'inset 0 2px 4px rgba(0, 0, 0, 0.12), inset 0 -1.5px 2px rgba(255, 255, 255, 0.85)',
-                    marginBottom: '4px',
-                    transition: 'transform 0.18s ease',
-                    transform: isOpen ? 'scale(1.08)' : 'scale(1)',
+                    boxShadow: 'inset 0 1.5px 3px rgba(0, 0, 0, 0.12), inset 0 -1px 1.5px rgba(255, 255, 255, 0.85)',
+                    marginBottom: '3px',
+                    transition: 'transform 0.15s ease',
+                    transform: isOpen || isActive ? 'scale(1.06)' : 'scale(1)',
                     flexShrink: 0
                 }}>
                     {icon}
@@ -151,61 +159,63 @@ export function ClayFilterCard({
 
                 {/* Bold Filter Title */}
                 <div style={{
-                    fontSize: isMobile ? '12px' : '13px',
+                    fontSize: isMobile ? '10.5px' : '11.5px',
                     fontWeight: '800',
-                    color: '#0F172A',
-                    lineHeight: 1.2,
+                    color: isActive ? accentColor : '#0F172A',
+                    lineHeight: 1.15,
                     letterSpacing: '-0.2px',
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
-                    maxWidth: '100%',
-                    marginBottom: '3px'
+                    maxWidth: '100%'
                 }}>
                     {title}
                 </div>
 
-                {/* Pill showing state or dropdown indicator */}
-                <div style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '3px',
-                    padding: isActive ? '2px 8px' : '2px 4px',
-                    borderRadius: '8px',
-                    fontSize: '11px',
-                    fontWeight: isActive ? '800' : '600',
-                    background: isActive ? `${accentColor}15` : 'transparent',
-                    color: isActive ? accentColor : '#64748B',
-                    border: isActive ? `1px solid ${accentBorder}` : '1px solid transparent',
-                    maxWidth: '96%',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                    transition: 'all 0.15s ease'
-                }}>
-                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {displaySubtitle}
-                    </span>
-                    <ChevronDown
-                        size={11}
-                        style={{
-                            transform: isOpen ? 'rotate(180deg)' : 'none',
-                            transition: 'transform 0.15s ease',
-                            flexShrink: 0,
-                            opacity: isActive ? 1 : 0.7
-                        }}
-                    />
-                </div>
+                {/* Active Subtitle Pill: Only rendered when isActive (NO 'सभी' when inactive!) */}
+                {isActive && (
+                    <div style={{
+                        marginTop: '2px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '2px',
+                        padding: '1px 6px',
+                        borderRadius: '6px',
+                        fontSize: '9.5px',
+                        fontWeight: '800',
+                        background: `${accentColor}18`,
+                        color: accentColor,
+                        border: `1px solid ${accentBorder}`,
+                        maxWidth: '96%',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap'
+                    }}>
+                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {activeLabel || 'हाँ'}
+                        </span>
+                        {!isToggle && (
+                            <ChevronDown
+                                size={9}
+                                style={{
+                                    transform: isOpen ? 'rotate(180deg)' : 'none',
+                                    transition: 'transform 0.15s ease',
+                                    flexShrink: 0
+                                }}
+                            />
+                        )}
+                    </div>
+                )}
             </div>
 
-            {/* Direct Popover Dropdown */}
-            {isOpen && (
+            {/* Direct Popover Dropdown (Only for non-toggle filters) */}
+            {!isToggle && isOpen && (
                 <div style={{
                     position: 'absolute',
                     top: 'calc(100% + 6px)',
                     [alignRight ? 'right' : 'left']: 0,
                     zIndex: 1000,
-                    minWidth: isMobile ? '230px' : '260px',
+                    minWidth: isMobile ? '220px' : '260px',
                     maxWidth: '300px',
                     background: '#FFFFFF',
                     borderRadius: '16px',
@@ -280,8 +290,8 @@ export function ClayFilterCard({
                                         key={i}
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            onSelect(opt.value);
-                                            setOpenDropdownId(null);
+                                            onSelect?.(opt.value);
+                                            setOpenDropdownId?.(null);
                                         }}
                                         style={{
                                             padding: '8px 10px',
@@ -303,21 +313,16 @@ export function ClayFilterCard({
                                             if (!isSelected) (e.currentTarget as HTMLElement).style.background = 'transparent';
                                         }}
                                     >
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', overflow: 'hidden' }}>
-                                            {opt.color && (
-                                                <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: opt.color, flexShrink: 0 }} />
-                                            )}
-                                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                                {opt.label}
-                                            </span>
+                                        <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                            <span>{opt.label}</span>
                                             {opt.sublabel && (
-                                                <span style={{ fontSize: '10px', color: '#64748B', fontWeight: '500' }}>
-                                                    ({opt.sublabel})
+                                                <span style={{ fontSize: '10px', color: '#94A3B8', fontWeight: '500' }}>
+                                                    {opt.sublabel}
                                                 </span>
                                             )}
                                         </div>
                                         {isSelected && (
-                                            <span style={{ fontSize: '13px', fontWeight: '900', color: accentColor }}>✓</span>
+                                            <Check size={14} color={accentColor} strokeWidth={3} />
                                         )}
                                     </div>
                                 );
@@ -329,3 +334,5 @@ export function ClayFilterCard({
         </div>
     );
 }
+
+export default ClayFilterCard;

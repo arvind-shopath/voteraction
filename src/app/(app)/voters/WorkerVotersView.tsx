@@ -21,7 +21,7 @@ import { recordVoterDirectVisit, resetVoterVisit } from '@/app/actions/household
 import VoterSlipModal from '@/components/voters/VoterSlipModal';
 import CallFeedbackModal from '@/components/voters/CallFeedbackModal';
 import VoterTaggingModal from '@/components/voters/VoterTaggingModal';
-import { PhoneCall, Tag, Plane, Award, Accessibility, MessageCircle } from 'lucide-react';
+import { PhoneCall, Tag, Plane, Award, Accessibility, MessageCircle, Car } from 'lucide-react';
 import { generateWhatsAppVoterSlipText, getWhatsAppShareUrl } from '@/lib/whatsapp-slip';
 import { isFeatureEnabled } from '@/lib/features';
 
@@ -744,6 +744,10 @@ export default function WorkerVotersView() {
         if (filters.familySize && filters.familySize !== 'सभी परिवार') count++;
         if (filters.ageFilter && filters.ageFilter !== 'सभी आयु') count++;
         if (filters.isHead) count++;
+        if (filters.isPwD) count++;
+        if (filters.isOutstation) count++;
+        if (filters.isInfluencer) count++;
+        if (filters.needsPickup) count++;
         if (filters.isVoted && filters.isVoted !== 'All') count++;
         if (filters.votedPartyId && filters.votedPartyId !== '') count++;
         return count;
@@ -1137,17 +1141,17 @@ export default function WorkerVotersView() {
                     {/* 🎛️ Filter Content Section (Tactile 3D Clay Cards) */}
                     {isFilterExpanded && (
                         <div style={{ marginTop: '14px', animation: 'fadeIn 0.22s ease' }}>
-                            {/* 14 Unified Tactile Clay Cards Grid */}
+                            {/* 18 Unified Tactile Clay Cards Grid (2 Clean Rows of 9) */}
                             <div style={{
                                 display: 'grid',
-                                gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(7, 1fr)',
-                                gap: isMobile ? '8px' : '10px'
+                                gridTemplateColumns: isMobile ? 'repeat(3, 1fr)' : 'repeat(9, 1fr)',
+                                gap: isMobile ? '6px' : '8px'
                             }}>
                                 {/* 1. बूथ (Booth Number) */}
                                 <ClayFilterCard
                                     id="booth"
                                     title="बूथ"
-                                    icon={<Building2 size={isMobile ? 18 : 22} color="#0284C7" strokeWidth={2.4} />}
+                                    icon={<Building2 size={isMobile ? 13 : 15} color="#0284C7" strokeWidth={2.4} />}
                                     dishBg="linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%)"
                                     accentColor="#0284C7"
                                     accentBorder="#38BDF8"
@@ -1173,7 +1177,7 @@ export default function WorkerVotersView() {
                                 <ClayFilterCard
                                     id="boothName"
                                     title="बूथ नाम"
-                                    icon={<Building2 size={isMobile ? 18 : 22} color="#0284C7" strokeWidth={2.4} />}
+                                    icon={<Building2 size={isMobile ? 13 : 15} color="#0284C7" strokeWidth={2.4} />}
                                     dishBg="linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%)"
                                     accentColor="#0284C7"
                                     accentBorder="#38BDF8"
@@ -1200,7 +1204,7 @@ export default function WorkerVotersView() {
                                 <ClayFilterCard
                                     id="village"
                                     title="गांव / वार्ड"
-                                    icon={<Home size={isMobile ? 18 : 22} color="#059669" strokeWidth={2.4} />}
+                                    icon={<Home size={isMobile ? 13 : 15} color="#059669" strokeWidth={2.4} />}
                                     dishBg="linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%)"
                                     accentColor="#059669"
                                     accentBorder="#34D399"
@@ -1220,7 +1224,7 @@ export default function WorkerVotersView() {
                                 <ClayFilterCard
                                     id="religion"
                                     title="धर्म"
-                                    icon={<Sparkles size={isMobile ? 18 : 22} color="#D97706" strokeWidth={2.4} />}
+                                    icon={<Sparkles size={isMobile ? 13 : 15} color="#D97706" strokeWidth={2.4} />}
                                     dishBg="linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%)"
                                     accentColor="#D97706"
                                     accentBorder="#FBBF24"
@@ -1240,7 +1244,7 @@ export default function WorkerVotersView() {
                                 <ClayFilterCard
                                     id="category"
                                     title="वर्ग"
-                                    icon={<Layers size={isMobile ? 18 : 22} color="#7C3AED" strokeWidth={2.4} />}
+                                    icon={<Layers size={isMobile ? 13 : 15} color="#7C3AED" strokeWidth={2.4} />}
                                     dishBg="linear-gradient(135deg, #EDE9FE 0%, #DDD6FE 100%)"
                                     accentColor="#7C3AED"
                                     accentBorder="#A78BFA"
@@ -1260,7 +1264,7 @@ export default function WorkerVotersView() {
                                 <ClayFilterCard
                                     id="caste"
                                     title="जाति"
-                                    icon={<Users size={isMobile ? 18 : 22} color="#9333EA" strokeWidth={2.4} />}
+                                    icon={<Users size={isMobile ? 13 : 15} color="#9333EA" strokeWidth={2.4} />}
                                     dishBg="linear-gradient(135deg, #F3E8FF 0%, #E9D5FF 100%)"
                                     accentColor="#9333EA"
                                     accentBorder="#C084FC"
@@ -1284,7 +1288,7 @@ export default function WorkerVotersView() {
                                 <ClayFilterCard
                                     id="subCaste"
                                     title="उपजाति"
-                                    icon={<Network size={isMobile ? 18 : 22} color="#6366F1" strokeWidth={2.4} />}
+                                    icon={<Network size={isMobile ? 13 : 15} color="#6366F1" strokeWidth={2.4} />}
                                     dishBg="linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%)"
                                     accentColor="#6366F1"
                                     accentBorder="#818CF8"
@@ -1305,7 +1309,7 @@ export default function WorkerVotersView() {
                                 <ClayFilterCard
                                     id="family"
                                     title="परिवार"
-                                    icon={<Users size={isMobile ? 18 : 22} color="#0D9488" strokeWidth={2.4} />}
+                                    icon={<Users size={isMobile ? 13 : 15} color="#0D9488" strokeWidth={2.4} />}
                                     dishBg="linear-gradient(135deg, #CCFBF1 0%, #99F6E4 100%)"
                                     accentColor="#0D9488"
                                     accentBorder="#2DD4BF"
@@ -1323,6 +1327,7 @@ export default function WorkerVotersView() {
                                     searchPlaceholder="परिवार साइज़ खोजें..."
                                     openDropdownId={openDropdownId}
                                     setOpenDropdownId={setOpenDropdownId}
+                                    alignRight={!isMobile}
                                     isMobile={isMobile}
                                 />
 
@@ -1330,7 +1335,7 @@ export default function WorkerVotersView() {
                                 <ClayFilterCard
                                     id="age"
                                     title="आयु"
-                                    icon={<Cake size={isMobile ? 18 : 22} color="#F59E0B" strokeWidth={2.4} />}
+                                    icon={<Cake size={isMobile ? 13 : 15} color="#F59E0B" strokeWidth={2.4} />}
                                     dishBg="linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%)"
                                     accentColor="#F59E0B"
                                     accentBorder="#FCD34D"
@@ -1349,14 +1354,17 @@ export default function WorkerVotersView() {
                                     searchPlaceholder="आयु वर्ग खोजें..."
                                     openDropdownId={openDropdownId}
                                     setOpenDropdownId={setOpenDropdownId}
+                                    alignRight={true}
                                     isMobile={isMobile}
                                 />
+
+                                {/* ROW 2: CARDS 10 TO 18 */}
 
                                 {/* 10. लिंग (Gender) */}
                                 <ClayFilterCard
                                     id="gender"
                                     title="लिंग"
-                                    icon={<User size={isMobile ? 18 : 22} color="#E11D48" strokeWidth={2.4} />}
+                                    icon={<User size={isMobile ? 13 : 15} color="#E11D48" strokeWidth={2.4} />}
                                     dishBg="linear-gradient(135deg, #FFE4E6 0%, #FECDD3 100%)"
                                     accentColor="#E11D48"
                                     accentBorder="#FB7185"
@@ -1381,7 +1389,7 @@ export default function WorkerVotersView() {
                                 <ClayFilterCard
                                     id="contact"
                                     title="संपर्क"
-                                    icon={<PhoneCall size={isMobile ? 18 : 22} color="#16A34A" strokeWidth={2.4} />}
+                                    icon={<PhoneCall size={isMobile ? 13 : 15} color="#16A34A" strokeWidth={2.4} />}
                                     dishBg="linear-gradient(135deg, #DCFCE7 0%, #BBF7D0 100%)"
                                     accentColor="#16A34A"
                                     accentBorder="#4ADE80"
@@ -1405,7 +1413,7 @@ export default function WorkerVotersView() {
                                 <ClayFilterCard
                                     id="pastVote"
                                     title="पिछला मतदान"
-                                    icon={<Vote size={isMobile ? 18 : 22} color="#DC2626" strokeWidth={2.4} />}
+                                    icon={<Vote size={isMobile ? 13 : 15} color="#DC2626" strokeWidth={2.4} />}
                                     dishBg="linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%)"
                                     accentColor="#DC2626"
                                     accentBorder="#F87171"
@@ -1433,7 +1441,7 @@ export default function WorkerVotersView() {
                                 <ClayFilterCard
                                     id="status"
                                     title="समर्थन"
-                                    icon={<Heart size={isMobile ? 18 : 22} color="#16A34A" strokeWidth={2.4} fill="#16A34A" fillOpacity={0.2} />}
+                                    icon={<Heart size={isMobile ? 13 : 15} color="#16A34A" strokeWidth={2.4} fill="#16A34A" fillOpacity={0.2} />}
                                     dishBg="linear-gradient(135deg, #DCFCE7 0%, #86EFAC 100%)"
                                     accentColor="#16A34A"
                                     accentBorder="#4ADE80"
@@ -1451,31 +1459,87 @@ export default function WorkerVotersView() {
                                     searchPlaceholder="समर्थन स्थिति खोजें..."
                                     openDropdownId={openDropdownId}
                                     setOpenDropdownId={setOpenDropdownId}
-                                    alignRight={true}
+                                    alignRight={!isMobile}
                                     isMobile={isMobile}
                                 />
 
-                                {/* 14. मुखिया (Head of Family) */}
+                                {/* 14. मुखिया (Head of Family - Toggle) */}
                                 <ClayFilterCard
-                                    id="mukhia"
+                                    id="isHead"
                                     title="मुखिया"
-                                    icon={<Crown size={isMobile ? 18 : 22} color="#EA580C" strokeWidth={2.4} fill="#EA580C" fillOpacity={0.2} />}
+                                    icon={<Crown size={isMobile ? 13 : 15} color="#EA580C" strokeWidth={2.4} fill={filters.isHead ? "#EA580C" : "none"} />}
                                     dishBg="linear-gradient(135deg, #FFEDD5 0%, #FED7AA 100%)"
                                     accentColor="#EA580C"
                                     accentBorder="#FB923C"
                                     shadowColor="rgba(234, 88, 12, 0.22)"
                                     isActive={Boolean(filters.isHead)}
-                                    activeLabel={filters.isHead ? 'मुखिया' : ''}
-                                    options={[
-                                        { label: 'सभी मतदाता', value: false },
-                                        { label: '👑 केवल परिवार मुखिया (Head of Family)', value: true }
-                                    ]}
-                                    selectedValue={filters.isHead}
-                                    onSelect={(val: any) => setFilters(prev => ({ ...prev, isHead: Boolean(val), page: 1 }))}
-                                    searchPlaceholder="मुखिया फ़िल्टर..."
-                                    openDropdownId={openDropdownId}
-                                    setOpenDropdownId={setOpenDropdownId}
-                                    alignRight={true}
+                                    activeLabel="मुखिया"
+                                    isToggle={true}
+                                    onToggle={() => setFilters(prev => ({ ...prev, isHead: !prev.isHead, page: 1 }))}
+                                    isMobile={isMobile}
+                                />
+
+                                {/* 15. दिव्यांग (PwD - Toggle) */}
+                                <ClayFilterCard
+                                    id="isPwD"
+                                    title="दिव्यांग"
+                                    icon={<Accessibility size={isMobile ? 13 : 15} color="#0284C7" strokeWidth={2.4} />}
+                                    dishBg="linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%)"
+                                    accentColor="#0284C7"
+                                    accentBorder="#38BDF8"
+                                    shadowColor="rgba(2, 132, 199, 0.22)"
+                                    isActive={Boolean(filters.isPwD)}
+                                    activeLabel="दिव्यांग"
+                                    isToggle={true}
+                                    onToggle={() => setFilters(prev => ({ ...prev, isPwD: !prev.isPwD, page: 1 }))}
+                                    isMobile={isMobile}
+                                />
+
+                                {/* 16. प्रवासी (Outstation - Toggle) */}
+                                <ClayFilterCard
+                                    id="isOutstation"
+                                    title="प्रवासी"
+                                    icon={<Plane size={isMobile ? 13 : 15} color="#0D9488" strokeWidth={2.4} />}
+                                    dishBg="linear-gradient(135deg, #CCFBF1 0%, #99F6E4 100%)"
+                                    accentColor="#0D9488"
+                                    accentBorder="#2DD4BF"
+                                    shadowColor="rgba(13, 148, 136, 0.22)"
+                                    isActive={Boolean(filters.isOutstation)}
+                                    activeLabel="प्रवासी"
+                                    isToggle={true}
+                                    onToggle={() => setFilters(prev => ({ ...prev, isOutstation: !prev.isOutstation, page: 1 }))}
+                                    isMobile={isMobile}
+                                />
+
+                                {/* 17. इन्फ्लुएंसर (Influencer - Toggle) */}
+                                <ClayFilterCard
+                                    id="isInfluencer"
+                                    title="इन्फ्लुएंसर"
+                                    icon={<Sparkles size={isMobile ? 13 : 15} color="#D97706" strokeWidth={2.4} />}
+                                    dishBg="linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%)"
+                                    accentColor="#D97706"
+                                    accentBorder="#FBBF24"
+                                    shadowColor="rgba(217, 119, 6, 0.22)"
+                                    isActive={Boolean(filters.isInfluencer)}
+                                    activeLabel="इन्फ्लुएंसर"
+                                    isToggle={true}
+                                    onToggle={() => setFilters(prev => ({ ...prev, isInfluencer: !prev.isInfluencer, page: 1 }))}
+                                    isMobile={isMobile}
+                                />
+
+                                {/* 18. पिकअप आवश्यक (Needs Pickup - Toggle) */}
+                                <ClayFilterCard
+                                    id="needsPickup"
+                                    title="पिकअप"
+                                    icon={<Car size={isMobile ? 13 : 15} color="#4F46E5" strokeWidth={2.4} />}
+                                    dishBg="linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%)"
+                                    accentColor="#4F46E5"
+                                    accentBorder="#818CF8"
+                                    shadowColor="rgba(79, 70, 229, 0.22)"
+                                    isActive={Boolean(filters.needsPickup)}
+                                    activeLabel="पिकअप"
+                                    isToggle={true}
+                                    onToggle={() => setFilters(prev => ({ ...prev, needsPickup: !prev.needsPickup, page: 1 }))}
                                     isMobile={isMobile}
                                 />
                             </div>
@@ -1570,23 +1634,6 @@ export default function WorkerVotersView() {
                                     </div>
                                 </div>
                             )}
-
-                            {/* Quick Special Toggle Pills Bar */}
-                            <div style={{
-                                display: 'flex',
-                                gap: '8px',
-                                flexWrap: 'wrap',
-                                alignItems: 'center',
-                                marginTop: '12px',
-                                paddingTop: '10px',
-                                borderTop: '1px solid #F1F5F9'
-                            }}>
-                                <span style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', marginRight: '4px' }}>त्वरित फ़िल्टर:</span>
-                                <ToggleCheck name="isPwD" checked={filters.isPwD} onChange={handleFilterChange} label="♿ दिव्यांग" icon="" />
-                                <ToggleCheck name="isOutstation" checked={filters.isOutstation} onChange={handleFilterChange} label="✈️ प्रवासी" icon="" />
-                                <ToggleCheck name="isInfluencer" checked={filters.isInfluencer} onChange={handleFilterChange} label="🌟 इन्फ्लुएंसर" icon="" />
-                                <ToggleCheck name="needsPickup" checked={filters.needsPickup} onChange={handleFilterChange} label="🚐 पिकअप आवश्यक" icon="" />
-                            </div>
                         </div>
                     )}
                 </div>
