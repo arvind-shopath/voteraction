@@ -90,7 +90,7 @@ export default function AppErrorBoundary({
                 </div>
 
                 <h2 style={{ fontSize: '18px', fontWeight: 900, color: '#0F172A', margin: '0 0 8px' }}>
-                    डैशबोर्ड लोड करने में समस्या आई
+                    पेज लोड करने में समस्या आई
                 </h2>
 
                 <p style={{ fontSize: '13px', color: '#64748B', lineHeight: '1.5', margin: '0 0 14px' }}>

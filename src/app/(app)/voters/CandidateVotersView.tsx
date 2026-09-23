@@ -8,12 +8,19 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useSession } from '@/hooks/useSafeSession';
 import { useSearchParams } from 'next/navigation';
-import { Search, Filter, Users, MapPin, Phone, Edit2, Eye, User, Home, ChevronDown, ChevronUp, X, Loader2, Share2, Crown, Activity, Star, Printer, UserPlus, CheckCircle, Building2, Sparkles, Layers, Network, Calendar, Vote, ThumbsUp, SlidersHorizontal, FileSpreadsheet, History } from 'lucide-react';
+import {
+    Search, Filter, Users, MapPin, Phone, Edit2, Eye, User, Home,
+    ChevronDown, ChevronUp, X, Loader2, Share2, Activity, Star,
+    Printer, UserPlus, CheckCircle, Building2, Sparkles, Layers,
+    Network, Calendar, Vote, ThumbsUp, SlidersHorizontal, FileSpreadsheet,
+    History, Clock, Check, AlertCircle, CloudDownload, RefreshCw,
+    WifiOff, Save, Trash2, UserMinus, PhoneCall, Tag, Plane, Award,
+    Accessibility, MessageCircle
+} from 'lucide-react';
 import { getVoters, getFilterOptions, getAllVotersForExport, updateVoterFeedback, updateVoter, getVoterWithFamily, createVoter, verifyVoter, deleteVoter, getVoterEditRequests, approveVoterEditRequest, rejectVoterEditRequest, addToFamily, removeFromFamily, separateFromFamily, searchVotersForFamily, requestEciDeletion, setHeadOfFamily, getVoterAuditHistory } from '@/app/actions/voters';
 import * as XLSX from 'xlsx';
 import { useView } from '@/context/ViewContext';
 import { getWorkerBooth } from '@/app/actions/worker';
-import { Clock, Check, AlertCircle, CloudDownload, RefreshCw, WifiOff, Save, Trash2, UserMinus } from 'lucide-react';
 import { saveVotersLocally, getLocalVoters, updateLocalVoter, deleteLocalVoter, searchLocalVoters, queryLocalVoters } from '@/lib/voter-store';
 import { SearchableSelect } from '@/components/SearchableSelect';
 import HouseholdsTabView from '@/components/voters/HouseholdsTabView';
@@ -23,7 +30,6 @@ import { recordVoterDirectVisit, resetVoterVisit } from '@/app/actions/household
 import VoterSlipModal from '@/components/voters/VoterSlipModal';
 import CallFeedbackModal from '@/components/voters/CallFeedbackModal';
 import VoterTaggingModal from '@/components/voters/VoterTaggingModal';
-import { PhoneCall, Tag, Plane, Award, Accessibility, MessageCircle } from 'lucide-react';
 import { generateWhatsAppVoterSlipText, getWhatsAppShareUrl } from '@/lib/whatsapp-slip';
 import { isFeatureEnabled } from '@/lib/features';
 

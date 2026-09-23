@@ -1,10 +1,29 @@
 'use client';
 
-import { Suspense } from 'react';
+import React, { Suspense } from 'react';
+import dynamic from 'next/dynamic';
 import { useSession } from '@/hooks/useSafeSession';
 import { useView } from '@/context/ViewContext';
-import CandidateVotersView from './CandidateVotersView';
-import WorkerVotersView from './WorkerVotersView';
+
+const CandidateVotersView = dynamic(() => import('./CandidateVotersView'), {
+    ssr: false,
+    loading: () => (
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '400px', flexDirection: 'column', gap: '16px' }}>
+            <div className="spinner"></div>
+            <div style={{ fontWeight: '600', color: '#6B7280' }}>मतदाता सूची लोड हो रही है...</div>
+        </div>
+    )
+});
+
+const WorkerVotersView = dynamic(() => import('./WorkerVotersView'), {
+    ssr: false,
+    loading: () => (
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '400px', flexDirection: 'column', gap: '16px' }}>
+            <div className="spinner"></div>
+            <div style={{ fontWeight: '600', color: '#6B7280' }}>मतदाता सूची लोड हो रही है...</div>
+        </div>
+    )
+});
 
 function VotersPageContent() {
     const { data: session } = useSession();
