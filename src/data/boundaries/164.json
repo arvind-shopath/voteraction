@@ -1,0 +1,39 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "assemblyNumber": 164,
+        "name": "मोहान",
+        "title": "164 मोहान विधानसभा सीमा (सुरक्षित)",
+        "state": "UTTAR PRADESH",
+        "acNameEn": "Mohan",
+        "stroke": "#1D4ED8",
+        "strokeWidth": 4,
+        "fillColor": "#2563EB",
+        "fillOpacity": 0.15
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [80.680, 26.910],
+            [80.735, 26.885],
+            [80.775, 26.840],
+            [80.805, 26.785],
+            [80.790, 26.720],
+            [80.750, 26.670],
+            [80.690, 26.650],
+            [80.625, 26.665],
+            [80.575, 26.710],
+            [80.550, 26.775],
+            [80.565, 26.840],
+            [80.615, 26.890],
+            [80.680, 26.910]
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1051 @@
+/* 🔒 LOCKED BY USER */
+:root {
+  --primary-bg: #0F172A;
+  --main-bg: linear-gradient(180deg, #DAEBE3 0%, #FDE8D3 35%, #F7F5F0 75%, #DAEBE3 100%);
+  --theme-gradient: linear-gradient(180deg, #DAEBE3 0%, #FDE8D3 35%, #F7F5F0 75%, #DAEBE3 100%);
+  --sidebar-bg: #FFFFFF;
+  --sidebar-text: #657166;
+  --sidebar-text-active: #1E2B20;
+  --success: #16A34A;
+  --warning: #F59E0B;
+  --danger: #DC2626;
+  --text-primary: #1E2B20;
+  --text-secondary: #657166;
+  --border: rgba(207, 214, 196, 0.65);
+  --card-bg: #FFFFFF;
+  --header-height: 56px;
+  --sidebar-width: 260px;
+  --sidebar-collapsed-width: 72px;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+  width: 100%;
+  font-family: 'Inter', 'Roboto', 'Noto Sans Devanagari', sans-serif;
+  color: var(--text-primary);
+  background: linear-gradient(180deg, #DAEBE3 0%, #FDE8D3 35%, #F7F5F0 75%, #DAEBE3 100%) fixed !important;
+  background-attachment: fixed !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  width: 100%;
+  font-family: 'Inter', 'Roboto', 'Noto Sans Devanagari', sans-serif;
+  color: var(--text-primary);
+  background: linear-gradient(180deg, #DAEBE3 0%, #FDE8D3 35%, #F7F5F0 75%, #DAEBE3 100%) fixed !important;
+  background-attachment: fixed !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-layout {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  width: 100%;
+  background: transparent !important;
+}
+
+.overflow-x-hidden {
+  overflow-x: hidden !important;
+}
+
+.sidebar {
+  width: var(--sidebar-width);
+  height: 100vh;
+  background-color: var(--sidebar-bg);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1000;
+  /* Increased to stay above content */
+  border-right: 1px solid var(--border);
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s ease;
+}
+
+@media (min-width: 769px) {
+  .sidebar-collapsed {
+    width: var(--sidebar-collapsed-width);
+  }
+}
+
+/* Mobile Sidebar Behavior: True Off-Canvas Drawer (No 72px permanent rail squeeze) */
+@media (max-width: 768px) {
+  .sidebar {
+    width: 280px !important;
+    max-width: 85vw !important;
+    transform: translateX(-100%) !important;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    z-index: 10001 !important;
+    box-shadow: none;
+  }
+
+  .sidebar.mobile-open {
+    transform: translateX(0) !important;
+    box-shadow: 8px 0 35px rgba(0, 0, 0, 0.3) !important;
+  }
+
+  /* When mobile drawer is open, show menu item text normally */
+  .sidebar.mobile-open .menu-item span,
+  .sidebar.mobile-open .sidebar-brand-text,
+  .sidebar.mobile-open .sidebar-section-info,
+  .sidebar.mobile-open .language-text {
+    display: inline !important;
+  }
+
+  .sidebar.mobile-open .menu-item {
+    justify-content: flex-start !important;
+    padding: 10px 16px !important;
+  }
+
+  .sidebar.mobile-open .menu-icon {
+    margin-right: 12px !important;
+  }
+}
+
+.main-container {
+  margin-left: var(--sidebar-width);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow-y: auto;
+  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s ease;
+  background: transparent !important;
+}
+
+@media (min-width: 769px) {
+  .sidebar-collapsed+.main-container {
+    margin-left: var(--sidebar-collapsed-width) !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .main-container {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+  }
+
+  .sidebar.mobile-open+.main-container {
+    margin-left: 0 !important;
+    width: 100% !important;
+    filter: blur(1px);
+    pointer-events: none;
+  }
+}
+
+.sidebar-mobile-backdrop {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .sidebar-mobile-backdrop.active {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(2px);
+    z-index: 10000;
+  }
+}
+
+.header {
+  height: var(--header-height);
+  background: rgba(255, 255, 255, 0.75) !important;
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(207, 214, 196, 0.5) !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  position: sticky;
+  top: 0;
+  z-index: 90;
+}
+
+@media (max-width: 768px) {
+  .header {
+    padding: 0 12px;
+  }
+}
+
+.content {
+  padding: 24px;
+  background: transparent !important;
+  min-height: calc(100vh - var(--header-height));
+  max-width: 100%;
+}
+
+@media (max-width: 768px) {
+  .content {
+    padding: 12px 10px 80px 10px !important;
+    overflow-x: hidden;
+  }
+}
+
+.card {
+  background: linear-gradient(165deg, #FFFFFF 0%, #FAF8F5 55%, #F4EFEA 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  border-radius: 28px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow:
+    0 22px 48px -8px rgba(70, 55, 40, 0.18),
+    0 6px 16px -2px rgba(45, 35, 25, 0.06),
+    inset 0 3px 3px #FFFFFF,
+    inset 0 -3px 4.5px rgba(170, 150, 130, 0.16);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+}
+
+.card:hover {
+  box-shadow:
+    0 28px 56px -8px rgba(70, 55, 40, 0.24),
+    0 10px 22px rgba(0, 0, 0, 0.08),
+    inset 0 3px 3px #FFFFFF,
+    inset 0 -3px 4.5px rgba(160, 140, 120, 0.22);
+  transform: translateY(-3px);
+}
+
+/* Tactile 3D Clay System (Inspired by Reference Designs) */
+.clay-card, .clay-sculpt-card {
+  background: linear-gradient(165deg, #FFFFFF 0%, #FAF8F5 55%, #F3EFEA 100%) !important;
+  border-radius: 28px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow:
+    0 22px 48px -8px rgba(70, 55, 40, 0.20),
+    0 8px 18px -4px rgba(45, 35, 25, 0.08),
+    inset 0 3px 3px #FFFFFF,
+    inset 0 -3px 4.5px rgba(160, 140, 120, 0.18) !important;
+}
+
+.clay-well, .clay-concave-well {
+  background: linear-gradient(155deg, #ECE6DC 0%, #F5F1E8 100%) !important;
+  border-radius: 20px !important;
+  border: 1px solid rgba(207, 214, 196, 0.45) !important;
+  box-shadow:
+    inset 3px 3.5px 7px rgba(100, 85, 70, 0.16),
+    inset -2px -2px 5px #FFFFFF,
+    0 1px 2px rgba(255, 255, 255, 0.8) !important;
+}
+
+.clay-tile, .clay-convex-tile {
+  background: linear-gradient(160deg, #FFFFFF 0%, #FAF8F5 100%) !important;
+  border-radius: 18px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow:
+    0 8px 20px -3px rgba(80, 65, 50, 0.14),
+    0 2px 6px rgba(0, 0, 0, 0.04),
+    inset 0 2.5px 2px #FFFFFF,
+    inset 0 -2px 3px rgba(140, 120, 100, 0.12) !important;
+}
+
+/* --- Masterpiece Cards directly inspired by Reference Image --- */
+
+/* 1. Cream Ceramic Clay Card (Deep ambient occlusion + illuminated specular rim) */
+.card-clay-ceramic {
+  background: linear-gradient(168deg, #FFFFFF 0%, #FAF8F5 45%, #F2EDE4 100%) !important;
+  border-radius: 30px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow:
+    0 24px 54px -10px rgba(55, 45, 35, 0.16),
+    0 6px 16px -2px rgba(55, 45, 35, 0.05),
+    inset 0 2.5px 3px #FFFFFF,
+    inset 0 -3px 4px rgba(150, 130, 110, 0.16) !important;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+.card-clay-ceramic:hover {
+  transform: translateY(-4px) !important;
+  box-shadow:
+    0 32px 64px -10px rgba(55, 45, 35, 0.22),
+    0 10px 24px rgba(0, 0, 0, 0.06),
+    inset 0 2.5px 3px #FFFFFF,
+    inset 0 -3px 4px rgba(150, 130, 110, 0.2) !important;
+}
+
+/* 2. Electric Violet-Cyan Card (From reference: Cyan -> Indigo -> Violet glow) */
+.card-gradient-violet {
+  background: linear-gradient(155deg, #0284C7 0%, #4F46E5 50%, #9333EA 100%) !important;
+  border-radius: 30px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.35) !important;
+  color: #FFFFFF !important;
+  box-shadow:
+    0 28px 65px -10px rgba(79, 70, 229, 0.45),
+    0 8px 22px -4px rgba(2, 132, 199, 0.3),
+    inset 0 2.5px 3px rgba(255, 255, 255, 0.5),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.25) !important;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+.card-gradient-violet:hover {
+  transform: translateY(-4px) scale(1.01) !important;
+  box-shadow:
+    0 35px 75px -10px rgba(79, 70, 229, 0.55),
+    0 12px 28px -4px rgba(2, 132, 199, 0.35),
+    inset 0 2.5px 3px rgba(255, 255, 255, 0.6) !important;
+}
+
+/* 3. Sunset Wave Gradient Card (Peach -> Pink -> Cyan wave) */
+.card-gradient-sunset {
+  background: linear-gradient(160deg, #FDE68A 0%, #F472B6 35%, #818CF8 70%, #38BDF8 100%) !important;
+  border-radius: 30px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.4) !important;
+  color: #FFFFFF !important;
+  box-shadow:
+    0 28px 65px -10px rgba(244, 114, 182, 0.4),
+    0 8px 20px -4px rgba(56, 189, 248, 0.3),
+    inset 0 2.5px 3px rgba(255, 255, 255, 0.55),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.2) !important;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+.card-gradient-sunset:hover {
+  transform: translateY(-4px) scale(1.01) !important;
+  box-shadow:
+    0 35px 75px -10px rgba(244, 114, 182, 0.5),
+    0 12px 26px -4px rgba(56, 189, 248, 0.35),
+    inset 0 2.5px 3px rgba(255, 255, 255, 0.65) !important;
+}
+
+/* 4. Pastel Swoop Card with Tactile Floating Slots */
+.card-pastel-swoop {
+  background: linear-gradient(150deg, #FFFDFB 0%, #FCF6F0 45%, #F5E8EF 100%) !important;
+  border-radius: 30px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow:
+    0 22px 50px -10px rgba(70, 50, 60, 0.14),
+    0 6px 16px -2px rgba(70, 50, 60, 0.04),
+    inset 0 2.5px 3px #FFFFFF,
+    inset 0 -3px 4px rgba(170, 140, 150, 0.16) !important;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+/* 5. Tactile 3D Floating Capsule (The smooth white pill capsules inside the card) */
+.clay-capsule {
+  background: #FFFFFF !important;
+  border-radius: 999px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow:
+    0 8px 20px -3px rgba(70, 55, 40, 0.14),
+    0 2px 6px rgba(0, 0, 0, 0.04),
+    inset 0 2px 2px #FFFFFF,
+    inset 0 -2px 3px rgba(160, 140, 120, 0.14) !important;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+.clay-capsule:hover {
+  transform: translateY(-2px) scale(1.02) !important;
+  box-shadow:
+    0 12px 24px -3px rgba(70, 55, 40, 0.18),
+    inset 0 2px 2px #FFFFFF !important;
+}
+
+/* 6. Sunken Pill Well (Recessed groove slot inside cards) */
+.clay-capsule-well {
+  background: linear-gradient(155deg, #ECE6DC 0%, #F5F1E8 100%) !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(207, 214, 196, 0.5) !important;
+  box-shadow:
+    inset 3px 3px 6px rgba(100, 85, 70, 0.18),
+    inset -2px -2px 4px #FFFFFF,
+    0 1px 2px rgba(255, 255, 255, 0.8) !important;
+}
+
+/* 7. Thumb Groove / Indent (The oval finger-well seen in the bottom cards) */
+.clay-thumb-groove {
+  width: 22px;
+  height: 38px;
+  border-radius: 999px;
+  background: linear-gradient(160deg, #E2DBD0 0%, #EEE8DE 100%);
+  border: 1px solid rgba(207, 214, 196, 0.6);
+  box-shadow:
+    inset 2.5px 3px 5px rgba(90, 75, 60, 0.22),
+    inset -1.5px -1.5px 3px #FFFFFF;
+  flex-shrink: 0;
+}
+
+
+/* 3D Convex Tactile Buttons & Pills */
+.clay-button-3d {
+  border-radius: 999px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.9) !important;
+  box-shadow:
+    0 6px 16px -2px rgba(80, 65, 50, 0.16),
+    inset 0 2px 2px #FFFFFF,
+    inset 0 -2.5px 3px rgba(0, 0, 0, 0.12) !important;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  cursor: pointer;
+}
+.clay-button-3d:active {
+  transform: translateY(2px) scale(0.98) !important;
+  box-shadow:
+    0 2px 6px rgba(80, 65, 50, 0.12),
+    inset 0 1.5px 3px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* 3D Spherical Sphere Bead */
+.clay-bead {
+  border-radius: 50% !important;
+  box-shadow:
+    0 3px 6px rgba(0, 0, 0, 0.22),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.8),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* iOS Liquid Glass Backdrop & 3D Tactile Modal System */
+.liquid-glass-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 99999 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
+  background: radial-gradient(circle at 50% 30%, rgba(245, 248, 242, 0.45) 0%, rgba(175, 195, 182, 0.48) 50%, rgba(18, 30, 24, 0.62) 100%) !important;
+  backdrop-filter: blur(28px) saturate(190%) contrast(92%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(190%) contrast(92%) !important;
+  animation: liquidGlassFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  overflow-y: auto !important;
+}
+
+@keyframes liquidGlassFadeIn {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+  }
+  to {
+    opacity: 1;
+    backdrop-filter: blur(28px) saturate(190%) contrast(92%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%) contrast(92%);
+  }
+}
+
+/* Translucent Liquid Glass Halo / Shell */
+.liquid-glass-shell {
+  background: rgba(255, 255, 255, 0.48) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+  border-radius: 36px !important;
+  padding: 10px !important;
+  box-shadow:
+    0 35px 80px -15px rgba(25, 38, 30, 0.38),
+    0 0 0 1px rgba(255, 255, 255, 0.85),
+    0 0 45px rgba(255, 255, 255, 0.45),
+    inset 0 2px 3px rgba(255, 255, 255, 0.95) !important;
+  animation: liquidModalPop 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.15) forwards;
+  max-width: 100%;
+}
+
+/* Sculpted 3D Clay Modal Container */
+.liquid-glass-modal {
+  position: relative;
+  background: linear-gradient(168deg, #FFFFFF 0%, #FAF8F5 50%, #ECE6DC 100%) !important;
+  border-radius: 28px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow:
+    0 16px 36px -8px rgba(70, 55, 40, 0.18),
+    inset 0 3px 3px #FFFFFF,
+    inset 0 -3px 5px rgba(160, 140, 120, 0.18) !important;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes liquidModalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.93) translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+
+/* Tactile 3D Clay Hover Effects */
+.clay-card-hover {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  cursor: pointer;
+}
+.clay-card-hover:hover {
+  transform: translateY(-4px) !important;
+  box-shadow:
+    0 26px 54px -4px rgba(70, 55, 40, 0.26),
+    0 8px 20px rgba(0, 0, 0, 0.08),
+    inset 0 3px 3px #FFFFFF,
+    inset 0 -3px 4.5px rgba(140, 120, 100, 0.2) !important;
+}
+
+.clay-tile-hover {
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1), filter 0.18s ease !important;
+  cursor: pointer;
+}
+.clay-tile-hover:hover {
+  transform: translateY(-4px) scale(1.02) !important;
+  box-shadow:
+    0 16px 32px -3px rgba(70, 55, 40, 0.24),
+    0 6px 12px rgba(0, 0, 0, 0.08),
+    inset 0 2.5px 2px #FFFFFF,
+    inset 0 -2.5px 3px rgba(140, 120, 100, 0.16) !important;
+  filter: brightness(1.03);
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px;
+  margin-bottom: 40px;
+}
+
+.kpi-card {
+  position: relative;
+  background: linear-gradient(160deg, #FFFFFF 0%, #FAF8F5 100%);
+  padding: 28px;
+  border-radius: 26px;
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 18px 40px -6px rgba(70, 55, 40, 0.22),
+    0 4px 12px rgba(0, 0, 0, 0.06),
+    inset 0 2.5px 2px #FFFFFF,
+    inset 0 -2.5px 3.5px rgba(160, 145, 130, 0.18);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+  /* Ensure KPIs don't overflow on small screens */
+  min-width: 0;
+}
+
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #3B82F6, #8B5CF6, #EC4899);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.kpi-card:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.04),
+    0 12px 24px rgba(0, 0, 0, 0.06),
+    0 24px 48px rgba(0, 0, 0, 0.04);
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+.kpi-card:hover::before {
+  opacity: 1;
+}
+
+.kpi-value {
+  font-size: 32px;
+  font-weight: 900;
+  margin-bottom: 6px;
+  background: linear-gradient(135deg, #1E293B 0%, #475569 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.kpi-label {
+  font-size: 13px;
+  color: #64748B;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.sidebar-brand {
+  padding: 24px;
+  font-size: 20px;
+  font-weight: 700;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+}
+
+.sidebar-menu {
+  flex: 1;
+  padding: 10px 8px;
+  overflow-y: auto;
+}
+
+.sidebar-menu::-webkit-scrollbar {
+  width: 4px;
+}
+.sidebar-menu::-webkit-scrollbar-thumb {
+  background: rgba(203, 213, 225, 0.5);
+  border-radius: 4px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  color: #475569;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  border-radius: 12px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  margin-bottom: 2px;
+}
+
+.menu-item:hover {
+  background: rgba(241, 245, 249, 0.85);
+  color: #0F172A;
+}
+
+.menu-item.active {
+  background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%) !important;
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+  border-left: 5px solid #16A34A !important;
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.3) !important;
+}
+
+.menu-item.active .menu-icon {
+  color: #FFFFFF !important;
+}
+
+.sidebar-collapsed .menu-item {
+  justify-content: center;
+  padding: 4px 0;
+  margin-bottom: 6px;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* 🌟 Collapsed Sidebar Active: Red Circle with Green Border (Samajwadi Red & Green) */
+.sidebar-collapsed .menu-item.active {
+  background: #DC2626 !important;
+  color: #FFFFFF !important;
+  border-radius: 50% !important;
+  width: 44px !important;
+  height: 44px !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 4px auto !important;
+  border: 3px solid #16A34A !important;
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.45) !important;
+}
+
+.sidebar-collapsed .menu-item.active .menu-icon {
+  color: #FFFFFF !important;
+  margin: 0 !important;
+}
+
+.sidebar-collapsed .menu-item span,
+.sidebar-collapsed .sidebar-brand-text,
+.sidebar-collapsed .sidebar-section-info,
+.sidebar-collapsed .language-text {
+  display: none !important;
+}
+
+.sidebar-collapsed .menu-icon {
+  margin-right: 0;
+}
+
+.status-green {
+  color: var(--success);
+}
+
+.status-amber {
+  color: var(--warning);
+}
+
+.status-red {
+  color: var(--danger);
+}
+
+.bg-green {
+  background-color: var(--success);
+  color: white;
+}
+
+.bg-amber {
+  background-color: var(--warning);
+  color: white;
+}
+
+.bg-red {
+  background-color: var(--danger);
+  color: white;
+}
+
+/* Improved Responsive Grid System */
+.responsive-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 24px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+
+.dashboard-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  gap: 24px;
+  margin-top: 24px;
+  width: 100%;
+  max-width: 100%;
+}
+
+.dashboard-layout > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 1024px) {
+  .dashboard-layout {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+  }
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+/* Tablet & Mobile Breakpoints */
+@media (max-width: 1024px) {
+
+  .responsive-grid,
+  .grid-3 {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+
+  .responsive-grid,
+  .grid-2,
+  .grid-3 {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  .card {
+    padding: 16px !important;
+  }
+
+  /* Prevent horizontal scroll on body but allow in tables */
+  .content {
+    padding: 16px;
+    width: 100vw;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+}
+
+/* Responsive Design (Mobile) */
+@media (max-width: 1024px) {
+  .responsive-grid {
+    grid-template-columns: 1fr !important;
+    gap: 24px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --sidebar-width: 260px;
+  }
+
+  .header {
+    padding: 0 16px;
+  }
+
+  .grid-2 {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  /* Layout Utilities */
+  .mobile-stack {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 16px !important;
+  }
+
+  .mobile-hide {
+    display: none !important;
+  }
+
+  .mobile-full-width {
+    width: 100% !important;
+  }
+
+  .sidebar-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s;
+  }
+
+  .sidebar-backdrop.visible {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+    margin-bottom: 16px !important;
+  }
+
+  .header-right .user-info-text {
+    display: none;
+  }
+
+  .filter-grid-mobile {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .card {
+    padding: 16px 14px !important;
+    border-radius: 16px !important;
+    margin-bottom: 16px !important;
+  }
+
+  .responsive-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 0;
+    padding: 0;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Utility to hide vertical dividers on mobile */
+  .v-divider {
+    display: block;
+    width: 1px;
+    background: #E2E8F0;
+  }
+
+  @media (max-width: 768px) {
+    .v-divider {
+      display: none !important;
+    }
+  }
+
+  .data-table {
+    min-width: 650px;
+  }
+
+  .grid-2,
+  .grid-3 {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  /* Fix for squeezed action buttons */
+  .action-buttons {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  .hidden-mobile {
+    display: none !important;
+  }
+
+  .visible-mobile {
+    display: block !important;
+  }
+}
+
+.responsive-table-container {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 12px;
+  background: white;
+  margin-bottom: 24px;
+}
+
+/* Admin and Settings Responsive Grids */
+@media (max-width: 1024px) {
+
+  .admin-dashboard-grid,
+  .settings-grid {
+    grid-template-columns: 1fr !important;
+    display: grid !important;
+  }
+
+  .fixed-action-bar {
+    left: 0 !important;
+    padding: 16px 20px !important;
+  }
+}
+
+/* Spinner */
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #F3F4F6;
+  border-top: 4px solid var(--primary-bg);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Hide Next.js DevTools indicator button ("N" icon) */
+#__next-build-watcher,
+[data-nextjs-dev-overlay-button],
+[data-next-badge],
+[class*="nextjs-toast"],
+[data-nextjs-toast],
+nextjs-portal {
+  display: none !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   ✨ PAGE TRANSITIONS: Horizontal for Mobile, Vertical for Desktop
+   (No white screen flashes, smooth hardware-accelerated transforms)
+   ───────────────────────────────────────────────────────────── */
+.page-transition-wrapper {
+  will-change: transform, opacity;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+/* Mobile: Horizontal slide-in from Right (Forward navigation) */
+@keyframes pageSlideInRight {
+  0% {
+    opacity: 0.2;
+    transform: translate3d(50px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Mobile: Horizontal slide-in from Left (Backward navigation) */
+@keyframes pageSlideInLeft {
+  0% {
+    opacity: 0.2;
+    transform: translate3d(-50px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Desktop: Vertical slide-in from Bottom (Upward movement) */
+@keyframes pageSlideUpDesktop {
+  0% {
+    opacity: 0.15;
+    transform: translate3d(0, 42px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Desktop: Vertical slide-in from Top (Downward movement) */
+@keyframes pageSlideDownDesktop {
+  0% {
+    opacity: 0.15;
+    transform: translate3d(0, -42px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.page-slide-in-right {
+  animation: pageSlideInRight 0.32s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+}
+
+.page-slide-in-left {
+  animation: pageSlideInLeft 0.32s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+}
+
+.page-slide-up-desktop {
+  animation: pageSlideUpDesktop 0.32s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+}
+
+.page-slide-down-desktop {
+  animation: pageSlideDownDesktop 0.32s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   ✨ STAGGERED SECTION & CARD ENTRANCE (Dribbble/Jitter Style)
+   (Sections rise smoothly one after another like cards settling in)
+   ───────────────────────────────────────────────────────────── */
+@keyframes sectionCardRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Container children stagger automatically */
+.stagger-entrance > *:nth-child(1) { animation: sectionCardRise 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.04s backwards; }
+.stagger-entrance > *:nth-child(2) { animation: sectionCardRise 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.11s backwards; }
+.stagger-entrance > *:nth-child(3) { animation: sectionCardRise 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.18s backwards; }
+.stagger-entrance > *:nth-child(4) { animation: sectionCardRise 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.25s backwards; }
+.stagger-entrance > *:nth-child(5) { animation: sectionCardRise 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.32s backwards; }
+.stagger-entrance > *:nth-child(6) { animation: sectionCardRise 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.39s backwards; }
+.stagger-entrance > *:nth-child(7) { animation: sectionCardRise 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.46s backwards; }
+.stagger-entrance > *:nth-child(8) { animation: sectionCardRise 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.53s backwards; }
+.stagger-entrance > *:nth-child(n+9) { animation: sectionCardRise 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.60s backwards; }
+
+/* Direct card entrance classes */
+.card-rise-1 { animation: sectionCardRise 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.05s backwards !important; }
+.card-rise-2 { animation: sectionCardRise 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.12s backwards !important; }
+.card-rise-3 { animation: sectionCardRise 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.19s backwards !important; }
+.card-rise-4 { animation: sectionCardRise 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.26s backwards !important; }
+.card-rise-5 { animation: sectionCardRise 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.33s backwards !important; }
+.card-rise-6 { animation: sectionCardRise 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.40s backwards !important; }

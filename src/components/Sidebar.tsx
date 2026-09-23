@@ -1,0 +1,631 @@
+/*
+ * 🔒 LOCKED BY USER
+ * -------------------------------------------------------------------------
+ * This file is considered STABLE and LOCKED.
+ * DO NOT MODIFY this file without explicit permission from the user.
+ * -------------------------------------------------------------------------
+ */
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { useSession } from '@/hooks/useSafeSession';
+import { useView } from '@/context/ViewContext';
+import { isFeatureEnabled } from '@/lib/features';
+import { Search, Filter, Users, MapPin, Phone, MessageSquare, Save, X, ChevronDown, ChevronUp, Edit2, User, Home, Eye, UserPlus, Trash, UserMinus, Loader2, Printer, Activity, Flag, Tent, FileBox, ShieldCheck, Star, Vote, LayoutDashboard, Share2, Handshake, Settings, Megaphone, BarChart3, ListTodo, AlertTriangle, BookOpen, Shield, Zap, ChevronLeft, ChevronRight, Calendar, Compass, TrendingUp, Wallet, Coins, Bot, Ticket, UploadCloud, HardDrive } from 'lucide-react';
+import { useLayout } from '@/context/LayoutContext';
+
+interface SidebarProps {
+    candidateName?: string;
+    candidateImageUrl?: string | null;
+    partyLogoUrl?: string | null;
+    partyThemeColor?: string;
+    realUserName?: string;
+    realUserImage?: string | null;
+    isWorker?: boolean;
+}
+
+const Sidebar = ({ candidateName, candidateImageUrl, partyLogoUrl, realUserName, realUserImage, isWorker }: SidebarProps) => {
+    const pathname = usePathname();
+    const { data: session }: any = useSession();
+    const { effectiveRole, effectiveWorkerType, simulationPersona, setEffectiveRole } = useView();
+
+    const [lang, setLang] = useState('hi');
+    const [mounted, setMounted] = useState(false);
+
+    useEffect(() => {
+        setMounted(true);
+        if (typeof window !== 'undefined') {
+            const stored = localStorage.getItem('app_lang');
+            if (stored) setLang(stored);
+        }
+    }, []);
+
+    const realRole = session?.user?.role || 'CANDIDATE';
+    const isActuallyGlobal = realRole === 'ADMIN' || realRole === 'SUPERADMIN';
+    const role = effectiveRole || realRole;
+    const workerType = effectiveWorkerType || session?.user?.workerType;
+    const isSimulatingActive = (effectiveRole && effectiveRole !== realRole) || !!simulationPersona;
+    const isGlobal = (role === 'ADMIN' || role === 'SUPERADMIN') && !isSimulatingActive;
+
+    // Profile Info (The person currently logged in - ALWAYS show real user details for Admin/SuperAdmin)
+    // For Candidates, we prioritize the candidateName prop which reflects the Assembly branding
+    // Update: If it's a real WORKER login, show their real name instead of Candidate branding
+    const userName = isActuallyGlobal
+        ? (realUserName || session?.user?.name || (realRole === 'SUPERADMIN' ? 'सर्वेसर्वा' : 'एडमिन'))
+        : (simulationPersona?.name || (isWorker ? realUserName : (candidateName || realUserName)) || session?.user?.name || (role === 'CANDIDATE' ? 'कैंडिडेट दृश्य' : (role === 'WORKER' ? 'वालंटियर दृश्य' : 'सिमुलेशन दृश्य')));
+
+    const userImage = isActuallyGlobal
+        ? (realUserImage || session?.user?.image)
+        : (simulationPersona?.image || (isWorker ? realUserImage : (candidateImageUrl || realUserImage)) || session?.user?.image);
+
+    const getMenuItems = (): { name: string; path: string; icon: any; section?: string }[] => {
+        // Sections for Admin
+        const secAdminData = lang === 'hi' ? 'चुनाव व मतदाता डेटा' : 'Electoral & Master Data';
+        const secAdminUsers = lang === 'hi' ? 'प्रत्याशी व यूजर मैनेजमेंट' : 'Clients & Users';
+        const secAdminTools = lang === 'hi' ? 'चुनावी टूल्स व वॉर रूम' : 'Campaign Tools & War Room';
+        const secAdminBiz = lang === 'hi' ? 'बिजनेस, लीड्स व सपोर्ट' : 'Business & Support';
+        const secAdminSystem = lang === 'hi' ? 'सिस्टम व सेटिंग्स' : 'System & Settings';
+
+        // Sections for Candidate / Campaign Manager
+        const secCandVoter = lang === 'hi' ? 'मतदाता व बूथ आधार' : 'Voter Base & Booths';
+        const secCandGround = lang === 'hi' ? 'धरातल व जनसंपर्क' : 'Ground & Field Operations';
+        const secCandTeam = lang === 'hi' ? 'संगठन व कार्य' : 'Team & Task Management';
+        const secCandMedia = lang === 'hi' ? 'प्रचार व सोशल मीडिया' : 'Campaign & Social Media';
+        const secCandSurveys = lang === 'hi' ? 'सर्वे, ईवीएम व मतदान दिवस' : 'Surveys, EVM & Poll Day';
+        const secCandFinance = lang === 'hi' ? 'खर्च, एडमिन संपर्क व सेटिंग्स' : 'Finances, Admin & Settings';
+
+        // Core Admin View (Switching to other views via Header View Switcher)
+        if (role === 'SUPERADMIN' || role === 'ADMIN') {
+            return [
+                // स्वतंत्र शीर्ष डैशबोर्ड (Standalone Top Item)
+                { name: lang === 'hi' ? 'कंट्रोल हाउस' : 'Control House', path: '/admin', icon: Activity },
+
+                // चुनाव व मतदाता डेटा (Electoral & Master Data)
+                { section: secAdminData, name: lang === 'hi' ? 'विधानसभा प्रबंधन' : 'Assembly Management', path: '/admin/assemblies', icon: Tent },
+                { section: secAdminData, name: lang === 'hi' ? 'मतदाता मास्टर डेटा' : 'Voter Master Data', path: '/admin/voters', icon: Vote },
+                { section: secAdminData, name: lang === 'hi' ? 'क्लाउड फाइलें (Drive)' : 'Cloud Files (Drive)', path: '/admin/cloud-files', icon: HardDrive },
+                { section: secAdminData, name: lang === 'hi' ? 'पार्टी प्रबंधन' : 'Party Management', path: '/admin/parties', icon: Flag },
+
+                // 3. प्रत्याशी व यूजर मैनेजमेंट (Clients & Users)
+                { section: secAdminUsers, name: lang === 'hi' ? 'प्रत्याशी और टीमें' : 'Candidates & Teams', path: '/admin/candidates', icon: Star },
+                { section: secAdminUsers, name: lang === 'hi' ? 'यूजर मास्टर' : 'User Master', path: '/admin/users', icon: Users },
+                { section: secAdminUsers, name: lang === 'hi' ? 'लॉगइन डेटा' : 'Login Data', path: '/admin/logins', icon: ShieldCheck },
+
+                // 4. चुनावी टूल्स व वॉर रूम (Campaign Tools & War Room)
+                { section: secAdminTools, name: lang === 'hi' ? 'जनमत सर्वे' : 'Janmat Survey', path: '/surveys', icon: BarChart3 },
+                { section: secAdminTools, name: lang === 'hi' ? 'ईवीएम सिमुलेशन' : 'EVM Mock Voting', path: '/evm', icon: Vote },
+                { section: secAdminTools, name: lang === 'hi' ? 'मतदान वॉर रूम' : 'War Room (LIVE)', path: '/poll-day', icon: Zap },
+
+                // 5. बिजनेस, लीड्स व सपोर्ट (Business & Support)
+                { section: secAdminBiz, name: lang === 'hi' ? 'वेबसाइट लीड्स' : 'Website Leads', path: '/admin/leads', icon: MessageSquare },
+                { section: secAdminBiz, name: lang === 'hi' ? 'टिकट (सपोर्ट)' : 'Tickets', path: '/admin/tickets', icon: Ticket },
+                { section: secAdminBiz, name: lang === 'hi' ? 'एआई चैट मॉनिटरिंग' : 'AI Live Chats', path: '/admin/ai-chats', icon: Bot },
+                { section: secAdminBiz, name: lang === 'hi' ? 'फाइनेंस व एकाउंट्स' : 'Finance & Accounts', path: '/admin/finance', icon: Coins },
+
+                // 6. सिस्टम व सेटिंग्स (System & Settings)
+                ...(realRole === 'SUPERADMIN' && !isSimulatingActive ? [{ section: secAdminSystem, name: lang === 'hi' ? 'डेटा लॉग्स' : 'Data Logs', path: '/admin/logs', icon: Activity }] : []),
+                { section: secAdminSystem, name: lang === 'hi' ? 'प्रोफाइल सेटिंग' : 'Profile Settings', path: '/profile', icon: Settings },
+            ];
+        }
+
+        const rawFeatures = session?.user?.enabledFeatures;
+        const can = (featureKey: string) => isFeatureEnabled({ enabledFeatures: rawFeatures }, featureKey);
+
+        const getEvmItems = (secName: string) => {
+            const hasMock = can('evm_mock');
+            const hasSuper = can('evm_super_admin');
+            if (hasMock && hasSuper) {
+                return [
+                    { section: secName, name: lang === 'hi' ? 'ईवीएम सिमुलेटर' : 'EVM Simulator', path: '/evm', icon: Vote },
+                    { section: secName, name: lang === 'hi' ? 'सुपर एडमिन ईवीएम' : 'Super Admin EVM', path: '/evm', icon: Vote }
+                ];
+            }
+            if (hasSuper) {
+                return [{ section: secName, name: lang === 'hi' ? 'सुपर एडमिन ईवीएम' : 'Super Admin EVM', path: '/evm', icon: Vote }];
+            }
+            if (hasMock) {
+                return [{ section: secName, name: lang === 'hi' ? 'ईवीएम सिमुलेटर' : 'EVM Simulator', path: '/evm', icon: Vote }];
+            }
+            return [];
+        };
+
+        if (role === 'CANDIDATE' || role === 'ELECTION_MANAGER' || role === 'CAMPAIGN_MANAGER') {
+            return [
+                // 1. मतदाता व बूथ आधार (Core & Voter Base)
+                ...(can('dashboard') ? [{ section: secCandVoter, name: lang === 'hi' ? 'डैशबोर्ड' : 'Dashboard', path: '/dashboard', icon: LayoutDashboard }] : []),
+                ...(can('voter_management') ? [{ section: secCandVoter, name: lang === 'hi' ? 'मतदाता' : 'My Voters', path: '/voters', icon: Vote }] : []),
+                ...(can('eci_updates') ? [{ section: secCandVoter, name: lang === 'hi' ? 'ECI अपडेट' : 'ECI Updates', path: '/eci-updates', icon: ShieldCheck }] : []),
+                ...(can('booth_management') ? [{ section: secCandVoter, name: lang === 'hi' ? 'बूथ' : 'Booths', path: '/booths', icon: Tent }] : []),
+                ...(can('village_ward') || can('booth_management') ? [{ section: secCandVoter, name: lang === 'hi' ? 'गांव/वार्ड' : 'Villages/Wards', path: '/village-ward', icon: MapPin }] : []),
+
+                // 2. धरातल व जनसंपर्क (Ground & Field Operations)
+                ...(can('jansampark') ? [{ section: secCandGround, name: lang === 'hi' ? 'जनसंपर्क' : 'Jansampark', path: '/jansampark', icon: Handshake }] : []),
+                ...(can('events') ? [{ section: secCandGround, name: lang === 'hi' ? 'इवेंट' : 'Events & Meetings', path: '/events', icon: Calendar }] : []),
+                ...(can('issues') ? [{ section: secCandGround, name: lang === 'hi' ? 'समस्याएं' : 'Issues', path: '/issues', icon: AlertTriangle }] : []),
+
+                // 3. संगठन व कार्य (Team & Tasks)
+                ...(can('worker_management') ? [{ section: secCandTeam, name: lang === 'hi' ? 'टीम' : 'Team', path: '/workers', icon: Users }] : []),
+                ...(can('tasks') ? [{ section: secCandTeam, name: lang === 'hi' ? 'कार्य' : 'Tasks', path: '/tasks', icon: ListTodo }] : []),
+
+                // 4. प्रचार व सोशल मीडिया (Campaign & Social Media)
+                ...(can('social_sena') ? [{ section: secCandMedia, name: lang === 'hi' ? 'सोशल मीडिया' : 'Social Media Hub', path: '/social/approvals', icon: Share2 }] : []),
+                ...(can('campaign_progress') ? [{ section: secCandMedia, name: lang === 'hi' ? 'कैंपेन प्रोग्रेस' : 'Campaign Progress', path: '/campaign-progress', icon: TrendingUp }] : []),
+
+                // 5. सर्वे, ईवीएम व मतदान दिवस (Surveys, EVM & Poll Day)
+                ...(can('surveys') ? [{ section: secCandSurveys, name: lang === 'hi' ? 'जनमत सर्वे' : 'Janmat Survey', path: '/surveys', icon: BarChart3 }] : []),
+                ...getEvmItems(secCandSurveys),
+                ...(can('poll_day') ? [{ section: secCandSurveys, name: lang === 'hi' ? 'वॉर रूम (LIVE)' : 'War Room (LIVE)', path: '/poll-day', icon: Zap }] : []),
+
+                // 6. खर्च, एडमिन संपर्क व सेटिंग्स (Finances, Admin & Settings)
+                ...(can('eci_expenses') ? [{ section: secCandFinance, name: lang === 'hi' ? 'खर्च' : 'Expenses', path: '/expenses', icon: Wallet }] : []),
+                ...(can('file_upload_drive') ? [{ section: secCandFinance, name: lang === 'hi' ? 'फाइल अपलोड' : 'File Upload (Admin Drive)', path: '/uploads-manager', icon: UploadCloud }] : []),
+                { section: secCandFinance, name: lang === 'hi' ? 'सेटिंग्स' : 'Settings', path: '/settings', icon: Settings },
+            ];
+        }
+
+        // SOCIAL MEDIA INCHARGE (Worker with type SOCIAL_MEDIA_INCHARGE)
+        if (role === 'WORKER' && workerType === 'SOCIAL_MEDIA_INCHARGE') {
+            const secSocialHub = lang === 'hi' ? 'सोशल मीडिया हब' : 'Social Media Hub';
+            const secSocialGround = lang === 'hi' ? 'धरातल व इवेंट्स' : 'Ground & Events';
+            const secSocialLive = lang === 'hi' ? 'सर्वे व वॉर रूम' : 'Surveys & War Room';
+            const secSocialSettings = lang === 'hi' ? 'सेटिंग्स' : 'Settings';
+
+            return [
+                { section: secSocialHub, name: lang === 'hi' ? 'सोशल डैशबोर्ड' : 'Social Dashboard', path: '/dashboard', icon: LayoutDashboard },
+                { section: secSocialHub, name: lang === 'hi' ? 'सोशल अप्रूवल' : 'Social Approvals', path: '/social/approvals', icon: ShieldCheck },
+                { section: secSocialHub, name: lang === 'hi' ? 'पोस्टर और रील' : 'Posters & Reels', path: '/social/posters-reels', icon: Megaphone },
+                { section: secSocialHub, name: lang === 'hi' ? 'सोशल मीडिया टास्क' : 'Social Tasks', path: '/social/tasks', icon: Share2 },
+                { section: secSocialGround, name: lang === 'hi' ? 'जनसंपर्क (कवरेज)' : 'Jansampark (View)', path: '/jansampark', icon: Handshake },
+                { section: secSocialGround, name: lang === 'hi' ? 'इवेंट्स व सभाएं' : 'Events & Sabhas', path: '/events', icon: Calendar },
+                { section: secSocialGround, name: lang === 'hi' ? 'क्षेत्रीय समस्याएं' : 'Issues (View)', path: '/issues', icon: AlertTriangle },
+                ...(can('surveys') ? [{ section: secSocialLive, name: lang === 'hi' ? 'जनमत सर्वे' : 'Janmat Survey', path: '/surveys', icon: BarChart3 }] : []),
+                ...getEvmItems(secSocialLive),
+                { section: secSocialLive, name: lang === 'hi' ? 'मतदान वॉर रूम' : 'War Room (LIVE)', path: '/poll-day', icon: Zap },
+                { section: secSocialSettings, name: lang === 'hi' ? 'प्रोफाइल सेटिंग' : 'Profile Settings', path: '/profile', icon: Settings },
+            ];
+        }
+
+        // BOOTH MANAGER (Worker with type BOOTH_MANAGER)
+        if (role === 'WORKER' && workerType === 'BOOTH_MANAGER') {
+            const secBoothVoter = lang === 'hi' ? 'मतदाता व बूथ आधार' : 'Voter Base & Booths';
+            const secBoothGround = lang === 'hi' ? 'धरातल व जनसंपर्क' : 'Ground & Field Operations';
+            const secBoothTeam = lang === 'hi' ? 'संगठन व कार्य' : 'Team & Task Management';
+            const secBoothProgress = lang === 'hi' ? 'प्रचार व प्रोग्रेस' : 'Campaign & Progress';
+            const secBoothSurveys = lang === 'hi' ? 'सर्वे, ईवीएम व मतदान दिवस' : 'Surveys, EVM & Poll Day';
+            const secBoothSettings = lang === 'hi' ? 'सेटिंग्स' : 'Settings';
+
+            return [
+                // 1. मतदाता व बूथ
+                ...(can('dashboard') ? [{ section: secBoothVoter, name: lang === 'hi' ? 'बूथ डैशबोर्ड' : 'Booth Dashboard', path: '/dashboard', icon: LayoutDashboard }] : []),
+                ...(can('voter_management') ? [{ section: secBoothVoter, name: lang === 'hi' ? 'मेरे मतदाता' : 'My Voters', path: '/voters', icon: Vote }] : []),
+                ...(can('eci_updates') ? [{ section: secBoothVoter, name: lang === 'hi' ? 'चुनाव आयोग अपडेट' : 'ECI Updates', path: '/eci-updates', icon: ShieldCheck }] : []),
+                ...(can('booth_management') ? [{ section: secBoothVoter, name: lang === 'hi' ? 'बूथ प्रबंधन' : 'Booth Management', path: '/booths', icon: Tent }] : []),
+                ...(can('village_ward') || can('booth_management') ? [{ section: secBoothVoter, name: lang === 'hi' ? 'गांव/वार्ड' : 'Villages/Wards', path: '/village-ward', icon: MapPin }] : []),
+
+                // 2. धरातल व जनसंपर्क
+                ...(can('jansampark') ? [{ section: secBoothGround, name: lang === 'hi' ? 'जनसंपर्क' : 'Jansampark', path: '/jansampark', icon: Handshake }] : []),
+                ...(can('events') ? [{ section: secBoothGround, name: lang === 'hi' ? 'इवेंट' : 'Events & Meetings', path: '/events', icon: Calendar }] : []),
+                ...(can('issues') ? [{ section: secBoothGround, name: lang === 'hi' ? 'समस्या रिपोर्ट' : 'Report Issue', path: '/issues', icon: AlertTriangle }] : []),
+
+                // 3. संगठन व कार्य
+                ...(can('worker_management') ? [{ section: secBoothTeam, name: lang === 'hi' ? 'बूथ वालंटियर्स' : 'Booth Workers', path: '/workers', icon: Users }] : []),
+                ...(can('tasks') ? [{ section: secBoothTeam, name: lang === 'hi' ? 'मेरे कार्य' : 'My Tasks', path: '/worker/tasks', icon: ListTodo }] : []),
+
+                // 4. प्रोग्रेस
+                ...(can('campaign_progress') ? [{ section: secBoothProgress, name: lang === 'hi' ? 'बूथ प्रोग्रेस रिपोर्ट' : 'Booth Progress Report', path: '/campaign-progress', icon: TrendingUp }] : []),
+
+                // 5. सर्वे, ईवीएम व मतदान दिवस
+                ...(can('surveys') ? [{ section: secBoothSurveys, name: lang === 'hi' ? 'जनमत सर्वे' : 'Janmat Survey', path: '/surveys', icon: BarChart3 }] : []),
+                ...getEvmItems(secBoothSurveys),
+                ...(can('poll_day') ? [{ section: secBoothSurveys, name: lang === 'hi' ? 'मतदान वॉर रूम (LIVE)' : 'War Room (LIVE)', path: '/poll-day', icon: Zap }] : []),
+
+                // 6. सेटिंग्स
+                { section: secBoothSettings, name: lang === 'hi' ? 'प्रोफाइल सेटिंग' : 'Profile Settings', path: '/profile', icon: Settings },
+            ];
+        }
+
+        // PANNA PRAMUKH (Worker with type PANNA_PRAMUKH)
+        if (role === 'WORKER' && workerType === 'PANNA_PRAMUKH') {
+            const secPannaVoter = lang === 'hi' ? 'मतदाता आधार' : 'Voter Base';
+            const secPannaGround = lang === 'hi' ? 'धरातल व जनसंपर्क' : 'Ground & Field Operations';
+            const secPannaTask = lang === 'hi' ? 'कार्य प्रबंधन' : 'Task Management';
+            const secPannaProgress = lang === 'hi' ? 'प्रोग्रेस रिपोर्ट' : 'Progress Report';
+            const secPannaSurveys = lang === 'hi' ? 'सर्वे, ईवीएम व मतदान दिवस' : 'Surveys, EVM & Poll Day';
+            const secPannaSettings = lang === 'hi' ? 'सेटिंग्स' : 'Settings';
+
+            return [
+                // 1. मतदाता
+                ...(can('dashboard') ? [{ section: secPannaVoter, name: lang === 'hi' ? 'पन्ना डैशबोर्ड' : 'Page Dashboard', path: '/dashboard', icon: LayoutDashboard }] : []),
+                ...(can('voter_management') ? [{ section: secPannaVoter, name: lang === 'hi' ? 'मेरे मतदाता' : 'My Voters', path: '/voters', icon: Vote }] : []),
+                ...(can('eci_updates') ? [{ section: secPannaVoter, name: lang === 'hi' ? 'चुनाव आयोग अपडेट' : 'ECI Updates', path: '/eci-updates', icon: ShieldCheck }] : []),
+
+                // 2. धरातल व जनसंपर्क
+                ...(can('jansampark') ? [{ section: secPannaGround, name: lang === 'hi' ? 'जनसंपर्क' : 'Jansampark', path: '/jansampark', icon: Handshake }] : []),
+                ...(can('events') ? [{ section: secPannaGround, name: lang === 'hi' ? 'इवेंट' : 'Events & Meetings', path: '/events', icon: Calendar }] : []),
+                ...(can('issues') ? [{ section: secPannaGround, name: lang === 'hi' ? 'समस्या दर्ज करें' : 'Help/Issue', path: '/issues', icon: AlertTriangle }] : []),
+
+                // 3. कार्य
+                ...(can('tasks') ? [{ section: secPannaTask, name: lang === 'hi' ? 'मेरे कार्य' : 'Tasks', path: '/worker/tasks', icon: ListTodo }] : []),
+
+                // 4. प्रोग्रेस
+                ...(can('campaign_progress') ? [{ section: secPannaProgress, name: lang === 'hi' ? 'पन्ना प्रोग्रेस रिपोर्ट' : 'Page Progress Report', path: '/campaign-progress', icon: TrendingUp }] : []),
+
+                // 5. सर्वे, ईवीएम व मतदान दिवस
+                ...(can('surveys') ? [{ section: secPannaSurveys, name: lang === 'hi' ? 'जनमत सर्वे' : 'Janmat Survey', path: '/surveys', icon: BarChart3 }] : []),
+                ...getEvmItems(secPannaSurveys),
+                ...(can('poll_day') ? [{ section: secPannaSurveys, name: lang === 'hi' ? 'मतदान वॉर रूम (LIVE)' : 'War Room (LIVE)', path: '/poll-day', icon: Zap }] : []),
+
+                // 6. सेटिंग्स
+                { section: secPannaSettings, name: lang === 'hi' ? 'प्रोफाइल सेटिंग' : 'Profile Settings', path: '/profile', icon: Settings },
+            ];
+        }
+
+        // FIELD WORKER / GROUND WORKER (Worker with type FIELD or GROUND)
+        if (role === 'WORKER' && (workerType === 'FIELD' || workerType === 'GROUND')) {
+            const secFieldVoter = lang === 'hi' ? 'मतदाता आधार' : 'Voter Base';
+            const secFieldGround = lang === 'hi' ? 'धरातल व जनसंपर्क' : 'Ground & Field Operations';
+            const secFieldTask = lang === 'hi' ? 'कार्य प्रबंधन' : 'Task Management';
+            const secFieldProgress = lang === 'hi' ? 'प्रोग्रेस रिपोर्ट' : 'Progress Report';
+            const secFieldSurveys = lang === 'hi' ? 'सर्वे, ईवीएम व मतदान दिवस' : 'Surveys, EVM & Poll Day';
+            const secFieldSettings = lang === 'hi' ? 'सेटिंग्स' : 'Settings';
+
+            return [
+                // 1. मतदाता
+                ...(can('dashboard') ? [{ section: secFieldVoter, name: lang === 'hi' ? 'वालंटियर डैशबोर्ड' : 'Ground Worker Dashboard', path: '/dashboard', icon: LayoutDashboard }] : []),
+                ...(can('voter_management') ? [{ section: secFieldVoter, name: lang === 'hi' ? 'मेरे मतदाता' : 'My Voters', path: '/voters', icon: Vote }] : []),
+                ...(can('eci_updates') ? [{ section: secFieldVoter, name: lang === 'hi' ? 'चुनाव आयोग अपडेट' : 'ECI Updates', path: '/eci-updates', icon: ShieldCheck }] : []),
+
+                // 2. धरातल व जनसंपर्क
+                ...(can('jansampark') ? [{ section: secFieldGround, name: lang === 'hi' ? 'जनसंपर्क' : 'Jansampark', path: '/jansampark', icon: Handshake }] : []),
+                ...(can('events') ? [{ section: secFieldGround, name: lang === 'hi' ? 'इवेंट' : 'Events & Meetings', path: '/events', icon: Calendar }] : []),
+                ...(can('issues') ? [{ section: secFieldGround, name: lang === 'hi' ? 'समस्या दर्ज करें' : 'Report Issue', path: '/issues', icon: AlertTriangle }] : []),
+
+                // 3. कार्य
+                ...(can('tasks') ? [{ section: secFieldTask, name: lang === 'hi' ? 'मेरे कार्य' : 'My Tasks', path: '/worker/tasks', icon: ListTodo }] : []),
+
+                // 4. प्रोग्रेस
+                ...(can('campaign_progress') ? [{ section: secFieldProgress, name: lang === 'hi' ? 'ग्राउंड प्रोग्रेस रिपोर्ट' : 'Ground Progress Report', path: '/campaign-progress', icon: TrendingUp }] : []),
+
+                // 5. सर्वे, ईवीएम व मतदान दिवस
+                ...(can('surveys') ? [{ section: secFieldSurveys, name: lang === 'hi' ? 'जनमत सर्वे' : 'Janmat Survey', path: '/surveys', icon: BarChart3 }] : []),
+                ...getEvmItems(secFieldSurveys),
+                ...(can('poll_day') ? [{ section: secFieldSurveys, name: lang === 'hi' ? 'मतदान वॉर रूम (LIVE)' : 'War Room (LIVE)', path: '/poll-day', icon: Zap }] : []),
+
+                // 6. सेटिंग्स
+                { section: secFieldSettings, name: lang === 'hi' ? 'प्रोफाइल सेटिंग' : 'Profile Settings', path: '/profile', icon: Settings },
+            ];
+        }
+
+        // Generic fallback for WORKER (if no workerType)
+        if (role === 'WORKER') {
+            const secGenVoter = lang === 'hi' ? 'मतदाता आधार' : 'Voter Base';
+            const secGenGround = lang === 'hi' ? 'धरातल व जनसंपर्क' : 'Ground & Field Operations';
+            const secGenTask = lang === 'hi' ? 'कार्य प्रबंधन' : 'Task Management';
+            const secGenProgress = lang === 'hi' ? 'प्रोग्रेस रिपोर्ट' : 'Progress Report';
+            const secGenSurveys = lang === 'hi' ? 'सर्वे, ईवीएम व मतदान दिवस' : 'Surveys, EVM & Poll Day';
+            const secGenSettings = lang === 'hi' ? 'सेटिंग्स' : 'Settings';
+
+            return [
+                // 1. मतदाता
+                ...(can('dashboard') ? [{ section: secGenVoter, name: lang === 'hi' ? 'वालंटियर डैशबोर्ड' : 'Worker Dashboard', path: '/dashboard', icon: LayoutDashboard }] : []),
+                ...(can('voter_management') ? [{ section: secGenVoter, name: lang === 'hi' ? 'मेरे मतदाता' : 'My Voters', path: '/voters', icon: Vote }] : []),
+                ...(can('eci_updates') ? [{ section: secGenVoter, name: lang === 'hi' ? 'चुनाव आयोग अपडेट' : 'ECI Updates', path: '/eci-updates', icon: ShieldCheck }] : []),
+
+                // 2. धरातल व जनसंपर्क
+                ...(can('jansampark') ? [{ section: secGenGround, name: lang === 'hi' ? 'जनसंपर्क' : 'Jansampark', path: '/jansampark', icon: Handshake }] : []),
+                ...(can('events') ? [{ section: secGenGround, name: lang === 'hi' ? 'इवेंट' : 'Events & Meetings', path: '/events', icon: Calendar }] : []),
+                ...(can('issues') ? [{ section: secGenGround, name: lang === 'hi' ? 'समस्या दर्ज करें' : 'Report Issue', path: '/issues', icon: AlertTriangle }] : []),
+
+                // 3. कार्य
+                ...(can('tasks') ? [{ section: secGenTask, name: lang === 'hi' ? 'मेरे कार्य' : 'My Tasks', path: '/worker/tasks', icon: ListTodo }] : []),
+
+                // 4. प्रोग्रेस
+                ...(can('campaign_progress') ? [{ section: secGenProgress, name: lang === 'hi' ? 'ग्राउंड प्रोग्रेस रिपोर्ट' : 'Ground Progress Report', path: '/campaign-progress', icon: TrendingUp }] : []),
+
+                // 5. सर्वे, ईवीएम व मतदान दिवस
+                ...(can('surveys') ? [{ section: secGenSurveys, name: lang === 'hi' ? 'जनमत सर्वे' : 'Janmat Survey', path: '/surveys', icon: BarChart3 }] : []),
+                ...getEvmItems(secGenSurveys),
+                ...(can('poll_day') ? [{ section: secGenSurveys, name: lang === 'hi' ? 'मतदान वॉर रूम (LIVE)' : 'War Room (LIVE)', path: '/poll-day', icon: Zap }] : []),
+
+                // 6. सेटिंग्स
+                { section: secGenSettings, name: lang === 'hi' ? 'प्रोफाइल सेटिंग' : 'Profile Settings', path: '/profile', icon: Settings },
+            ];
+        }
+
+        return [];
+    };
+
+    const searchParams = useSearchParams();
+    const { isSidebarOpen, isSidebarCollapsed: layoutCollapsed, toggleCollapse, toggleSidebar, closeSidebar } = useLayout();
+    const currentMenu = getMenuItems();
+
+    // On mobile, never treat it as collapsed internally (always show branding/text when open)
+    const [isMobile, setIsMobile] = useState(false);
+    useEffect(() => {
+        const checkMobile = () => setIsMobile(window.innerWidth <= 768);
+        checkMobile();
+        window.addEventListener('resize', checkMobile);
+        return () => window.removeEventListener('resize', checkMobile);
+    }, []);
+
+    const isSidebarCollapsed = isMobile ? !isSidebarOpen : layoutCollapsed;
+
+    return (
+        <>
+            {/* Mobile Backdrop */}
+            <div
+                className={`sidebar-backdrop ${isSidebarOpen ? 'visible' : ''}`}
+                onClick={closeSidebar}
+            />
+
+            <div className={`sidebar ${isSidebarOpen ? 'mobile-open' : ''} ${isSidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
+                {/* Collapse Toggle Button (Desktop Only) */}
+                {!isMobile && (
+                    <button
+                        onClick={() => toggleCollapse()}
+                        style={{
+                            position: 'absolute',
+                            right: '-12px',
+                            top: '40px',
+                            width: '24px',
+                            height: '24px',
+                            borderRadius: '50%',
+                            background: 'white',
+                            border: '1px solid #E2E8F0',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                            boxShadow: '0 2px 5px rgba(0,0,0,0.1)',
+                            zIndex: 101,
+                            color: '#64748B'
+                        }}
+                    >
+                        {isSidebarCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
+                    </button>
+                )}
+                {/* Mobile Close Button - Shown when drawer is open */}
+                {isMobile && isSidebarOpen && (
+                    <div style={{ position: 'absolute', top: '16px', right: '16px', zIndex: 10000 }} className="mobile-close-btn">
+                        <button onClick={closeSidebar} style={{ background: 'transparent', border: 'none', color: '#64748B', cursor: 'pointer', padding: '4px' }}>
+                            <X size={24} />
+                        </button>
+                    </div>
+                )}
+                <style jsx>{`
+                    .sidebar-collapsed .mobile-close-btn {
+                        display: none !important;
+                    }
+                    @media (max-width: 768px) {
+                        .sidebar-collapsed .mobile-close-btn { 
+                            display: none !important; 
+                        }
+                    }
+                `}</style>
+
+                <div style={{ padding: isSidebarCollapsed ? '16px 8px' : '20px 16px 0', textAlign: 'center', transition: 'all 0.3s' }}>
+                    {isSidebarCollapsed ? (
+                        <img
+                            src="/brand-icon.png?v=20260901"
+                            alt="VoterAction"
+                            style={{ height: '30px', width: 'auto', objectFit: 'contain' }}
+                        />
+                    ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
+                            <img
+                                src="/brand-icon.png?v=20260901"
+                                alt="VoterAction"
+                                style={{ height: '48px', width: 'auto', objectFit: 'contain' }}
+                            />
+                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1 }}>
+                                <span style={{ fontSize: '19px', fontWeight: '950', letterSpacing: '-0.02em', color: '#0F172A' }}>
+                                    Voter<span style={{ color: '#C2410C' }}>Action</span>
+                                </span>
+                                <span style={{ fontSize: '8px', fontWeight: '800', letterSpacing: '1.5px', color: '#64748B', textTransform: 'uppercase', marginTop: '2px' }}>
+                                    Election Campaign OS
+                                </span>
+                            </div>
+                        </div>
+                    )}
+                </div>
+                {!isSidebarCollapsed && (
+                    <div className="sidebar-brand" style={{ padding: '24px' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+                            <div style={{
+                                width: '80px',
+                                height: '80px',
+                                borderRadius: '24px',
+                                background: '#F1F5F9',
+                                border: '2px solid var(--primary-bg)',
+                                overflow: 'hidden',
+                                marginBottom: '16px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                transition: 'all 0.3s'
+                            }}>
+                                {userImage ? (
+                                    <img src={userImage} alt={userName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                ) : isActuallyGlobal ? (
+                                    <Shield size={40} color="var(--primary-bg)" />
+                                ) : (
+                                    <Users size={40} color="var(--primary-bg)" />
+                                )}
+                            </div>
+                            {role !== 'ADMIN' && role !== 'SUPERADMIN' && partyLogoUrl && (
+                                <div style={{
+                                    width: '36px',
+                                    height: '36px',
+                                    marginTop: '-34px',
+                                    marginLeft: '54px',
+                                    background: 'white',
+                                    borderRadius: '50%',
+                                    padding: '4px',
+                                    boxShadow: '0 4px 6px rgba(0,0,0,0.2)',
+                                    zIndex: 1
+                                }}>
+                                    <img src={partyLogoUrl} alt="Party" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                                </div>
+                            )}
+                            <div className="sidebar-brand-text" style={{ marginTop: (isGlobal || !partyLogoUrl) ? '0' : '12px' }}>
+                                <div style={{ fontSize: '14px', fontWeight: '900', color: '#1E293B', marginBottom: '2px' }} className="sidebar-brand-text">
+                                    {userName}
+                                </div>
+                                <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '800', letterSpacing: '0.05em' }} className="sidebar-brand-text">
+                                    {isGlobal ? 'सिस्टम एडमिन' : (role === 'WORKER' ? (workerType === 'BOOTH_MANAGER' ? 'बूथ इंचार्ज' : (workerType === 'PANNA_PRAMUKH' ? 'पन्ना प्रमुख' : 'कार्यकर्ता')) : 'कैंडिडेट')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                <div className="sidebar-menu" style={{ padding: isSidebarCollapsed ? '0 8px' : '0 16px' }}>
+                    {currentMenu.map((item, index) => {
+                        const Icon = item.icon as any;
+                        const prevSection = index > 0 ? currentMenu[index - 1]?.section : null;
+                        const isNewSection = !!item.section && item.section !== prevSection;
+
+                        // Better Active Logic:
+                        // 1. If item has query params, check both pathname and search params
+                        // 2. Otherwise just check pathname startsWith
+                        let isActive = false;
+                        if (item.path.includes('?')) {
+                            const [p, q] = item.path.split('?');
+                            const params = new URLSearchParams(q);
+                            const filterParam = params.get('filter');
+                            isActive = pathname === p && searchParams.get('filter') === filterParam;
+                        } else {
+                            // Categorized active logic for Candidates vs General Users
+                            if (item.path === '/admin/candidates') {
+                                isActive = pathname.startsWith('/admin/candidates') ||
+                                    (pathname === '/admin/users' && !!searchParams.get('assembly'));
+                            } else if (item.path === '/admin/users') {
+                                isActive = pathname === '/admin/users' && !searchParams.get('assembly');
+                            } else if (item.path === '/admin') {
+                                isActive = pathname === '/admin';
+                            } else if (item.path === '/dashboard') {
+                                isActive = pathname === '/dashboard';
+                            } else {
+                                // For others, check if it's the exact path or a subpath
+                                // For /voters, ensure no filter param is present if the item doesn't have one
+                                const isBasePath = pathname === item.path;
+                                const isSubPath = item.path !== '/' && pathname.startsWith(item.path + '/');
+                                if (item.path === '/voters') {
+                                    isActive = isBasePath && !searchParams.get('filter');
+                                } else {
+                                    isActive = isBasePath || isSubPath;
+                                }
+                            }
+                        }
+
+                        return (
+                            <React.Fragment key={`${item.path}-${item.name}`}>
+                                {isNewSection && (
+                                    <>
+                                        {isSidebarCollapsed ? (
+                                            index !== 0 && (
+                                                <div
+                                                    style={{
+                                                        height: '1px',
+                                                        background: '#E2E8F0',
+                                                        margin: '10px 4px',
+                                                    }}
+                                                />
+                                            )
+                                        ) : (
+                                            <div
+                                                style={{
+                                                    fontSize: '11px',
+                                                    fontWeight: '800',
+                                                    color: '#64748B',
+                                                    textTransform: 'uppercase',
+                                                    letterSpacing: '0.04em',
+                                                    padding: index === 0 ? '6px 12px 6px' : '16px 12px 6px',
+                                                    userSelect: 'none',
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    gap: '6px'
+                                                }}
+                                            >
+                                                <span>{item.section}</span>
+                                            </div>
+                                        )}
+                                    </>
+                                )}
+                                <Link
+                                    href={item.path}
+                                    className={`menu-item ${isActive ? 'active' : ''}`}
+                                    title={isSidebarCollapsed ? item.name : ''}
+                                    onClick={() => {
+                                        if (isMobile) {
+                                            closeSidebar();
+                                        }
+                                    }}
+                                >
+                                    <Icon size={20} className="menu-icon" />
+                                    <span>{item.name}</span>
+                                </Link>
+                            </React.Fragment>
+                        );
+                    })}
+                </div>
+
+                {/* Footer Controls (View Switcher & Language) */}
+                {!isSidebarCollapsed && (
+                    <div style={{ padding: '16px', borderTop: '1px solid #E2E8F0', marginTop: 'auto' }}>
+                        {/* Language Toggle */}
+                        <div style={{ display: 'flex', marginBottom: '16px', justifyContent: 'center' }}>
+                            <div style={{ display: 'flex', background: '#F1F5F9', padding: '4px', borderRadius: '10px' }}>
+                                <button
+                                    suppressHydrationWarning
+                                    onClick={() => {
+                                        localStorage.setItem('app_lang', 'hi');
+                                        setLang('hi');
+                                        window.location.reload();
+                                    }}
+                                    style={{
+                                        padding: '6px 16px',
+                                        fontSize: '12px',
+                                        fontWeight: '800',
+                                        borderRadius: '8px',
+                                        border: 'none',
+                                        cursor: 'pointer',
+                                        background: (mounted && lang !== 'en') ? 'white' : 'transparent',
+                                        color: (mounted && lang !== 'en') ? '#1E293B' : '#64748B',
+                                        boxShadow: (mounted && lang !== 'en') ? '0 1px 2px rgba(0,0,0,0.1)' : 'none'
+                                    }}
+                                >हिंदी</button>
+                                <button
+                                    suppressHydrationWarning
+                                    onClick={() => {
+                                        localStorage.setItem('app_lang', 'en');
+                                        setLang('en');
+                                        window.location.reload();
+                                    }}
+                                    style={{
+                                        padding: '6px 16px',
+                                        fontSize: '12px',
+                                        fontWeight: '800',
+                                        borderRadius: '8px',
+                                        border: 'none',
+                                        cursor: 'pointer',
+                                        background: (mounted && lang === 'en') ? 'white' : 'transparent',
+                                        color: (mounted && lang === 'en') ? '#1E293B' : '#64748B',
+                                        boxShadow: (mounted && lang === 'en') ? '0 1px 2px rgba(0,0,0,0.1)' : 'none'
+                                    }}
+                                >English</button>
+                            </div>
+                        </div>
+
+                        {/* View Switching UI removed as it is now in a global floating button for Super Admins */}
+                    </div>
+                )}
+            </div >
+        </>
+    );
+};
+
+
+export default Sidebar;
