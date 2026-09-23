@@ -26,7 +26,7 @@ interface SidebarProps {
     isWorker?: boolean;
 }
 
-const Sidebar = ({ candidateName, candidateImageUrl, partyLogoUrl, realUserName, realUserImage, isWorker }: SidebarProps) => {
+const Sidebar = ({ candidateName, candidateImageUrl, partyLogoUrl, partyThemeColor, realUserName, realUserImage, isWorker }: SidebarProps) => {
     const pathname = usePathname();
     const { data: session }: any = useSession();
     const { effectiveRole, effectiveWorkerType, simulationPersona, setEffectiveRole } = useView();
@@ -194,35 +194,35 @@ const Sidebar = ({ candidateName, candidateImageUrl, partyLogoUrl, realUserName,
             const secBoothTeam = lang === 'hi' ? 'संगठन व कार्य' : 'Team & Task Management';
             const secBoothProgress = lang === 'hi' ? 'प्रचार व प्रोग्रेस' : 'Campaign & Progress';
             const secBoothSurveys = lang === 'hi' ? 'सर्वे, ईवीएम व मतदान दिवस' : 'Surveys, EVM & Poll Day';
-            const secBoothSettings = lang === 'hi' ? 'सेटिंग्स' : 'Settings';
+            const secBoothSettings = lang === 'hi' ? 'खर्च, एडमिन संपर्क व सेटिंग्स' : 'Settings';
 
             return [
                 // 1. मतदाता व बूथ
-                ...(can('dashboard') ? [{ section: secBoothVoter, name: lang === 'hi' ? 'बूथ डैशबोर्ड' : 'Booth Dashboard', path: '/dashboard', icon: LayoutDashboard }] : []),
-                ...(can('voter_management') ? [{ section: secBoothVoter, name: lang === 'hi' ? 'मेरे मतदाता' : 'My Voters', path: '/voters', icon: Vote }] : []),
-                ...(can('eci_updates') ? [{ section: secBoothVoter, name: lang === 'hi' ? 'चुनाव आयोग अपडेट' : 'ECI Updates', path: '/eci-updates', icon: ShieldCheck }] : []),
-                ...(can('booth_management') ? [{ section: secBoothVoter, name: lang === 'hi' ? 'बूथ प्रबंधन' : 'Booth Management', path: '/booths', icon: Tent }] : []),
+                ...(can('dashboard') ? [{ section: secBoothVoter, name: lang === 'hi' ? 'डैशबोर्ड' : 'Dashboard', path: '/dashboard', icon: LayoutDashboard }] : []),
+                ...(can('voter_management') ? [{ section: secBoothVoter, name: lang === 'hi' ? 'मतदाता' : 'My Voters', path: '/voters', icon: Vote }] : []),
+                ...(can('eci_updates') ? [{ section: secBoothVoter, name: lang === 'hi' ? 'ECI अपडेट' : 'ECI Updates', path: '/eci-updates', icon: ShieldCheck }] : []),
+                ...(can('booth_management') ? [{ section: secBoothVoter, name: lang === 'hi' ? 'बूथ' : 'Booth Management', path: '/booths', icon: Tent }] : []),
                 ...(can('village_ward') || can('booth_management') ? [{ section: secBoothVoter, name: lang === 'hi' ? 'गांव/वार्ड' : 'Villages/Wards', path: '/village-ward', icon: MapPin }] : []),
 
                 // 2. धरातल व जनसंपर्क
                 ...(can('jansampark') ? [{ section: secBoothGround, name: lang === 'hi' ? 'जनसंपर्क' : 'Jansampark', path: '/jansampark', icon: Handshake }] : []),
                 ...(can('events') ? [{ section: secBoothGround, name: lang === 'hi' ? 'इवेंट' : 'Events & Meetings', path: '/events', icon: Calendar }] : []),
-                ...(can('issues') ? [{ section: secBoothGround, name: lang === 'hi' ? 'समस्या रिपोर्ट' : 'Report Issue', path: '/issues', icon: AlertTriangle }] : []),
+                ...(can('issues') ? [{ section: secBoothGround, name: lang === 'hi' ? 'समस्याएं' : 'Issues', path: '/issues', icon: AlertTriangle }] : []),
 
                 // 3. संगठन व कार्य
-                ...(can('worker_management') ? [{ section: secBoothTeam, name: lang === 'hi' ? 'बूथ वालंटियर्स' : 'Booth Workers', path: '/workers', icon: Users }] : []),
-                ...(can('tasks') ? [{ section: secBoothTeam, name: lang === 'hi' ? 'मेरे कार्य' : 'My Tasks', path: '/worker/tasks', icon: ListTodo }] : []),
+                ...(can('worker_management') ? [{ section: secBoothTeam, name: lang === 'hi' ? 'टीम' : 'Team', path: '/workers', icon: Users }] : []),
+                ...(can('tasks') ? [{ section: secBoothTeam, name: lang === 'hi' ? 'कार्य' : 'Tasks', path: '/worker/tasks', icon: ListTodo }] : []),
 
                 // 4. प्रोग्रेस
-                ...(can('campaign_progress') ? [{ section: secBoothProgress, name: lang === 'hi' ? 'बूथ प्रोग्रेस रिपोर्ट' : 'Booth Progress Report', path: '/campaign-progress', icon: TrendingUp }] : []),
+                ...(can('campaign_progress') ? [{ section: secBoothProgress, name: lang === 'hi' ? 'कैंपेन प्रोग्रेस' : 'Campaign Progress', path: '/campaign-progress', icon: TrendingUp }] : []),
 
                 // 5. सर्वे, ईवीएम व मतदान दिवस
                 ...(can('surveys') ? [{ section: secBoothSurveys, name: lang === 'hi' ? 'जनमत सर्वे' : 'Janmat Survey', path: '/surveys', icon: BarChart3 }] : []),
                 ...getEvmItems(secBoothSurveys),
-                ...(can('poll_day') ? [{ section: secBoothSurveys, name: lang === 'hi' ? 'मतदान वॉर रूम (LIVE)' : 'War Room (LIVE)', path: '/poll-day', icon: Zap }] : []),
+                ...(can('poll_day') ? [{ section: secBoothSurveys, name: lang === 'hi' ? 'वॉर रूम (LIVE)' : 'War Room (LIVE)', path: '/poll-day', icon: Zap }] : []),
 
                 // 6. सेटिंग्स
-                { section: secBoothSettings, name: lang === 'hi' ? 'प्रोफाइल सेटिंग' : 'Profile Settings', path: '/profile', icon: Settings },
+                { section: secBoothSettings, name: lang === 'hi' ? 'सेटिंग' : 'Settings', path: '/profile', icon: Settings },
             ];
         }
 
@@ -405,91 +405,147 @@ const Sidebar = ({ candidateName, candidateImageUrl, partyLogoUrl, realUserName,
                     }
                 `}</style>
 
-                <div style={{ padding: isSidebarCollapsed ? '16px 8px' : '20px 16px 0', textAlign: 'center', transition: 'all 0.3s' }}>
-                    {isSidebarCollapsed ? (
-                        <img
-                            src="/brand-icon.png?v=20260901"
-                            alt="VoterAction"
-                            style={{ height: '30px', width: 'auto', objectFit: 'contain' }}
-                        />
-                    ) : (
-                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-                            <img
-                                src="/brand-icon.png?v=20260901"
-                                alt="VoterAction"
-                                style={{ height: '48px', width: 'auto', objectFit: 'contain' }}
-                            />
-                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1 }}>
-                                <span style={{ fontSize: '19px', fontWeight: '950', letterSpacing: '-0.02em', color: '#0F172A' }}>
-                                    Voter<span style={{ color: '#C2410C' }}>Action</span>
-                                </span>
-                                <span style={{ fontSize: '8px', fontWeight: '800', letterSpacing: '1.5px', color: '#64748B', textTransform: 'uppercase', marginTop: '2px' }}>
-                                    Election Campaign OS
-                                </span>
-                            </div>
-                        </div>
-                    )}
-                </div>
-                {!isSidebarCollapsed && (
-                    <div className="sidebar-brand" style={{ padding: '24px' }}>
-                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+                {/* Clean Header Area with Candidate Photo & Party Branding */}
+                {isSidebarCollapsed ? (
+                    <div style={{ padding: '16px 0 12px', display: 'flex', justifyContent: 'center' }}>
+                        <div style={{
+                            position: 'relative',
+                            width: '42px',
+                            height: '42px',
+                            borderRadius: '12px',
+                            background: '#FEF2F2',
+                            border: `1.5px solid ${partyThemeColor || '#FCA5A5'}`,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            boxShadow: `0 4px 10px ${(partyThemeColor || '#DC2626')}26`
+                        }}>
+                            {userImage ? (
+                                <img
+                                    src={userImage}
+                                    alt={userName}
+                                    style={{
+                                        width: '100%',
+                                        height: '100%',
+                                        borderRadius: '10px',
+                                        objectFit: 'cover'
+                                    }}
+                                />
+                            ) : (
+                                <User size={22} color={partyThemeColor || '#EF4444'} strokeWidth={2} />
+                            )}
+                            {/* SP Green Dot */}
                             <div style={{
-                                width: '80px',
-                                height: '80px',
-                                borderRadius: '24px',
-                                background: '#F1F5F9',
-                                border: '2px solid var(--primary-bg)',
-                                overflow: 'hidden',
-                                marginBottom: '16px',
+                                position: 'absolute',
+                                bottom: '-2px',
+                                right: '-2px',
+                                width: '10px',
+                                height: '10px',
+                                borderRadius: '50%',
+                                background: '#16A34A',
+                                border: '2px solid white',
+                                boxShadow: '0 1px 3px rgba(0,0,0,0.2)'
+                            }} />
+                        </div>
+                    </div>
+                ) : (
+                    <div style={{
+                        padding: '16px 14px 14px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        borderBottom: '1px solid rgba(226, 232, 240, 0.8)',
+                        marginBottom: '8px'
+                    }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                            <div style={{
+                                position: 'relative',
+                                width: '42px',
+                                height: '42px',
+                                borderRadius: '12px',
+                                background: '#FEF2F2',
+                                border: `1.5px solid ${partyThemeColor || '#FCA5A5'}`,
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                transition: 'all 0.3s'
+                                flexShrink: 0,
+                                boxShadow: `0 4px 10px ${(partyThemeColor || '#DC2626')}26`
                             }}>
                                 {userImage ? (
-                                    <img src={userImage} alt={userName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                                ) : isActuallyGlobal ? (
-                                    <Shield size={40} color="var(--primary-bg)" />
+                                    <img
+                                        src={userImage}
+                                        alt={userName}
+                                        style={{
+                                            width: '100%',
+                                            height: '100%',
+                                            borderRadius: '10px',
+                                            objectFit: 'cover'
+                                        }}
+                                    />
                                 ) : (
-                                    <Users size={40} color="var(--primary-bg)" />
+                                    <User size={22} color={partyThemeColor || '#EF4444'} strokeWidth={2} />
                                 )}
-                            </div>
-                            {role !== 'ADMIN' && role !== 'SUPERADMIN' && partyLogoUrl && (
+                                {/* SP Green Dot */}
                                 <div style={{
-                                    width: '36px',
-                                    height: '36px',
-                                    marginTop: '-34px',
-                                    marginLeft: '54px',
-                                    background: 'white',
+                                    position: 'absolute',
+                                    bottom: '-2px',
+                                    right: '-2px',
+                                    width: '10px',
+                                    height: '10px',
                                     borderRadius: '50%',
-                                    padding: '4px',
-                                    boxShadow: '0 4px 6px rgba(0,0,0,0.2)',
-                                    zIndex: 1
+                                    background: '#16A34A',
+                                    border: '2px solid white',
+                                    boxShadow: '0 1px 3px rgba(0,0,0,0.2)'
+                                }} />
+                            </div>
+                            <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                                <span style={{
+                                    fontSize: '14px',
+                                    fontWeight: '850',
+                                    color: '#0F172A',
+                                    letterSpacing: '-0.02em',
+                                    lineHeight: 1.2,
+                                    whiteSpace: 'nowrap',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis'
                                 }}>
-                                    <img src={partyLogoUrl} alt="Party" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-                                </div>
-                            )}
-                            <div className="sidebar-brand-text" style={{ marginTop: (isGlobal || !partyLogoUrl) ? '0' : '12px' }}>
-                                <div style={{ fontSize: '14px', fontWeight: '900', color: '#1E293B', marginBottom: '2px' }} className="sidebar-brand-text">
-                                    {userName}
-                                </div>
-                                <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '800', letterSpacing: '0.05em' }} className="sidebar-brand-text">
-                                    {isGlobal ? 'सिस्टम एडमिन' : (role === 'WORKER' ? (workerType === 'BOOTH_MANAGER' ? 'बूथ इंचार्ज' : (workerType === 'PANNA_PRAMUKH' ? 'पन्ना प्रमुख' : 'कार्यकर्ता')) : 'कैंडिडेट')}
-                                </div>
+                                    {userName || 'राहुल कुमार वर्मा'}
+                                </span>
+                                <span style={{
+                                    fontSize: '11px',
+                                    fontWeight: '700',
+                                    color: partyThemeColor || '#EF4444',
+                                    marginTop: '2px',
+                                    whiteSpace: 'nowrap',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis'
+                                }}>
+                                    {isGlobal ? 'सिस्टम एडमिन' : (role === 'WORKER' ? (workerType === 'POLLING_STATION_INCHARGE' ? 'पोलिंग स्टेशन प्रभारी' : (workerType === 'BOOTH_MANAGER' ? 'बूथ इंचार्ज' : (workerType === 'PANNA_PRAMUKH' ? 'पन्ना प्रमुख' : 'कार्यकर्ता'))) : 'कैंडिडेट')}
+                                </span>
                             </div>
                         </div>
+                        <span style={{
+                            fontSize: '10px',
+                            fontWeight: '800',
+                            color: '#EA580C',
+                            background: '#FFF7ED',
+                            border: '1px solid #FED7AA',
+                            padding: '2px 8px',
+                            borderRadius: '9999px',
+                            flexShrink: 0
+                        }}>
+                            डेमो
+                        </span>
                     </div>
                 )}
 
-                <div className="sidebar-menu" style={{ padding: isSidebarCollapsed ? '0 8px' : '0 16px' }}>
+                <div className="sidebar-menu" style={{ padding: isSidebarCollapsed ? '4px 6px' : '6px 10px' }}>
                     {currentMenu.map((item, index) => {
                         const Icon = item.icon as any;
                         const prevSection = index > 0 ? currentMenu[index - 1]?.section : null;
                         const isNewSection = !!item.section && item.section !== prevSection;
 
                         // Better Active Logic:
-                        // 1. If item has query params, check both pathname and search params
-                        // 2. Otherwise just check pathname startsWith
                         let isActive = false;
                         if (item.path.includes('?')) {
                             const [p, q] = item.path.split('?');
@@ -497,7 +553,6 @@ const Sidebar = ({ candidateName, candidateImageUrl, partyLogoUrl, realUserName,
                             const filterParam = params.get('filter');
                             isActive = pathname === p && searchParams.get('filter') === filterParam;
                         } else {
-                            // Categorized active logic for Candidates vs General Users
                             if (item.path === '/admin/candidates') {
                                 isActive = pathname.startsWith('/admin/candidates') ||
                                     (pathname === '/admin/users' && !!searchParams.get('assembly'));
@@ -508,8 +563,6 @@ const Sidebar = ({ candidateName, candidateImageUrl, partyLogoUrl, realUserName,
                             } else if (item.path === '/dashboard') {
                                 isActive = pathname === '/dashboard';
                             } else {
-                                // For others, check if it's the exact path or a subpath
-                                // For /voters, ensure no filter param is present if the item doesn't have one
                                 const isBasePath = pathname === item.path;
                                 const isSubPath = item.path !== '/' && pathname.startsWith(item.path + '/');
                                 if (item.path === '/voters') {
@@ -520,6 +573,8 @@ const Sidebar = ({ candidateName, candidateImageUrl, partyLogoUrl, realUserName,
                             }
                         }
 
+                        const activePartyColor = partyThemeColor || '#EF4444';
+
                         return (
                             <React.Fragment key={`${item.path}-${item.name}`}>
                                 {isNewSection && (
@@ -529,24 +584,24 @@ const Sidebar = ({ candidateName, candidateImageUrl, partyLogoUrl, realUserName,
                                                 <div
                                                     style={{
                                                         height: '1px',
-                                                        background: '#E2E8F0',
-                                                        margin: '10px 4px',
+                                                        background: 'rgba(226, 232, 240, 0.8)',
+                                                        margin: '8px 6px',
                                                     }}
                                                 />
                                             )
                                         ) : (
                                             <div
                                                 style={{
-                                                    fontSize: '11px',
+                                                    fontSize: '10.5px',
                                                     fontWeight: '800',
-                                                    color: '#64748B',
+                                                    color: '#94A3B8',
                                                     textTransform: 'uppercase',
-                                                    letterSpacing: '0.04em',
-                                                    padding: index === 0 ? '6px 12px 6px' : '16px 12px 6px',
+                                                    letterSpacing: '0.05em',
+                                                    padding: index === 0 ? '4px 10px 4px' : '14px 10px 4px',
                                                     userSelect: 'none',
                                                     display: 'flex',
                                                     alignItems: 'center',
-                                                    gap: '6px'
+                                                    justifyContent: 'space-between'
                                                 }}
                                             >
                                                 <span>{item.section}</span>
@@ -563,9 +618,60 @@ const Sidebar = ({ candidateName, candidateImageUrl, partyLogoUrl, realUserName,
                                             closeSidebar();
                                         }
                                     }}
+                                    style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: isSidebarCollapsed ? '0' : '11px',
+                                        justifyContent: isSidebarCollapsed ? 'center' : 'flex-start',
+                                        padding: isSidebarCollapsed ? '3px 0' : '9px 12px',
+                                        borderRadius: isSidebarCollapsed ? '9999px' : '12px',
+                                        textDecoration: 'none',
+                                        transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                                        background: !isSidebarCollapsed && isActive ? activePartyColor : 'transparent',
+                                        boxShadow: !isSidebarCollapsed && isActive ? `0 4px 14px ${activePartyColor}40` : 'none',
+                                    }}
                                 >
-                                    <Icon size={20} className="menu-icon" />
-                                    <span>{item.name}</span>
+                                    {isSidebarCollapsed ? (
+                                        <div
+                                            style={{
+                                                width: '42px',
+                                                height: '42px',
+                                                borderRadius: '9999px',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                background: isActive ? activePartyColor : 'transparent',
+                                                color: isActive ? '#FFFFFF' : '#64748B',
+                                                boxShadow: isActive ? '0 0 0 2.5px #16A34A, 0 4px 12px rgba(220, 38, 38, 0.4)' : 'none',
+                                                transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                                            }}
+                                        >
+                                            <Icon size={19} strokeWidth={isActive ? 2.2 : 1.8} color={isActive ? '#FFFFFF' : '#64748B'} />
+                                        </div>
+                                    ) : (
+                                        <>
+                                            <Icon
+                                                size={18}
+                                                strokeWidth={isActive ? 2.2 : 1.8}
+                                                style={{
+                                                    color: isActive ? '#FFFFFF' : '#64748B',
+                                                    flexShrink: 0,
+                                                    transition: 'color 0.2s'
+                                                }}
+                                            />
+                                            <span style={{
+                                                fontSize: '13.5px',
+                                                fontWeight: isActive ? '800' : '600',
+                                                color: isActive ? '#FFFFFF' : '#334155',
+                                                letterSpacing: '-0.01em',
+                                                whiteSpace: 'nowrap',
+                                                overflow: 'hidden',
+                                                textOverflow: 'ellipsis'
+                                            }}>
+                                                {item.name}
+                                            </span>
+                                        </>
+                                    )}
                                 </Link>
                             </React.Fragment>
                         );
