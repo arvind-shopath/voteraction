@@ -6,12 +6,21 @@ import { useSession } from '@/hooks/useSafeSession';
 import { useRouter } from 'next/navigation';
 import { useView } from '@/context/ViewContext';
 import { getAssemblies, getUsers } from '@/app/actions/admin';
-import BoothDashboardView from './BoothDashboardView';
-import PannaDashboardView from './PannaDashboardView';
-import CandidateDashboardView from './CandidateDashboardView';
-import SocialDashboardView from './SocialDashboardView';
-
+import dynamic from 'next/dynamic';
 import AppLoadingScreen from '@/components/AppLoadingScreen';
+
+const BoothDashboardView = dynamic(() => import('./BoothDashboardView'), {
+  loading: () => <AppLoadingScreen text="डैशबोर्ड लोड हो रहा है..." />
+});
+const PannaDashboardView = dynamic(() => import('./PannaDashboardView'), {
+  loading: () => <AppLoadingScreen text="डैशबोर्ड लोड हो रहा है..." />
+});
+const CandidateDashboardView = dynamic(() => import('./CandidateDashboardView'), {
+  loading: () => <AppLoadingScreen text="डैशबोर्ड लोड हो रहा है..." />
+});
+const SocialDashboardView = dynamic(() => import('./SocialDashboardView'), {
+  loading: () => <AppLoadingScreen text="डैशबोर्ड लोड हो रहा है..." />
+});
 
 // ─── Helper: Get assemblyId from every possible source ───
 function resolveAssemblyId(currentUser: any): number | null {

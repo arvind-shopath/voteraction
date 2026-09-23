@@ -11,19 +11,29 @@ export default function GlobalError({
 }) {
     useEffect(() => {
         if (typeof window !== 'undefined') {
+            const errorMsg = (error?.message || '').toLowerCase();
+            const errorStack = (error?.stack || '').toLowerCase();
             const isChunkOrActionError =
                 error?.name === 'ChunkLoadError' ||
-                error?.message?.includes('Failed to load chunk') ||
-                error?.message?.includes('Loading chunk') ||
-                error?.message?.includes('Cannot find module') ||
-                error?.message?.includes('Server Action');
+                errorMsg.includes('failed to load chunk') ||
+                errorMsg.includes('loading chunk') ||
+                errorMsg.includes('cannot find module') ||
+                errorMsg.includes('server action') ||
+                errorMsg.includes('module factory is not available') ||
+                errorMsg.includes('deleted in an hmr update') ||
+                errorMsg.includes('was instantiated because it was required') ||
+                errorMsg.includes('could not find factory') ||
+                errorStack.includes('hmr') ||
+                error?.digest?.includes('HMR');
 
             if (isChunkOrActionError) {
                 const lastReload = Number(sessionStorage.getItem('va_global_reload_ts') || 0);
                 const now = Date.now();
-                if (now - lastReload > 10000) {
+                if (now - lastReload > 4000) {
                     sessionStorage.setItem('va_global_reload_ts', String(now));
-                    window.location.reload();
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('_r', String(now));
+                    window.location.replace(url.toString());
                 }
             }
         }
@@ -31,7 +41,9 @@ export default function GlobalError({
 
     const handleReload = () => {
         if (typeof window !== 'undefined') {
-            window.location.reload();
+            const url = new URL(window.location.href);
+            url.searchParams.set('_r', String(Date.now()));
+            window.location.replace(url.toString());
         } else {
             reset();
         }

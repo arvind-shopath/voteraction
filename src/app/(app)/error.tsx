@@ -14,20 +14,31 @@ export default function AppErrorBoundary({
     useEffect(() => {
         console.error('App Layout Caught Client Error:', error);
 
-        // If it's a chunk or server action deployment mismatch error, reload to fetch latest assets
-        const isDeployMismatch =
+        // Comprehensive detection of HMR invalidation, chunk mismatches, and stale server action hashes
+        const errorMsg = (error?.message || '').toLowerCase();
+        const errorStack = (error?.stack || '').toLowerCase();
+        const isDeployOrHmrMismatch =
             error?.name === 'ChunkLoadError' ||
-            error?.message?.includes('Failed to load chunk') ||
-            error?.message?.includes('Loading chunk') ||
-            error?.message?.includes('Cannot find module') ||
-            error?.message?.includes('Server Action');
+            errorMsg.includes('failed to load chunk') ||
+            errorMsg.includes('loading chunk') ||
+            errorMsg.includes('cannot find module') ||
+            errorMsg.includes('server action') ||
+            errorMsg.includes('module factory is not available') ||
+            errorMsg.includes('deleted in an hmr update') ||
+            errorMsg.includes('was instantiated because it was required') ||
+            errorMsg.includes('could not find factory') ||
+            errorStack.includes('hmr') ||
+            error?.digest?.includes('HMR');
 
-        if (isDeployMismatch && typeof window !== 'undefined') {
+        if (isDeployOrHmrMismatch && typeof window !== 'undefined') {
             const lastReload = Number(sessionStorage.getItem('va_app_chunk_reload_ts') || 0);
             const now = Date.now();
-            if (now - lastReload > 30000) {
+            if (now - lastReload > 4000) {
                 sessionStorage.setItem('va_app_chunk_reload_ts', String(now));
-                window.location.reload();
+                // Force cache-busted reload to grab latest compilation chunks from server
+                const url = new URL(window.location.href);
+                url.searchParams.set('_r', String(now));
+                window.location.replace(url.toString());
             }
         }
     }, [error, reset]);
@@ -35,7 +46,9 @@ export default function AppErrorBoundary({
     const handleRetry = () => {
         setRetrying(true);
         if (typeof window !== 'undefined') {
-            window.location.reload();
+            const url = new URL(window.location.href);
+            url.searchParams.set('_r', String(Date.now()));
+            window.location.replace(url.toString());
         } else {
             reset();
         }
@@ -80,9 +93,29 @@ export default function AppErrorBoundary({
                     डैशबोर्ड लोड करने में समस्या आई
                 </h2>
 
-                <p style={{ fontSize: '13px', color: '#64748B', lineHeight: '1.5', margin: '0 0 20px' }}>
+                <p style={{ fontSize: '13px', color: '#64748B', lineHeight: '1.5', margin: '0 0 14px' }}>
                     नया अपडेट डिप्लॉय होने या नेटवर्क कनेक्शन के कारण पेज को नवीनतम डेटा के साथ दोबारा लोड करने की आवश्यकता है।
                 </p>
+
+                {error && (
+                    <div style={{
+                        background: '#FEF2F2',
+                        border: '1px solid #FECACA',
+                        borderRadius: '10px',
+                        padding: '10px 14px',
+                        marginBottom: '18px',
+                        fontSize: '12px',
+                        color: '#991B1B',
+                        fontFamily: 'monospace',
+                        textAlign: 'left',
+                        wordBreak: 'break-word',
+                        maxHeight: '140px',
+                        overflowY: 'auto'
+                    }}>
+                        <strong>Error:</strong> {error?.message || String(error)}
+                        {error?.digest && <div style={{ fontSize: '10px', opacity: 0.7, marginTop: '4px' }}>Digest: {error.digest}</div>}
+                    </div>
+                )}
 
                 <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
                     <button
