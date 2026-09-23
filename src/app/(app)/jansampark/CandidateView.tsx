@@ -224,7 +224,7 @@ export default function CandidateJansamparkView({ assemblyId }: { assemblyId: nu
     }).length;
 
     return (
-        <div style={{ marginBottom: '80px', animation: 'fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1)' }}>
+        <div style={{ marginBottom: '80px' }}>
             {/* Header Area */}
             <div style={{ marginBottom: isMobile ? '20px' : '32px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: isMobile ? 'stretch' : 'center', flexDirection: isMobile ? 'column' : 'row', marginBottom: isMobile ? '20px' : '28px', flexWrap: 'wrap', gap: '16px' }}>
@@ -608,21 +608,37 @@ function CreateRouteModal({ onClose, assemblyId, onSuccess, villageCoverage }: a
     };
 
     return (
-        <div
-            className="liquid-glass-backdrop"
-            onClick={(e) => {
-                if (e.target === e.currentTarget) onClose();
-            }}
-        >
+        <Portal>
             <div
-                className="liquid-glass-shell"
-                style={{ width: '100%', maxWidth: '660px' }}
-                onClick={(e) => e.stopPropagation()}
+                className="liquid-glass-backdrop"
+                style={{
+                    position: 'fixed',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    width: '100vw',
+                    height: '100vh',
+                    zIndex: 999999,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '16px',
+                    boxSizing: 'border-box'
+                }}
+                onClick={(e) => {
+                    if (e.target === e.currentTarget) onClose();
+                }}
             >
                 <div
-                    className="liquid-glass-modal"
-                    style={{ maxHeight: '88vh' }}
+                    className="liquid-glass-shell"
+                    style={{ width: '100%', maxWidth: '660px', margin: 'auto' }}
+                    onClick={(e) => e.stopPropagation()}
                 >
+                    <div
+                        className="liquid-glass-modal"
+                        style={{ maxHeight: '88vh' }}
+                    >
                     {/* Modal Header */}
                     <div style={{
                         padding: '18px 24px',
@@ -946,6 +962,7 @@ function CreateRouteModal({ onClose, assemblyId, onSuccess, villageCoverage }: a
                 </div>
             </div>
         </div>
+    </Portal>
     );
 }
 
@@ -954,17 +971,33 @@ function StatusEditModal({ visit, onClose, onSave }: any) {
     const [notes, setNotes] = useState(visit.notes || '');
 
     return (
-        <div
-            className="liquid-glass-backdrop"
-            onClick={(e) => {
-                if (e.target === e.currentTarget) onClose();
-            }}
-        >
+        <Portal>
             <div
-                className="liquid-glass-shell"
-                style={{ width: '100%', maxWidth: '520px' }}
-                onClick={(e) => e.stopPropagation()}
+                className="liquid-glass-backdrop"
+                style={{
+                    position: 'fixed',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    width: '100vw',
+                    height: '100vh',
+                    zIndex: 999999,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '16px',
+                    boxSizing: 'border-box'
+                }}
+                onClick={(e) => {
+                    if (e.target === e.currentTarget) onClose();
+                }}
             >
+                <div
+                    className="liquid-glass-shell"
+                    style={{ width: '100%', maxWidth: '520px', margin: 'auto' }}
+                    onClick={(e) => e.stopPropagation()}
+                >
                 <div className="liquid-glass-modal">
                     {/* Header */}
                     <div style={{
@@ -1120,6 +1153,7 @@ function StatusEditModal({ visit, onClose, onSave }: any) {
                 </div>
             </div>
         </div>
+    </Portal>
     );
 }
 

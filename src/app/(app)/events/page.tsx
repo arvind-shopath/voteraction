@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSession } from '@/hooks/useSafeSession';
 import { useView } from '@/context/ViewContext';
-import { Calendar, Clock, CheckCircle2, Users, List, Plus, MapPin, Search, Filter, X, ChevronDown, AlertCircle, Edit2, Trash2, UserCheck, Tag } from 'lucide-react';
+import { Calendar, Clock, CheckCircle2, Users, List, Plus, MapPin, Search, Filter, X, ChevronDown, AlertCircle, Edit2, Trash2, UserCheck, Tag, Loader2 } from 'lucide-react';
 import ClayFilterCard from '@/components/common/ClayFilterCard';
 import { getEvents, createEvent, updateEvent, deleteEvent, recordEventAttendance } from '@/app/actions/events';
 import { getWorkersInAssembly } from '@/app/actions/worker';
@@ -1584,32 +1584,57 @@ export default function EventsPage() {
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                padding: '18px 24px',
+                padding: isMobile ? '16px 18px' : '18px 24px',
                 borderBottom: '1px solid #E2E8F0',
-                background: '#FFFFFF',
+                background: 'linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%)',
                 flexShrink: 0,
               }}
             >
-              <h2 style={{ fontSize: '18px', fontWeight: 900, color: '#0F172A', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span>📅</span> नया इवेंट व सभा बनाएं
-              </h2>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div
+                  style={{
+                    width: '40px',
+                    height: '40px',
+                    borderRadius: '12px',
+                    background: 'linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: 'white',
+                    boxShadow: '0 6px 14px -2px rgba(37, 99, 235, 0.4), inset 0 1.5px 1.5px rgba(255, 255, 255, 0.6)',
+                    flexShrink: 0,
+                  }}
+                >
+                  <Calendar size={20} strokeWidth={2.4} />
+                </div>
+                <div>
+                  <h2 style={{ fontSize: isMobile ? '16px' : '18px', fontWeight: 950, color: '#0F172A', margin: 0, letterSpacing: '-0.02em' }}>
+                    नया इवेंट व सभा बनाएं
+                  </h2>
+                  <p style={{ margin: '2px 0 0 0', fontSize: '11.5px', color: '#64748B', fontWeight: 700 }}>
+                    कार्यक्रम विवरण, समय एवं लक्षित कार्यकर्ता तय करें
+                  </p>
+                </div>
+              </div>
               <button
                 type="button"
                 onClick={() => setShowCreateModal(false)}
                 style={{
                   background: '#F1F5F9',
-                  border: 'none',
+                  border: '1px solid #E2E8F0',
                   borderRadius: '50%',
-                  width: '32px',
-                  height: '32px',
+                  width: '34px',
+                  height: '34px',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#64748B',
+                  color: '#475569',
+                  boxShadow: '0 2px 6px rgba(0,0,0,0.06)',
+                  transition: 'all 0.15s ease'
                 }}
               >
-                <X size={16} />
+                <X size={17} strokeWidth={2.4} />
               </button>
             </div>
 
@@ -1625,7 +1650,7 @@ export default function EventsPage() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                   {/* Title */}
                   <div>
-                    <label style={{ fontSize: '12px', fontWeight: 800, color: '#64748B', display: 'block', marginBottom: '4px' }}>
+                    <label style={{ fontSize: '12px', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '6px' }}>
                       इवेंट शीर्षक *
                     </label>
                     <input
@@ -1636,13 +1661,16 @@ export default function EventsPage() {
                       placeholder="जैसे: वार्ड 5 में जनसभा"
                       style={{
                         width: '100%',
-                        padding: '10px 12px',
+                        padding: '11px 14px',
                         borderRadius: '12px',
                         border: '1.5px solid #E2E8F0',
-                        fontSize: '14px',
+                        fontSize: '13.5px',
                         fontWeight: 700,
                         outline: 'none',
+                        background: '#F8FAFC',
+                        color: '#0F172A',
                         boxSizing: 'border-box',
+                        boxShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.03)'
                       }}
                     />
                   </div>
@@ -1650,7 +1678,7 @@ export default function EventsPage() {
                   {/* Type + Priority */}
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                     <div>
-                      <label style={{ fontSize: '12px', fontWeight: 800, color: '#64748B', display: 'block', marginBottom: '4px' }}>
+                      <label style={{ fontSize: '12px', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '6px' }}>
                         प्रकार
                       </label>
                       <select
@@ -1658,15 +1686,17 @@ export default function EventsPage() {
                         onChange={(e) => setForm((p) => ({ ...p, type: e.target.value }))}
                         style={{
                           width: '100%',
-                          padding: '10px 12px',
+                          padding: '11px 14px',
                           borderRadius: '12px',
                           border: '1.5px solid #E2E8F0',
-                          fontSize: '13px',
+                          fontSize: '13.5px',
                           fontWeight: 700,
                           outline: 'none',
-                          background: 'white',
+                          background: '#F8FAFC',
+                          color: '#0F172A',
                           cursor: 'pointer',
                           boxSizing: 'border-box',
+                          boxShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.03)'
                         }}
                       >
                         <option value="Public_Meeting">जनसभा / रैली</option>
@@ -1678,7 +1708,7 @@ export default function EventsPage() {
                       </select>
                     </div>
                     <div>
-                      <label style={{ fontSize: '12px', fontWeight: 800, color: '#64748B', display: 'block', marginBottom: '4px' }}>
+                      <label style={{ fontSize: '12px', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '6px' }}>
                         प्राथमिकता
                       </label>
                       <select
@@ -1686,15 +1716,17 @@ export default function EventsPage() {
                         onChange={(e) => setForm((p) => ({ ...p, priority: e.target.value }))}
                         style={{
                           width: '100%',
-                          padding: '10px 12px',
+                          padding: '11px 14px',
                           borderRadius: '12px',
                           border: '1.5px solid #E2E8F0',
-                          fontSize: '13px',
+                          fontSize: '13.5px',
                           fontWeight: 700,
                           outline: 'none',
-                          background: 'white',
+                          background: '#F8FAFC',
+                          color: '#0F172A',
                           cursor: 'pointer',
                           boxSizing: 'border-box',
+                          boxShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.03)'
                         }}
                       >
                         <option value="High">🔴 उच्च</option>
@@ -1704,33 +1736,34 @@ export default function EventsPage() {
                     </div>
                   </div>
 
-                  {/* Date */}
-                  <div>
-                    <label style={{ fontSize: '12px', fontWeight: 800, color: '#64748B', display: 'block', marginBottom: '4px' }}>
-                      तारीख *
-                    </label>
-                    <input
-                      type="date"
-                      required
-                      value={form.date}
-                      onChange={(e) => setForm((p) => ({ ...p, date: e.target.value }))}
-                      style={{
-                        width: '100%',
-                        padding: '10px 12px',
-                        borderRadius: '12px',
-                        border: '1.5px solid #E2E8F0',
-                        fontSize: '13px',
-                        fontWeight: 700,
-                        outline: 'none',
-                        boxSizing: 'border-box',
-                      }}
-                    />
-                  </div>
-
-                  {/* Start + End Time */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                  {/* 🌟 1 ROW: तारीख * + शुरुआत का समय + समाप्ति का समय */}
+                  <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1.3fr 1fr 1fr', gap: '12px' }}>
                     <div>
-                      <label style={{ fontSize: '12px', fontWeight: 800, color: '#64748B', display: 'block', marginBottom: '4px' }}>
+                      <label style={{ fontSize: '12px', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '6px' }}>
+                        तारीख *
+                      </label>
+                      <input
+                        type="date"
+                        required
+                        value={form.date}
+                        onChange={(e) => setForm((p) => ({ ...p, date: e.target.value }))}
+                        style={{
+                          width: '100%',
+                          padding: '11px 14px',
+                          borderRadius: '12px',
+                          border: '1.5px solid #E2E8F0',
+                          fontSize: '13.5px',
+                          fontWeight: 700,
+                          outline: 'none',
+                          background: '#F8FAFC',
+                          color: '#0F172A',
+                          boxSizing: 'border-box',
+                          boxShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.03)'
+                        }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontSize: '12px', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '6px' }}>
                         शुरुआत का समय
                       </label>
                       <input
@@ -1739,18 +1772,21 @@ export default function EventsPage() {
                         onChange={(e) => setForm((p) => ({ ...p, startTime: e.target.value }))}
                         style={{
                           width: '100%',
-                          padding: '10px 12px',
+                          padding: '11px 14px',
                           borderRadius: '12px',
                           border: '1.5px solid #E2E8F0',
-                          fontSize: '13px',
+                          fontSize: '13.5px',
                           fontWeight: 700,
                           outline: 'none',
+                          background: '#F8FAFC',
+                          color: '#0F172A',
                           boxSizing: 'border-box',
+                          boxShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.03)'
                         }}
                       />
                     </div>
                     <div>
-                      <label style={{ fontSize: '12px', fontWeight: 800, color: '#64748B', display: 'block', marginBottom: '4px' }}>
+                      <label style={{ fontSize: '12px', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '6px' }}>
                         समाप्ति का समय
                       </label>
                       <input
@@ -1759,13 +1795,16 @@ export default function EventsPage() {
                         onChange={(e) => setForm((p) => ({ ...p, endTime: e.target.value }))}
                         style={{
                           width: '100%',
-                          padding: '10px 12px',
+                          padding: '11px 14px',
                           borderRadius: '12px',
                           border: '1.5px solid #E2E8F0',
-                          fontSize: '13px',
+                          fontSize: '13.5px',
                           fontWeight: 700,
                           outline: 'none',
+                          background: '#F8FAFC',
+                          color: '#0F172A',
                           boxSizing: 'border-box',
+                          boxShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.03)'
                         }}
                       />
                     </div>
@@ -1773,7 +1812,7 @@ export default function EventsPage() {
 
                   {/* Location */}
                   <div>
-                    <label style={{ fontSize: '12px', fontWeight: 800, color: '#64748B', display: 'block', marginBottom: '4px' }}>
+                    <label style={{ fontSize: '12px', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '6px' }}>
                       स्थान का नाम
                     </label>
                     <input
@@ -1783,21 +1822,24 @@ export default function EventsPage() {
                       placeholder="जैसे: राम मंदिर मैदान"
                       style={{
                         width: '100%',
-                        padding: '10px 12px',
+                        padding: '11px 14px',
                         borderRadius: '12px',
                         border: '1.5px solid #E2E8F0',
-                        fontSize: '13px',
+                        fontSize: '13.5px',
                         fontWeight: 700,
                         outline: 'none',
+                        background: '#F8FAFC',
+                        color: '#0F172A',
                         boxSizing: 'border-box',
+                        boxShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.03)'
                       }}
                     />
                   </div>
 
-                  {/* Village + WardNo */}
+                  {/* Village + WardNo (Address removed per user instruction) */}
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                     <div>
-                      <label style={{ fontSize: '12px', fontWeight: 800, color: '#64748B', display: 'block', marginBottom: '4px' }}>
+                      <label style={{ fontSize: '12px', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '6px' }}>
                         गांव / मोहल्ला
                       </label>
                       <input
@@ -1807,18 +1849,21 @@ export default function EventsPage() {
                         placeholder="गांव का नाम"
                         style={{
                           width: '100%',
-                          padding: '10px 12px',
+                          padding: '11px 14px',
                           borderRadius: '12px',
                           border: '1.5px solid #E2E8F0',
-                          fontSize: '13px',
+                          fontSize: '13.5px',
                           fontWeight: 700,
                           outline: 'none',
+                          background: '#F8FAFC',
+                          color: '#0F172A',
                           boxSizing: 'border-box',
+                          boxShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.03)'
                         }}
                       />
                     </div>
                     <div>
-                      <label style={{ fontSize: '12px', fontWeight: 800, color: '#64748B', display: 'block', marginBottom: '4px' }}>
+                      <label style={{ fontSize: '12px', fontWeight: 800, color: '#334155', display: 'block', marginBottom: '6px' }}>
                         वार्ड नंबर
                       </label>
                       <input
@@ -1828,39 +1873,19 @@ export default function EventsPage() {
                         placeholder="जैसे: 5"
                         style={{
                           width: '100%',
-                          padding: '10px 12px',
+                          padding: '11px 14px',
                           borderRadius: '12px',
                           border: '1.5px solid #E2E8F0',
-                          fontSize: '13px',
+                          fontSize: '13.5px',
                           fontWeight: 700,
                           outline: 'none',
+                          background: '#F8FAFC',
+                          color: '#0F172A',
                           boxSizing: 'border-box',
+                          boxShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.03)'
                         }}
                       />
                     </div>
-                  </div>
-
-                  {/* Address */}
-                  <div>
-                    <label style={{ fontSize: '12px', fontWeight: 800, color: '#64748B', display: 'block', marginBottom: '4px' }}>
-                      पूरा पता
-                    </label>
-                    <input
-                      type="text"
-                      value={form.address}
-                      onChange={(e) => setForm((p) => ({ ...p, address: e.target.value }))}
-                      placeholder="पूरा पता"
-                      style={{
-                        width: '100%',
-                        padding: '10px 12px',
-                        borderRadius: '12px',
-                        border: '1.5px solid #E2E8F0',
-                        fontSize: '13px',
-                        fontWeight: 700,
-                        outline: 'none',
-                        boxSizing: 'border-box',
-                      }}
-                    />
                   </div>
 
                   {/* ── Searchable Responsible Person Picker (जिम्मेदार व्यक्ति का चयन) ── */}
@@ -2635,71 +2660,28 @@ export default function EventsPage() {
                       </div>
                     )}
 
-                    {/* ALWAYS AVAILABLE: Social Media Team Toggle */}
-                    <div
-                      style={{
-                        marginTop: '12px',
-                        padding: '10px 12px',
-                        background: includeSocialMedia ? '#FEF2F2' : '#FFFFFF',
-                        borderRadius: '10px',
-                        border: includeSocialMedia ? '1.5px solid #FECACA' : '1px solid #E2E8F0',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        cursor: 'pointer',
-                      }}
-                      onClick={() => setIncludeSocialMedia((prev) => !prev)}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <input
-                          type="checkbox"
-                          checked={includeSocialMedia}
-                          onChange={() => {}}
-                          style={{ cursor: 'pointer', width: '16px', height: '16px', accentColor: '#DC2626' }}
-                        />
-                        <div>
-                          <div style={{ fontSize: '12.5px', fontWeight: 900, color: includeSocialMedia ? '#991B1B' : '#334155' }}>
-                            📱 सोशल मीडिया टीम को भी सूचित करें
-                          </div>
-                          <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 700 }}>
-                            ताकि टीम समय पर पोस्ट, रील्स, बैनर व सोशल मीडिया प्रचार सामग्री तैयार कर सके
-                          </div>
-                        </div>
-                      </div>
-                      <span
-                        style={{
-                          fontSize: '11px',
-                          fontWeight: 800,
-                          color: includeSocialMedia ? '#DC2626' : '#94A3B8',
-                          background: includeSocialMedia ? '#FEE2E2' : '#F1F5F9',
-                          padding: '3px 8px',
-                          borderRadius: '6px',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {workers.filter((w) => w.type === 'SOCIAL_MEDIA').length} सदस्य
-                      </span>
-                    </div>
-
                     {/* Real-time Notification Recipient Summary */}
                     <div
                       style={{
-                        marginTop: '10px',
+                        marginTop: '12px',
                         fontSize: '12px',
                         fontWeight: 800,
                         color: '#1E293B',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
-                        padding: '8px 12px',
+                        padding: '10px 14px',
                         background: '#FFFFFF',
-                        border: '1px solid #CBD5E1',
-                        borderRadius: '8px',
+                        border: '1.5px solid #CBD5E1',
+                        borderRadius: '12px',
+                        boxShadow: 'inset 0 1px 2px rgba(0, 0, 0, 0.02)'
                       }}
                     >
-                      <span>📨 कुल लक्षित कार्यकर्ता:</span>
-                      <span style={{ color: '#2563EB', fontWeight: 950, fontSize: '13px' }}>
-                        {computedTargetCount} लोग (जिन्हें नोटिफिकेशन भेजा जाएगा)
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span>📨</span> <strong>कुल लक्षित कार्यकर्ता:</strong>
+                      </span>
+                      <span style={{ color: '#2563EB', fontWeight: 950, fontSize: '13.5px' }}>
+                        {computedTargetCount} लोग
                       </span>
                     </div>
                   </div>
@@ -2710,19 +2692,25 @@ export default function EventsPage() {
                     disabled={submitting}
                     style={{
                       width: '100%',
-                      padding: '14px',
+                      padding: '13px 20px',
                       borderRadius: '14px',
                       border: 'none',
                       background: submitting
                         ? '#94A3B8'
-                        : 'linear-gradient(135deg, #2563EB, #1D4ED8)',
+                        : 'linear-gradient(180deg, #2563EB 0%, #1D4ED8 100%)',
                       color: 'white',
                       fontSize: '15px',
-                      fontWeight: 900,
+                      fontWeight: 950,
                       cursor: submitting ? 'not-allowed' : 'pointer',
-                      boxShadow: submitting ? 'none' : '0 4px 12px rgba(37, 99, 235, 0.35)',
+                      boxShadow: submitting ? 'none' : '0 8px 20px -3px rgba(37, 99, 235, 0.45), inset 0 1.5px 1.5px rgba(255, 255, 255, 0.35), inset 0 -2px 3px rgba(0, 0, 0, 0.25)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '8px',
+                      transition: 'all 0.15s ease'
                     }}
                   >
+                    {submitting ? <Loader2 size={18} className="animate-spin" /> : null}
                     {submitting ? 'इवेंट बन रहा है...' : '✅ इवेंट बनाएं व नोटिफिकेशन भेजें'}
                   </button>
                 </div>

@@ -479,14 +479,13 @@ export default function BoothsPage() {
                     <ClayFilterCard
                         id="boothCategory"
                         title="बूथ श्रेणी"
-                        icon={<Award size={20} color="#D97706" strokeWidth={2.4} />}
+                        icon={<Award size={16} color="#D97706" strokeWidth={2.4} />}
                         dishBg="linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%)"
                         accentColor="#D97706"
                         accentBorder="#FBBF24"
                         shadowColor="rgba(217, 119, 6, 0.22)"
                         isActive={filters.boothCategory !== 'All'}
                         activeLabel={filters.boothCategory === 'Strong' ? 'मजबूत (A)' : filters.boothCategory === 'Medium' ? 'मुकाबला (B)' : filters.boothCategory === 'Weak' ? 'कमजोर (C)' : ''}
-                        defaultSubtitle="श्रेणी चुनें ⌄"
                         options={[
                             { label: 'ALL (सभी बूथ श्रेणी)', value: 'All' },
                             { label: 'मजबूत बूथ (A ग्रेड / >45% वोट)', value: 'Strong', color: '#16A34A' },
@@ -504,14 +503,13 @@ export default function BoothsPage() {
                     <ClayFilterCard
                         id="coverageStatus"
                         title="कवरेज स्थिति"
-                        icon={<Target size={20} color="#2563EB" strokeWidth={2.4} />}
+                        icon={<Target size={16} color="#2563EB" strokeWidth={2.4} />}
                         dishBg="linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)"
                         accentColor="#2563EB"
                         accentBorder="#93C5FD"
                         shadowColor="rgba(37, 99, 235, 0.22)"
                         isActive={filters.coverageStatus !== 'All'}
                         activeLabel={filters.coverageStatus === 'High' ? '>50% उच्च' : filters.coverageStatus === 'Medium' ? '20-50% मध्यम' : filters.coverageStatus === 'Low' ? '<20% कम' : filters.coverageStatus === 'Zero' ? '0% शेष' : ''}
-                        defaultSubtitle="कवरेज चुनें ⌄"
                         options={[
                             { label: 'ALL (सभी कवरेज स्थिति)', value: 'All' },
                             { label: '>50% उच्च कवरेज', value: 'High', color: '#16A34A' },
@@ -530,14 +528,13 @@ export default function BoothsPage() {
                     <ClayFilterCard
                         id="sensitivity"
                         title="संवेदनशीलता"
-                        icon={<ShieldAlert size={20} color="#DC2626" strokeWidth={2.4} />}
+                        icon={<ShieldAlert size={16} color="#DC2626" strokeWidth={2.4} />}
                         dishBg="linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%)"
                         accentColor="#DC2626"
                         accentBorder="#F87171"
                         shadowColor="rgba(220, 38, 38, 0.22)"
                         isActive={filters.sensitivity !== 'All'}
                         activeLabel={filters.sensitivity === 'Critical' ? 'अतिसंवेदनशील' : filters.sensitivity === 'Sensitive' ? 'संवेदनशील' : filters.sensitivity === 'Normal' ? 'सामान्य' : ''}
-                        defaultSubtitle="संवेदनशीलता चुनें ⌄"
                         options={[
                             { label: 'ALL (सभी संवेदनशीलता)', value: 'All' },
                             { label: 'सामान्य बूथ (Normal)', value: 'Normal', color: '#16A34A' },
@@ -555,14 +552,13 @@ export default function BoothsPage() {
                     <ClayFilterCard
                         id="voterRange"
                         title="मतदाता संख्या"
-                        icon={<Users size={20} color="#0D9488" strokeWidth={2.4} />}
+                        icon={<Users size={16} color="#0D9488" strokeWidth={2.4} />}
                         dishBg="linear-gradient(135deg, #CCFBF1 0%, #99F6E4 100%)"
                         accentColor="#0D9488"
                         accentBorder="#5EEAD4"
                         shadowColor="rgba(13, 148, 136, 0.22)"
                         isActive={filters.voterRange !== 'All'}
                         activeLabel={filters.voterRange === 'Small' ? '<600' : filters.voterRange === 'Medium' ? '600-1000' : filters.voterRange === 'Large' ? '>1000' : ''}
-                        defaultSubtitle="संख्या चुनें ⌄"
                         options={[
                             { label: 'ALL (सभी मतदाता संख्या)', value: 'All' },
                             { label: '< 600 मतदाता (छोटे बूथ)', value: 'Small', color: '#0D9488' },
