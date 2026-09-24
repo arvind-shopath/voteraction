@@ -8,7 +8,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useSession } from '@/hooks/useSafeSession';
 import { useSearchParams } from 'next/navigation';
 import { Search, Filter, Users, MapPin, Phone, Edit2, Eye, User, Home, ChevronDown, ChevronUp, X, Loader2, Share2, Crown, Activity, Star, Printer, UserPlus, ShieldCheck, UserMinus, AlertTriangle, RefreshCw, CloudDownload, Database, WifiOff, CheckCircle, SlidersHorizontal, Building2, Sparkles, Layers, Network, Calendar, Vote, Cake, Heart, History } from 'lucide-react';
-import { getVoters, getFilterOptions, updateVoterFeedback, updateVoter, getVoterWithFamily, updateEciStatus, createVoter, addToFamily, removeFromFamily, separateFromFamily, searchVotersForFamily, requestEciDeletion, setHeadOfFamily, getVoterAuditHistory } from '@/app/actions/voters';
+import { getVoters, getFilterOptions, updateVoterFeedback, updateVoter, updateFamilySupport, getVoterWithFamily, updateEciStatus, createVoter, addToFamily, removeFromFamily, separateFromFamily, searchVotersForFamily, requestEciDeletion, setHeadOfFamily, getVoterAuditHistory } from '@/app/actions/voters';
 import { useView } from '@/context/ViewContext';
 import { getWorkerBooth } from '@/app/actions/worker';
 import { saveVotersLocally, getLocalVoters, updateLocalVoter, deleteLocalVoter, searchLocalVoters, queryLocalVoters } from '@/lib/voter-store';
@@ -27,6 +27,7 @@ import { generateWhatsAppVoterSlipText, getWhatsAppShareUrl } from '@/lib/whatsa
 import { isFeatureEnabled } from '@/lib/features';
 import { getAllCasteOptions, saveSystemCustomCaste } from '@/lib/caste-options';
 import SwipeableVoterCard from '@/components/voters/SwipeableVoterCard';
+import FamilySupportConfirmModal from '@/components/voters/FamilySupportConfirmModal';
 
 // --- STYLES & SUB-COMPONENTS (HOISTED) ---
 
@@ -275,6 +276,48 @@ export default function WorkerVotersView() {
     const [familyResults, setFamilyResults] = useState<any[]>([]);
     const [isLoadingFamily, setIsLoadingFamily] = useState(false);
     const [slipModalVoter, setSlipModalVoter] = useState<any>(null);
+    const [familyPromptModal, setFamilyPromptModal] = useState<{ voter: any; status: 'Support' | 'Oppose' | string; } | null>(null);
+
+    const handleApplyToFamily = async (voter: any, status: string) => {
+        try {
+            const res = await updateFamilySupport({
+                voterId: voter.id,
+                houseNumber: voter.houseNumber,
+                village: voter.village,
+                assemblyId: voter.assemblyId || (session?.user as any)?.assemblyId,
+                familyId: voter.familyId,
+                supportStatus: status
+            });
+            if (res?.success && res.memberIds) {
+                const memberIdSet = new Set(res.memberIds);
+                setVoters(prev => prev.map(p => memberIdSet.has(p.id) ? { ...p, supportStatus: status } : p));
+                for (const mId of res.memberIds) {
+                    await updateLocalVoter(mId, { supportStatus: status });
+                }
+            }
+        } catch (err) {
+            console.error('Failed to update family support:', err);
+        }
+    };
+
+    const handleApplyToHeadOnly = async (voter: any, status: string) => {
+        try {
+            await updateLocalVoter(voter.id, { supportStatus: status });
+            setVoters(prev => prev.map(p => p.id === voter.id ? { ...p, supportStatus: status } : p));
+            await updateVoterFeedback(voter.id, { supportStatus: status });
+        } catch (err) {
+            console.error('Failed to update head support:', err);
+        }
+    };
+
+    const handleVoterSwipe = (swiped: any, targetStatus: 'Support' | 'Oppose') => {
+        if (swiped.isHead) {
+            setFamilyPromptModal({ voter: swiped, status: targetStatus });
+        } else {
+            handleApplyToHeadOnly(swiped, targetStatus);
+        }
+    };
+
     const [assignedBooth, setAssignedBooth] = useState<any>(null);
     const [isSaving, setIsSaving] = useState(false);
     const [isDownloading, setIsDownloading] = useState(false);
@@ -353,7 +396,7 @@ export default function WorkerVotersView() {
     const [isSubmittingEciDelete, setIsSubmittingEciDelete] = useState(false);
 
     useEffect(() => {
-        if (viewVoter || isAddModalOpen || deleteEciModalVoter) {
+        if (viewVoter || isAddModalOpen || deleteEciModalVoter || familyPromptModal) {
             document.body.classList.add('has-modal-open');
         } else {
             document.body.classList.remove('has-modal-open');
@@ -361,7 +404,7 @@ export default function WorkerVotersView() {
         return () => {
             document.body.classList.remove('has-modal-open');
         };
-    }, [viewVoter, isAddModalOpen, deleteEciModalVoter]);
+    }, [viewVoter, isAddModalOpen, deleteEciModalVoter, familyPromptModal]);
 
     const handleUpdateEciStatus = async (voterId: number, status: string) => {
         setIsSaving(true);
@@ -1785,10 +1828,16 @@ export default function WorkerVotersView() {
                     <div style={{ maxWidth: '640px', margin: '0 auto', minHeight: '520px' }}>
                         <VoterSwipeCardStack
                             voters={voters}
-                            onSupportChange={async (voterId, status) => {
+                            onSupportChange={async (voterId, status, currentVoter) => {
                                 const supportStatus = status === 'FAVOR' ? 'Support' : status === 'OPPOSE' ? 'Oppose' : 'Neutral';
-                                setVoters(prev => prev.map(p => p.id === voterId ? { ...p, supportStatus } : p));
-                                await updateVoterFeedback(voterId, { supportStatus });
+                                const targetVoter = currentVoter || voters.find(v => v.id === voterId);
+                                if (targetVoter?.isHead && (supportStatus === 'Support' || supportStatus === 'Oppose')) {
+                                    setFamilyPromptModal({ voter: targetVoter, status: supportStatus });
+                                } else {
+                                    await updateLocalVoter(voterId, { supportStatus });
+                                    setVoters(prev => prev.map(p => p.id === voterId ? { ...p, supportStatus } : p));
+                                    await updateVoterFeedback(voterId, { supportStatus });
+                                }
                             }}
                             onEditVoter={openVoterEditModal}
                             onViewSlip={(v) => setSlipModalVoter(v)}
@@ -1835,18 +1884,8 @@ export default function WorkerVotersView() {
                                         <SwipeableVoterCard
                                             key={v.id}
                                             voter={v}
-                                            onSwipeRight={async (swiped) => {
-                                                const nextStatus = 'Support';
-                                                await updateLocalVoter(swiped.id, { supportStatus: nextStatus });
-                                                setVoters(prev => prev.map(p => p.id === swiped.id ? { ...p, supportStatus: nextStatus } : p));
-                                                await updateVoterFeedback(swiped.id, { supportStatus: nextStatus });
-                                            }}
-                                            onSwipeLeft={async (swiped) => {
-                                                const nextStatus = 'Oppose';
-                                                await updateLocalVoter(swiped.id, { supportStatus: nextStatus });
-                                                setVoters(prev => prev.map(p => p.id === swiped.id ? { ...p, supportStatus: nextStatus } : p));
-                                                await updateVoterFeedback(swiped.id, { supportStatus: nextStatus });
-                                            }}
+                                            onSwipeRight={(swiped) => handleVoterSwipe(swiped, 'Support')}
+                                            onSwipeLeft={(swiped) => handleVoterSwipe(swiped, 'Oppose')}
                                         >
                                             <div
                                                 onClick={() => openVoterEditModal(v)}
@@ -3461,6 +3500,16 @@ export default function WorkerVotersView() {
                     setVoters(prev => prev.map(v => v.id === updated.id ? { ...v, ...updated } : v));
                     updateLocalVoter(updated.id, updated);
                 }}
+            />
+
+            {/* 👑 Family Head Support Confirmation Modal */}
+            <FamilySupportConfirmModal
+                isOpen={Boolean(familyPromptModal)}
+                onClose={() => setFamilyPromptModal(null)}
+                voter={familyPromptModal?.voter}
+                targetStatus={familyPromptModal?.status || 'Support'}
+                onConfirmFamily={handleApplyToFamily}
+                onConfirmHeadOnly={handleApplyToHeadOnly}
             />
         </div>
     );

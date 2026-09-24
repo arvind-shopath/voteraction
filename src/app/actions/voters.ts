@@ -1565,10 +1565,12 @@ export async function getUnassignedVoters(assemblyId: number, boothNumber: numbe
 }
 
 export async function updateFamilySupport(data: {
-    houseNumber: string,
-    village: string,
-    assemblyId: number,
-    supportStatus: string
+    voterId?: number;
+    houseNumber?: string;
+    village?: string;
+    assemblyId?: number;
+    familyId?: string;
+    supportStatus: string;
 }) {
     const session = await auth();
     const user = session?.user;
@@ -1580,17 +1582,48 @@ export async function updateFamilySupport(data: {
         updatedByName = user.name + ((user as any).role && (user as any).role !== 'ADMIN' ? ` (${(user as any).role})` : '');
     }
 
+    let familyWhere: any = {};
+    let baseVoterName = '';
+
+    if (data.voterId) {
+        const baseVoter = await prisma.voter.findUnique({
+            where: { id: data.voterId },
+            select: { id: true, name: true, familyId: true, houseNumber: true, village: true, boothNumber: true, assemblyId: true }
+        });
+        if (baseVoter) {
+            baseVoterName = baseVoter.name;
+            if (baseVoter.familyId) {
+                familyWhere = { familyId: baseVoter.familyId, assemblyId: baseVoter.assemblyId };
+            } else if (baseVoter.houseNumber && baseVoter.village) {
+                familyWhere = {
+                    houseNumber: baseVoter.houseNumber,
+                    village: baseVoter.village,
+                    boothNumber: baseVoter.boothNumber,
+                    assemblyId: baseVoter.assemblyId
+                };
+            } else {
+                familyWhere = { id: baseVoter.id };
+            }
+        } else {
+            familyWhere = { id: data.voterId };
+        }
+    } else if (data.familyId) {
+        familyWhere = { familyId: data.familyId };
+    } else {
+        familyWhere = {
+            houseNumber: data.houseNumber || '',
+            village: data.village || '',
+            assemblyId: data.assemblyId || (user as any)?.assemblyId
+        };
+    }
+
     // Find all family members
     const familyMembers = await prisma.voter.findMany({
-        where: {
-            houseNumber: data.houseNumber,
-            village: data.village,
-            assemblyId: data.assemblyId
-        },
-        select: { id: true } // Only need IDs
+        where: familyWhere,
+        select: { id: true }
     });
 
-    const results = [];
+    const results: number[] = [];
     for (const member of familyMembers) {
         // Update each member using the existing updateVoter logic (which handles campaign vs global)
         await updateVoter(member.id, { supportStatus: data.supportStatus, updatedByName });
@@ -1598,7 +1631,7 @@ export async function updateFamilySupport(data: {
     }
 
     revalidatePath('/voters');
-    return { success: true, count: results.length };
+    return { success: true, count: results.length, memberIds: results, headName: baseVoterName };
 }
 
 export async function updateVoterVotedStatus(voterId: number, isVoted: boolean, votedPartyId?: number, votedSentiment?: string) {

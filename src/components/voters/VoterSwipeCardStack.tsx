@@ -9,7 +9,7 @@ import {
 
 interface VoterSwipeCardStackProps {
     voters: any[];
-    onSupportChange: (voterId: number, status: 'FAVOR' | 'OPPOSE' | 'NEUTRAL') => Promise<void>;
+    onSupportChange: (voterId: number, status: 'FAVOR' | 'OPPOSE' | 'NEUTRAL', voter?: any) => Promise<void>;
     onEditVoter: (voter: any) => void;
     onViewSlip?: (voter: any) => void;
     canDirectCall?: boolean;
@@ -88,7 +88,7 @@ export default function VoterSwipeCardStack({
 
         // Execute support update
         try {
-            await onSupportChange(currentVoter.id, newStatus);
+            await onSupportChange(currentVoter.id, newStatus, currentVoter);
         } catch (e) {
             console.error('Error updating swipe support:', e);
         }
