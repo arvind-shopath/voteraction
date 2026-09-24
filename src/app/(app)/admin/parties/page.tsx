@@ -6,8 +6,15 @@ import { Flag, Plus, Trash2, Palette, CheckCircle2, Edit2, Upload, Loader2 } fro
 import { UP_PARTIES } from '@/constants/parties';
 
 export default function PartiesPage() {
-    const [parties, setParties] = useState<any[]>([]);
-    const [loading, setLoading] = useState(true);
+    const [parties, setParties] = useState<any[]>(() => {
+        if (typeof window === 'undefined') return [];
+        try {
+            const cached = localStorage.getItem('va_cached_parties');
+            if (cached) return JSON.parse(cached);
+        } catch {}
+        return [];
+    });
+    const [loading, setLoading] = useState(false);
     const [showAdd, setShowAdd] = useState(false);
     const [formData, setFormData] = useState({ name: '', color: '#1E3A8A', logo: '', state: 'National', sortOrder: 0 });
     const [saving, setSaving] = useState(false);
@@ -20,16 +27,17 @@ export default function PartiesPage() {
     }, []);
 
     async function fetchParties() {
-        setLoading(true);
-        const data = await getParties();
-
-        // If no parties in DB, prompt to seed from constants
-        if (data.length === 0) {
-            setParties([]);
-        } else {
-            setParties(data);
+        try {
+            const data = await getParties();
+            if (data && Array.isArray(data)) {
+                setParties(data);
+                try { localStorage.setItem('va_cached_parties', JSON.stringify(data)); } catch {}
+            }
+        } catch (e) {
+            console.error('Error fetching parties:', e);
+        } finally {
+            setLoading(false);
         }
-        setLoading(false);
     }
 
     const handleSeed = async () => {
@@ -118,12 +126,6 @@ export default function PartiesPage() {
         }
     };
 
-    if (loading) return (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '60vh' }}>
-            <Loader2 className="animate-spin" size={40} color="#2563EB" />
-        </div>
-    );
-
     return (
         <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '16px 12px', width: '100%', overflowX: 'hidden' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px', marginBottom: '24px' }}>
@@ -142,7 +144,7 @@ export default function PartiesPage() {
             </div>
 
             {showAdd && (
-                <div className="card" style={{ marginBottom: '24px', padding: '16px', border: '2px solid var(--primary-bg)' }}>
+                <div className="card" style={{ marginBottom: '24px', padding: '16px', border: '2px solid var(--primary-bg)', background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', borderRadius: '16px', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}>
                     <h3 style={{ fontSize: '16px', fontWeight: '800', marginBottom: '16px' }}>नई पार्टी का विवरण</h3>
                     <form onSubmit={handleSubmit}>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '14px', marginBottom: '16px' }}>
@@ -203,8 +205,13 @@ export default function PartiesPage() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: '16px' }}>
                 {parties.map((party) => (
                     <div key={party.id} className="card" style={{
+                        background: 'rgba(255, 255, 255, 0.85)',
+                        backdropFilter: 'blur(12px)',
                         padding: '16px',
+                        border: '1.5px solid rgba(255, 255, 255, 0.9)',
                         borderLeft: `5px solid ${editingId === party.id ? editData.color : party.color}`,
+                        boxShadow: '0 4px 15px rgba(0,0,0,0.03)',
+                        borderRadius: '16px',
                         display: 'flex',
                         flexDirection: 'column',
                         minHeight: editingId === party.id ? '380px' : 'auto',
@@ -299,7 +306,7 @@ export default function PartiesPage() {
             </div>
 
             {parties.length === 0 && !loading && (
-                <div style={{ textAlign: 'center', padding: '80px', background: '#F9FAFB', borderRadius: '20px', border: '2px dashed #E5E7EB' }}>
+                <div style={{ textAlign: 'center', padding: '80px', background: 'rgba(255, 255, 255, 0.75)', backdropFilter: 'blur(12px)', borderRadius: '20px', border: '1.5px dashed rgba(203, 213, 225, 0.8)' }}>
                     <Flag size={48} color="#9CA3AF" style={{ marginBottom: '16px' }} />
                     <div style={{ fontWeight: '700', color: '#4B5563', fontSize: '18px' }}>कोई पार्टी नहीं मिली</div>
                     <p style={{ color: '#9CA3AF', marginBottom: '24px' }}>कृपया नई पार्टी जोड़ें या डिफ़ॉल्ट पार्टियाँ लोड करें।</p>

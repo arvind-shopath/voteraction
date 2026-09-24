@@ -481,6 +481,7 @@ export default function IssuesPage() {
   const [actionStatus, setActionStatus] = useState('Closed');
   const [actionNoteText, setActionNoteText] = useState('');
   const [savingAction, setSavingAction] = useState(false);
+  const [selectedDetailIssue, setSelectedDetailIssue] = useState<Issue | null>(null);
 
   const [formData, setFormData] = useState<FormData>(EMPTY_FORM);
   const [uploading, setUploading] = useState(false);
@@ -2036,12 +2037,12 @@ export default function IssuesPage() {
           )}
         </div>
       ) : (
-        /* Kanban Board */
+        /* Kanban Board - All 4 Columns Visible Side-by-Side */
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fit, minmax(310px, 1fr))',
-            gap: '18px',
+            gridTemplateColumns: isMobile ? '1fr' : 'repeat(4, minmax(0, 1fr))',
+            gap: isMobile ? '16px' : '12px',
             alignItems: 'start',
           }}
         >
@@ -2052,16 +2053,16 @@ export default function IssuesPage() {
                 key={col.status}
                 style={{
                   background: 'linear-gradient(145deg, #FFFFFF 0%, #FAF8F5 100%)',
-                  borderRadius: '22px',
+                  borderRadius: '20px',
                   border: `2px solid ${col.border}`,
-                  boxShadow: '0 10px 24px -4px rgba(90, 75, 60, 0.08), inset 0 2px 2px #FFFFFF',
+                  boxShadow: '0 8px 20px -4px rgba(90, 75, 60, 0.08), inset 0 2px 2px #FFFFFF',
                   overflow: 'hidden',
                 }}
               >
                 {/* Column Header */}
                 <div
                   style={{
-                    padding: '14px 18px',
+                    padding: '12px 14px',
                     background: col.bg,
                     borderBottom: `1.5px solid ${col.border}`,
                     display: 'flex',
@@ -2069,26 +2070,26 @@ export default function IssuesPage() {
                     justifyContent: 'space-between',
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <div
                       style={{
-                        width: '10px',
-                        height: '10px',
+                        width: '9px',
+                        height: '9px',
                         borderRadius: '50%',
                         background: col.color,
                       }}
                     />
-                    <span style={{ fontWeight: 950, fontSize: '14px', color: col.color }}>
+                    <span style={{ fontWeight: 950, fontSize: '13px', color: col.color }}>
                       {col.name}
                     </span>
                   </div>
                   <span
                     style={{
-                      background: 'rgba(255, 255, 255, 0.85)',
+                      background: 'rgba(255, 255, 255, 0.9)',
                       color: col.color,
-                      padding: '2px 10px',
-                      borderRadius: '12px',
-                      fontSize: '12px',
+                      padding: '2px 8px',
+                      borderRadius: '10px',
+                      fontSize: '11.5px',
                       fontWeight: 950,
                       boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
                     }}
@@ -2098,14 +2099,14 @@ export default function IssuesPage() {
                 </div>
 
                 {/* Cards Container */}
-                <div style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '12px', minHeight: '100px' }}>
+                <div style={{ padding: '10px', display: 'flex', flexDirection: 'column', gap: '8px', minHeight: '100px' }}>
                   {colIssues.length === 0 ? (
                     <div
                       style={{
-                        padding: '30px 14px',
+                        padding: '24px 10px',
                         textAlign: 'center',
                         color: '#94A3B8',
-                        fontSize: '12.5px',
+                        fontSize: '12px',
                         fontWeight: 700,
                       }}
                     >
@@ -2119,6 +2120,7 @@ export default function IssuesPage() {
                         isCandidateOrAdmin={isCandidateOrAdmin}
                         onEdit={handleEdit}
                         onOpenActionModal={handleOpenActionModal}
+                        onOpenDetail={setSelectedDetailIssue}
                       />
                     ))
                   )}
@@ -2126,6 +2128,316 @@ export default function IssuesPage() {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Issue Detail Modal */}
+      {selectedDetailIssue && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.65)',
+            backdropFilter: 'blur(6px)',
+            zIndex: 9999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px',
+            animation: 'fadeIn 0.2s ease',
+          }}
+          onClick={() => setSelectedDetailIssue(null)}
+        >
+          <div
+            style={{
+              background: '#FFFFFF',
+              borderRadius: '24px',
+              maxWidth: '560px',
+              width: '100%',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+              display: 'flex',
+              flexDirection: 'column',
+              border: '1.5px solid rgba(226, 232, 240, 0.8)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div
+              style={{
+                padding: '18px 22px',
+                borderBottom: '1px solid #E2E8F0',
+                display: 'flex',
+                alignItems: 'flex-start',
+                justifyContent: 'space-between',
+                background: 'linear-gradient(145deg, #F8FAFC 0%, #F1F5F9 100%)',
+                borderRadius: '24px 24px 0 0',
+              }}
+            >
+              <div style={{ flex: 1, paddingRight: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
+                  <span
+                    style={{
+                      background:
+                        selectedDetailIssue.status === 'Closed'
+                          ? '#DCFCE7'
+                          : selectedDetailIssue.status === 'InProgress'
+                          ? '#FEF3C7'
+                          : selectedDetailIssue.status === 'Rejected'
+                          ? '#FEE2E2'
+                          : '#EFF6FF',
+                      color:
+                        selectedDetailIssue.status === 'Closed'
+                          ? '#15803D'
+                          : selectedDetailIssue.status === 'InProgress'
+                          ? '#B45309'
+                          : selectedDetailIssue.status === 'Rejected'
+                          ? '#DC2626'
+                          : '#2563EB',
+                      padding: '3px 10px',
+                      borderRadius: '8px',
+                      fontSize: '11px',
+                      fontWeight: 900,
+                    }}
+                  >
+                    {selectedDetailIssue.status === 'Closed'
+                      ? 'हल हो गई'
+                      : selectedDetailIssue.status === 'InProgress'
+                      ? 'प्रक्रिया में'
+                      : selectedDetailIssue.status === 'Rejected'
+                      ? 'अस्वीकृत'
+                      : 'खुली हुई'}
+                  </span>
+
+                  <span
+                    style={{
+                      background: '#F1F5F9',
+                      color: '#475569',
+                      borderRadius: '8px',
+                      padding: '3px 9px',
+                      fontSize: '11px',
+                      fontWeight: 800,
+                    }}
+                  >
+                    {selectedDetailIssue.priority || 'Medium'} प्राथमिकता
+                  </span>
+
+                  {selectedDetailIssue.category && (
+                    <span
+                      style={{
+                        background: '#EEF2FF',
+                        color: '#4338CA',
+                        borderRadius: '8px',
+                        padding: '3px 9px',
+                        fontSize: '11px',
+                        fontWeight: 800,
+                      }}
+                    >
+                      {selectedDetailIssue.category}
+                    </span>
+                  )}
+                </div>
+                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 950, color: '#0F172A', lineHeight: 1.35 }}>
+                  {selectedDetailIssue.title}
+                </h3>
+              </div>
+              <button
+                onClick={() => setSelectedDetailIssue(null)}
+                style={{
+                  width: '34px',
+                  height: '34px',
+                  borderRadius: '10px',
+                  border: '1px solid #CBD5E1',
+                  background: '#FFFFFF',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#64748B',
+                }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div style={{ padding: '20px 22px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              {/* Location & Meta strip */}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+                  gap: '10px',
+                  background: '#F8FAFC',
+                  padding: '12px 14px',
+                  borderRadius: '14px',
+                  border: '1px solid #E2E8F0',
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 700 }}>स्थान / क्षेत्र</div>
+                  <div style={{ fontSize: '13px', color: '#1E293B', fontWeight: 900, marginTop: '2px' }}>
+                    {[selectedDetailIssue.village, selectedDetailIssue.area ? `वार्ड ${selectedDetailIssue.area}` : '', selectedDetailIssue.boothNumber ? `बूथ #${selectedDetailIssue.boothNumber}` : '']
+                      .filter(Boolean)
+                      .join(' • ') || 'उल्लेखित नहीं'}
+                  </div>
+                </div>
+
+                <div>
+                  <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 700 }}>शिकायतकर्ता</div>
+                  <div style={{ fontSize: '13px', color: '#1E293B', fontWeight: 900, marginTop: '2px' }}>
+                    {selectedDetailIssue.reportedBy || 'गुमनाम / कार्यकर्ता'}
+                  </div>
+                </div>
+
+                {selectedDetailIssue.createdAt && (
+                  <div>
+                    <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 700 }}>दर्ज करने की तिथि</div>
+                    <div style={{ fontSize: '13px', color: '#1E293B', fontWeight: 900, marginTop: '2px' }}>
+                      {new Date(selectedDetailIssue.createdAt).toLocaleDateString('hi-IN', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Full Description */}
+              <div>
+                <div style={{ fontSize: '12px', fontWeight: 900, color: '#475569', marginBottom: '6px' }}>
+                  विवरण / समस्या का पूर्ण विवरण:
+                </div>
+                <div
+                  style={{
+                    background: '#FFFFFF',
+                    border: '1.5px solid #E2E8F0',
+                    borderRadius: '14px',
+                    padding: '14px',
+                    fontSize: '13.5px',
+                    color: '#1E293B',
+                    lineHeight: 1.6,
+                    whiteSpace: 'pre-wrap',
+                    minHeight: '80px',
+                  }}
+                >
+                  {selectedDetailIssue.description || 'कोई अतिरिक्त विवरण दर्ज नहीं है।'}
+                </div>
+              </div>
+
+              {/* Action Note / Remark */}
+              {selectedDetailIssue.actionNote && (
+                <div
+                  style={{
+                    background: '#F0FDF4',
+                    border: '1.5px solid #86EFAC',
+                    borderRadius: '14px',
+                    padding: '12px 14px',
+                  }}
+                >
+                  <div style={{ fontSize: '11.5px', fontWeight: 900, color: '#166534', marginBottom: '4px' }}>
+                    📌 कार्रवाई / रिमार्क नोट:
+                  </div>
+                  <div style={{ fontSize: '13px', color: '#14532D', fontWeight: 700, lineHeight: 1.5 }}>
+                    {selectedDetailIssue.actionNote}
+                  </div>
+                </div>
+              )}
+
+              {/* Media Preview if available */}
+              {selectedDetailIssue.mediaUrls && (
+                <div>
+                  <div style={{ fontSize: '12px', fontWeight: 900, color: '#475569', marginBottom: '6px' }}>
+                    संलग्न फोटो / दस्तावेज:
+                  </div>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    {selectedDetailIssue.mediaUrls.split(',').map((url, i) => (
+                      <a
+                        key={i}
+                        href={url.trim()}
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{
+                          fontSize: '11.5px',
+                          color: '#2563EB',
+                          fontWeight: 800,
+                          padding: '6px 12px',
+                          background: '#EFF6FF',
+                          borderRadius: '8px',
+                          border: '1px solid #BFDBFE',
+                          textDecoration: 'none',
+                        }}
+                      >
+                        दस्तावेज #{i + 1} देखें ↗
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Modal Footer Actions */}
+            <div
+              style={{
+                padding: '14px 22px',
+                borderTop: '1px solid #E2E8F0',
+                background: '#FAF8F5',
+                borderRadius: '0 0 24px 24px',
+                display: 'flex',
+                gap: '10px',
+                justifyContent: 'flex-end',
+              }}
+            >
+              <button
+                onClick={() => {
+                  const target = selectedDetailIssue;
+                  setSelectedDetailIssue(null);
+                  handleEdit(target);
+                }}
+                style={{
+                  padding: '9px 14px',
+                  borderRadius: '12px',
+                  border: '1px solid #CBD5E1',
+                  background: '#FFFFFF',
+                  color: '#475569',
+                  fontSize: '12.5px',
+                  fontWeight: 850,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                }}
+              >
+                <Edit2 size={14} /> संपादित करें
+              </button>
+
+              <button
+                onClick={() => {
+                  const target = selectedDetailIssue;
+                  setSelectedDetailIssue(null);
+                  handleOpenActionModal(target);
+                }}
+                style={{
+                  padding: '9px 16px',
+                  borderRadius: '12px',
+                  border: 'none',
+                  background: 'linear-gradient(135deg, #6366F1 0%, #4F46E5 100%)',
+                  color: 'white',
+                  fontSize: '12.5px',
+                  fontWeight: 900,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  boxShadow: '0 4px 12px rgba(99, 102, 241, 0.25)',
+                }}
+              >
+                <MessageSquare size={14} /> स्थिति व रिमार्क अपडेट करें
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
@@ -2159,16 +2471,17 @@ export default function IssuesPage() {
   );
 }
 
-// ─── Issue Card Component ─────────────────────────────────────────────────────
+// ─── Issue Card Component (Compact & Modern) ───────────────────────────────────
 
 interface IssueCardProps {
   issue: Issue;
   isCandidateOrAdmin: boolean;
   onEdit: (issue: Issue) => void;
   onOpenActionModal: (issue: Issue, targetStatus?: string) => void;
+  onOpenDetail?: (issue: Issue) => void;
 }
 
-function IssueCard({ issue, isCandidateOrAdmin, onEdit, onOpenActionModal }: IssueCardProps) {
+function IssueCard({ issue, isCandidateOrAdmin, onEdit, onOpenActionModal, onOpenDetail }: IssueCardProps) {
   const priorityColor: Record<string, string> = {
     Critical: '#DC2626',
     High: '#EA580C',
@@ -2188,23 +2501,16 @@ function IssueCard({ issue, isCandidateOrAdmin, onEdit, onOpenActionModal }: Iss
   // Parse Remarks / Action Note
   let baseDesc = issue.description || '';
   let remarkText = '';
-  let remarkHeader = '';
 
   if (baseDesc.includes('\n\n📌 रिमार्क / कार्रवाई')) {
     const parts = baseDesc.split('\n\n📌 रिमार्क / कार्रवाई');
     baseDesc = parts[0];
     const rest = parts[1] || '';
     const colonIdx = rest.indexOf(':\n');
-    if (colonIdx !== -1) {
-      remarkHeader = `रिमार्क / कार्रवाई ${rest.slice(0, colonIdx).replace(/^[\s(]+/, '').replace(/[)\s]+$/, '')}`;
-      remarkText = rest.slice(colonIdx + 2).trim();
-    } else {
-      remarkText = rest.trim();
-    }
+    remarkText = colonIdx !== -1 ? rest.slice(colonIdx + 2).trim() : rest.trim();
   } else if (baseDesc.includes('\n\n📌 कार्रवाई / समाधान:\n')) {
     const parts = baseDesc.split('\n\n📌 कार्रवाई / समाधान:\n');
     baseDesc = parts[0];
-    remarkHeader = 'कार्रवाई / समाधान';
     remarkText = parts[1]?.trim() || '';
   }
 
@@ -2214,36 +2520,51 @@ function IssueCard({ issue, isCandidateOrAdmin, onEdit, onOpenActionModal }: Iss
 
   return (
     <div
+      onClick={() => onOpenDetail?.(issue)}
       style={{
         background: '#FFFFFF',
-        borderRadius: '18px',
-        padding: '16px',
+        borderRadius: '14px',
+        padding: '11px 12px',
         border: isRejected
           ? '1.5px solid #CBD5E1'
           : isClosed
           ? '1.5px solid #86EFAC'
           : isInProgress
           ? '1.5px solid #FCD34D'
-          : '1.5px solid rgba(207, 214, 196, 0.5)',
-        boxShadow: '0 4px 12px -2px rgba(90, 75, 60, 0.08)',
+          : '1.5px solid rgba(207, 214, 196, 0.55)',
+        boxShadow: '0 3px 10px -2px rgba(90, 75, 60, 0.06)',
         display: 'flex',
         flexDirection: 'column',
-        gap: '10px',
+        gap: '7px',
+        cursor: 'pointer',
         transition: 'all 0.15s ease',
       }}
+      title="विवरण देखने के लिए क्लिक करें"
     >
       {/* Title & Priority */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
-        <div style={{ fontSize: '14px', fontWeight: 900, color: '#0F172A', lineHeight: 1.35, flex: 1 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' }}>
+        <div
+          style={{
+            fontSize: '12.5px',
+            fontWeight: 900,
+            color: '#0F172A',
+            lineHeight: 1.35,
+            flex: 1,
+            display: '-webkit-box',
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden',
+          }}
+        >
           {issue.title}
         </div>
         <span
           style={{
             background: pBg,
             color: pColor,
-            borderRadius: '8px',
-            padding: '2px 8px',
-            fontSize: '10px',
+            borderRadius: '6px',
+            padding: '1px 6px',
+            fontSize: '9.5px',
             fontWeight: 900,
             whiteSpace: 'nowrap',
             flexShrink: 0,
@@ -2254,15 +2575,15 @@ function IssueCard({ issue, isCandidateOrAdmin, onEdit, onOpenActionModal }: Iss
       </div>
 
       {/* Badges: Category & Date */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
         {issue.category && (
           <span
             style={{
               background: '#EFF6FF',
               color: '#2563EB',
-              borderRadius: '8px',
-              padding: '2px 8px',
-              fontSize: '10.5px',
+              borderRadius: '6px',
+              padding: '1px 6px',
+              fontSize: '10px',
               fontWeight: 800,
             }}
           >
@@ -2273,14 +2594,14 @@ function IssueCard({ issue, isCandidateOrAdmin, onEdit, onOpenActionModal }: Iss
           <span
             style={{
               color: '#64748B',
-              fontSize: '10.5px',
+              fontSize: '10px',
               fontWeight: 700,
               display: 'flex',
               alignItems: 'center',
-              gap: '3px',
+              gap: '2px',
             }}
           >
-            <Clock size={11} />
+            <Clock size={10} />
             {new Date(issue.createdAt).toLocaleDateString('hi-IN', { day: 'numeric', month: 'short' })}
           </span>
         )}
@@ -2292,17 +2613,17 @@ function IssueCard({ issue, isCandidateOrAdmin, onEdit, onOpenActionModal }: Iss
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '6px',
+            gap: '4px',
             color: '#475569',
-            fontSize: '12px',
+            fontSize: '11px',
             fontWeight: 800,
             background: '#F8FAFC',
-            padding: '6px 10px',
-            borderRadius: '10px',
+            padding: '4px 7px',
+            borderRadius: '8px',
             border: '1px solid #E2E8F0',
           }}
         >
-          <MapPin size={13} color="#64748B" style={{ flexShrink: 0 }} />
+          <MapPin size={11} color="#64748B" style={{ flexShrink: 0 }} />
           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {[issue.village, issue.area ? `वार्ड ${issue.area}` : '', issue.boothNumber ? `बूथ ${issue.boothNumber}` : '']
               .filter(Boolean)
@@ -2311,16 +2632,16 @@ function IssueCard({ issue, isCandidateOrAdmin, onEdit, onOpenActionModal }: Iss
         </div>
       )}
 
-      {/* Description Preview */}
+      {/* 1-Line Truncated Description Preview */}
       {baseDesc && (
         <div
           style={{
-            fontSize: '12px',
-            color: '#334155',
+            fontSize: '11px',
+            color: '#64748B',
             fontWeight: 600,
-            lineHeight: 1.45,
+            lineHeight: 1.35,
             display: '-webkit-box',
-            WebkitLineClamp: 2,
+            WebkitLineClamp: 1,
             WebkitBoxOrient: 'vertical',
             overflow: 'hidden',
           }}
@@ -2329,122 +2650,111 @@ function IssueCard({ issue, isCandidateOrAdmin, onEdit, onOpenActionModal }: Iss
         </div>
       )}
 
-      {/* 📌 Prominent Remarks / Reasons Box */}
+      {/* Prominent Remarks Pill if present */}
       {remarkText && (
         <div
           style={{
-            padding: '10px 12px',
-            borderRadius: '12px',
+            padding: '4px 8px',
+            borderRadius: '8px',
             background: isRejected ? '#FEF2F2' : isClosed ? '#F0FDF4' : '#FFFBEB',
-            border: isRejected ? '1.5px solid #FECACA' : isClosed ? '1.5px solid #BBF7D0' : '1.5px solid #FDE68A',
-            fontSize: '12px',
+            border: isRejected ? '1px solid #FECACA' : isClosed ? '1px solid #BBF7D0' : '1px solid #FDE68A',
+            fontSize: '10.5px',
+            color: isRejected ? '#991B1B' : isClosed ? '#166534' : '#92400E',
+            fontWeight: 800,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
           }}
         >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: '3px',
-              fontSize: '11px',
-              fontWeight: 900,
-              color: isRejected ? '#DC2626' : isClosed ? '#15803D' : '#B45309',
-            }}
-          >
-            <span>📌 {remarkHeader || (isRejected ? 'अस्वीकृति कारण' : 'अधिकारी/प्रत्याशी रिमार्क')}:</span>
-            {issue.updatedByName && (
-              <span style={{ fontSize: '10px', opacity: 0.85 }}>({issue.updatedByName})</span>
-            )}
-          </div>
-          <div
-            style={{
-              color: isRejected ? '#991B1B' : isClosed ? '#166534' : '#92400E',
-              fontWeight: 750,
-              lineHeight: 1.4,
-            }}
-          >
-            {remarkText}
-          </div>
-        </div>
-      )}
-
-      {/* Reporter info */}
-      {issue.reportedBy && (
-        <div style={{ fontSize: '10.5px', color: '#94A3B8', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
-          <UserCheck size={12} /> शिकायतकर्ता: {issue.reportedBy}
+          📌 {isRejected ? 'अस्वीकृत' : isClosed ? 'हल नोट' : 'अपडेट'}: {remarkText}
         </div>
       )}
 
       {/* Action Buttons */}
-      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '4px', borderTop: '1px solid #F1F5F9', paddingTop: '8px' }}>
-        {/* Candidate & Manager: Action with Remarks */}
+      <div
+        style={{
+          display: 'flex',
+          gap: '6px',
+          marginTop: '2px',
+          borderTop: '1px solid #F1F5F9',
+          paddingTop: '6px',
+        }}
+        onClick={(e) => e.stopPropagation()}
+      >
         {isCandidateOrAdmin ? (
           <button
-            onClick={() => onOpenActionModal(issue)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpenActionModal(issue);
+            }}
             style={{
               flex: 1,
-              padding: '7px 12px',
-              borderRadius: '10px',
-              border: '1.5px solid #6366F1',
+              padding: '5px 8px',
+              borderRadius: '8px',
+              border: '1.2px solid #6366F1',
               background: 'linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%)',
               color: '#4338CA',
-              fontSize: '11.5px',
+              fontSize: '11px',
               fontWeight: 900,
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '6px',
-              boxShadow: '0 2px 6px rgba(99, 102, 241, 0.15)',
+              gap: '4px',
             }}
           >
-            <MessageSquare size={13} />
-            स्थिति व रिमार्क अपडेट करें
+            <MessageSquare size={12} />
+            अपडेट
           </button>
         ) : (
-          /* Worker Quick Status - also opens action modal for note */
           <button
-            onClick={() => onOpenActionModal(issue, issue.status === 'Open' ? 'InProgress' : 'Closed')}
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpenActionModal(issue, issue.status === 'Open' ? 'InProgress' : 'Closed');
+            }}
             style={{
               flex: 1,
-              padding: '7px 12px',
-              borderRadius: '10px',
-              border: '1.5px solid #10B981',
+              padding: '5px 8px',
+              borderRadius: '8px',
+              border: '1.2px solid #10B981',
               background: 'linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)',
               color: '#065F46',
-              fontSize: '11.5px',
+              fontSize: '11px',
               fontWeight: 900,
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '6px',
+              gap: '4px',
             }}
           >
-            <Check size={13} />
-            {issue.status === 'Open' ? 'प्रक्रिया शुरू करें' : 'हल नोट करें'}
+            <Check size={12} />
+            {issue.status === 'Open' ? 'शुरू करें' : 'हल करें'}
           </button>
         )}
 
         {/* Edit Button */}
         <button
-          onClick={() => onEdit(issue)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onEdit(issue);
+          }}
           style={{
-            padding: '7px 10px',
-            borderRadius: '10px',
+            padding: '5px 8px',
+            borderRadius: '8px',
             border: '1px solid #CBD5E1',
             background: '#FFFFFF',
             color: '#475569',
-            fontSize: '11.5px',
+            fontSize: '11px',
             fontWeight: 800,
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
-            gap: '4px',
+            justifyContent: 'center',
           }}
           title="संपादित करें"
         >
-          <Edit2 size={12} />
+          <Edit2 size={11} />
         </button>
       </div>
     </div>

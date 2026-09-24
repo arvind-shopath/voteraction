@@ -4,7 +4,7 @@
  */
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, memo } from 'react';
 import Link from 'next/link';
 import {
     AlertTriangle, TrendingUp, CheckCircle2, Clock, MapPin, Search, Eye, X,
@@ -17,14 +17,52 @@ import {
     sendWarRoomAlert, getAssemblyWorkersList
 } from '@/app/actions/dashboard';
 import { getVigilanceAlerts, updateVigilanceAlertStatus } from '@/app/actions/voters';
+import { useSession } from '@/hooks/useSafeSession';
+
+// Isolated clock component that only re-renders itself every second
+const LiveClock = memo(function LiveClock() {
+    const [currentTime, setCurrentTime] = useState<string | null>(null);
+
+    useEffect(() => {
+        setCurrentTime(new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+        const clock = setInterval(() => {
+            setCurrentTime(new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+        }, 1000);
+        return () => clearInterval(clock);
+    }, []);
+
+    if (!currentTime) return null;
+
+    return (
+        <div style={{
+            background: 'rgba(2, 6, 23, 0.65)',
+            border: '1px solid rgba(255, 255, 255, 0.12)',
+            padding: '7px 14px',
+            borderRadius: '12px',
+            color: '#34D399',
+            fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+            fontSize: '14.5px',
+            fontWeight: '900',
+            letterSpacing: '0.5px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.4)'
+        }}>
+            <Clock size={15} color="#34D399" />
+            <span>{currentTime}</span>
+        </div>
+    );
+});
 
 export default function CandidateWarRoom({ assemblyId }: { assemblyId: number }) {
+    const { data: session } = useSession();
     const [data, setData] = useState<any>(null);
     const [vigilanceAlerts, setVigilanceAlerts] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState('All'); // All, Alert, Low, High
     const [searchTerm, setSearchTerm] = useState('');
-    const [time, setTime] = useState<string | null>(null);
+    const [visibleBoothCount, setVisibleBoothCount] = useState<number>(60);
 
     const [showDrawer, setShowDrawer] = useState(false);
     const [activeTab, setActiveTab] = useState<'live' | 'history'>('live');
@@ -138,10 +176,7 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
     useEffect(() => {
         load();
         const interval = setInterval(load, 15000); // 15s refresh for War Room
-        const clock = setInterval(() => {
-            setTime(new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
-        }, 1000);
-        return () => { clearInterval(interval); clearInterval(clock); };
+        return () => clearInterval(interval);
     }, [assemblyId]);
 
     useEffect(() => {
@@ -272,7 +307,7 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
         );
     }
 
-    const getSortedBooths = () => {
+    const filteredBooths = useMemo(() => {
         if (!data?.booths) return [];
         let filtered = [...data.booths];
         if (filter === 'Alert') filtered = filtered.filter((b: any) => b.status === 'Alert');
@@ -286,14 +321,20 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
             );
         }
 
+        // Scope to assigned booth if user is a Booth Manager
+        const myBoothNum = (session?.user as any)?.boothNumber;
+        const currentRole = (session?.user as any)?.role;
+        const currentWorkerType = (session?.user as any)?.workerType;
+        if (myBoothNum && (currentRole === 'WORKER' || currentRole === 'BOOTH_MANAGER' || currentWorkerType === 'BOOTH_MANAGER')) {
+            filtered = filtered.filter((b: any) => Number(b.number) === Number(myBoothNum));
+        }
+
         return filtered.sort((a: any, b: any) => {
             if (a.status === 'Alert' && b.status !== 'Alert') return -1;
             if (a.status !== 'Alert' && b.status === 'Alert') return 1;
             return a.number - b.number;
         });
-    };
-
-    const filteredBooths = getSortedBooths();
+    }, [data?.booths, filter, searchTerm, session?.user]);
 
     const stats = {
         avgTurnout: 0,
@@ -322,62 +363,45 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
                 overflow: 'hidden',
                 boxShadow: '0 20px 40px -10px rgba(15, 23, 42, 0.3)'
             }}>
-                <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', justifyContent: 'space-between', alignItems: isMobile ? 'stretch' : 'center', position: 'relative', zIndex: 10, gap: isMobile ? '14px' : '16px' }}>
-                    <div>
-                        <h1 style={{ fontSize: '24px', fontWeight: '950', display: 'flex', alignItems: 'center', gap: '10px', letterSpacing: '-0.5px', margin: '0 0 10px 0', color: 'white' }}>
-                            <Activity size={26} color="#EF4444" /> मतदान वॉर रूम - LIVE
-                        </h1>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                            <span style={{ background: 'rgba(239, 68, 68, 0.2)', border: '1px solid rgba(239, 68, 68, 0.4)', color: '#FCA5A5', padding: '6px 16px', borderRadius: '24px', fontSize: '13px', fontWeight: '900', display: 'flex', alignItems: 'center', gap: '8px', letterSpacing: '0.5px' }}>
-                                <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#EF4444' }} className="animate-ping"></div> LIVE TRACKING
-                            </span>
-                        </div>
+                <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', justifyContent: 'space-between', alignItems: isMobile ? 'stretch' : 'center', position: 'relative', zIndex: 10, gap: isMobile ? '14px' : '16px', flexWrap: 'nowrap' }}>
+                    {/* Left: Title */}
+                    <h1 style={{ fontSize: isMobile ? '20px' : '22px', fontWeight: '950', display: 'flex', alignItems: 'center', gap: '10px', letterSpacing: '-0.5px', margin: 0, color: 'white', whiteSpace: 'nowrap' }}>
+                        <Activity size={24} color="#EF4444" /> मतदान वॉर रूम - LIVE
+                    </h1>
+
+                    {/* Center: Live Tracking Badge + Clock */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', justifyContent: isMobile ? 'flex-start' : 'center', flexWrap: 'wrap' }}>
+                        <span style={{ background: 'rgba(239, 68, 68, 0.2)', border: '1px solid rgba(239, 68, 68, 0.4)', color: '#FCA5A5', padding: '6px 14px', borderRadius: '24px', fontSize: '12.5px', fontWeight: '900', display: 'flex', alignItems: 'center', gap: '8px', letterSpacing: '0.5px' }}>
+                            <div style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#EF4444' }} className="animate-ping"></div> LIVE TRACKING
+                        </span>
+
+                        <LiveClock />
                     </div>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-                        {/* Live Clock */}
-                        {time && (
-                            <div style={{
-                                background: 'rgba(2, 6, 23, 0.65)',
-                                border: '1px solid rgba(255, 255, 255, 0.12)',
-                                padding: '8px 16px',
-                                borderRadius: '12px',
-                                color: '#34D399',
-                                fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-                                fontSize: '15px',
-                                fontWeight: '900',
-                                letterSpacing: '0.5px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '8px',
-                                boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.4)'
-                            }}>
-                                <Clock size={16} color="#34D399" />
-                                <span>{time}</span>
-                            </div>
-                        )}
-
-                        {/* Alert Action Button */}
+                    {/* Right: Alert Action Button */}
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: isMobile ? 'stretch' : 'flex-end' }}>
                         <button
                             onClick={() => handleOpenAlertModal()}
                             style={{
+                                width: isMobile ? '100%' : 'auto',
                                 background: 'linear-gradient(135deg, #EF4444, #DC2626)',
                                 color: 'white',
                                 border: 'none',
-                                padding: isMobile ? '12px 16px' : '12px 22px',
+                                padding: isMobile ? '12px 16px' : '10px 20px',
                                 borderRadius: '14px',
                                 fontWeight: '900',
-                                fontSize: '14px',
+                                fontSize: '13.5px',
                                 cursor: 'pointer',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 gap: '8px',
                                 boxShadow: '0 8px 20px -4px rgba(239, 68, 68, 0.5)',
-                                transition: 'all 0.2s'
+                                transition: 'all 0.2s',
+                                whiteSpace: 'nowrap'
                             }}
                         >
-                            <Megaphone size={18} /> 📢 अलर्ट / निर्देश भेजें
+                            <Megaphone size={16} /> 📢 अलर्ट / निर्देश भेजें
                         </button>
                     </div>
                 </div>
@@ -753,7 +777,7 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
 
             {/* 3. INTERACTIVE BOOTH GRID (CLICKABLE CARDS) */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 240px), 1fr))', gap: isMobile ? '12px' : '16px' }}>
-                {filteredBooths.map((b: any) => {
+                {filteredBooths.slice(0, visibleBoothCount).map((b: any) => {
                     const isAlert = b.status === 'Alert';
                     const isLow = b.turnout < 30;
                     return (
@@ -829,6 +853,29 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
                     );
                 })}
             </div>
+
+            {/* Load More Booths Button */}
+            {filteredBooths.length > visibleBoothCount && (
+                <div style={{ textAlign: 'center', marginTop: '24px', marginBottom: '16px' }}>
+                    <button
+                        onClick={() => setVisibleBoothCount(prev => prev + 60)}
+                        style={{
+                            background: '#0F172A',
+                            color: '#FFFFFF',
+                            border: 'none',
+                            padding: '12px 28px',
+                            borderRadius: '16px',
+                            fontWeight: '800',
+                            fontSize: '14px',
+                            cursor: 'pointer',
+                            boxShadow: '0 4px 14px rgba(15, 23, 42, 0.25)',
+                            transition: 'all 0.2s ease'
+                        }}
+                    >
+                        + और बूथ देखें ({filteredBooths.length - visibleBoothCount} बूथ शेष)
+                    </button>
+                </div>
+            )}
 
             {/* ============================================================ */}
             {/* 4. BOOTH COMMAND & ACTION MODAL (CLICKED BOOTH) */}

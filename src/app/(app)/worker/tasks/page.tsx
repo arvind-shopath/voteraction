@@ -205,12 +205,6 @@ export default function WorkerTasksPage() {
         return null;
     };
 
-    if (loading) return (
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '400px' }}>
-            <Loader2 className="animate-spin" size={40} color="var(--primary-bg)" />
-        </div>
-    );
-
     return (
         <div style={{ maxWidth: '900px', margin: '0 auto', paddingBottom: '100px' }}>
             {/* Notice Banner */}
@@ -231,7 +225,12 @@ export default function WorkerTasksPage() {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                {tasks.length === 0 ? (
+                {loading && tasks.length === 0 ? (
+                    <div style={{ textAlign: 'center', padding: '60px', background: 'rgba(255, 255, 255, 0.85)', borderRadius: '24px', border: '1.5px solid rgba(255, 255, 255, 0.9)' }}>
+                        <Loader2 className="animate-spin" size={36} color="var(--primary-bg)" style={{ margin: '0 auto 12px' }} />
+                        <p style={{ color: '#64748B', fontWeight: '700' }}>कार्य लोड हो रहे हैं...</p>
+                    </div>
+                ) : tasks.length === 0 ? (
                     <div style={{ textAlign: 'center', padding: '60px', background: 'white', borderRadius: '24px', border: '2px dashed #E2E8F0' }}>
                         <Clock size={48} color="#94A3B8" style={{ marginBottom: '16px' }} />
                         <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#475569' }}>कोई कार्य आवंटित नहीं है</h3>

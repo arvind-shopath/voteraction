@@ -1573,7 +1573,7 @@ export async function getWarRoomStats(assemblyId: number) {
         }
     };
 
-    setInCache(cacheKey, result, 10000); // 10s fast cache
+    setInCache(cacheKey, result, 30000); // 30s fast cache
     return result;
 }
 

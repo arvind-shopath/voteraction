@@ -11,7 +11,6 @@ import CandidateSelector from './CandidateSelector';
 export default function PollDayPage() {
     const { effectiveRole, effectiveWorkerType } = useView();
     const { data: session }: any = useSession();
-    const [currentTime, setCurrentTime] = useState<string | null>(null);
     const [candidateName, setCandidateName] = useState('');
     const [assemblyName, setAssemblyName] = useState('');
     const [assemblyNumber, setAssemblyNumber] = useState<number | null>(null);
@@ -71,14 +70,6 @@ export default function PollDayPage() {
                 .catch(() => {});
         }
     }, [finalAssemblyId, candidatesList]);
-
-    useEffect(() => {
-        const timer = setInterval(() => {
-            const now = new Date();
-            setCurrentTime(now.toLocaleTimeString('hi-IN'));
-        }, 1000);
-        return () => clearInterval(timer);
-    }, []);
 
     if (!mounted) return null;
 
@@ -188,11 +179,17 @@ export default function PollDayPage() {
             )}
 
             {/* Route to appropriate War Room */}
-            {effectiveRole === 'WORKER' && (session?.user as any)?.workerType !== 'SOCIAL_MEDIA_INCHARGE' && (effectiveWorkerType as any) !== 'SOCIAL_MEDIA_INCHARGE' ? (
-                <WorkerWarRoom boothNumber={session?.user?.boothNumber || 1} assemblyId={finalAssemblyId} />
-            ) : (
-                <CandidateWarRoom assemblyId={finalAssemblyId} />
-            )}
+            {(() => {
+                const currentRole = effectiveRole || (session?.user as any)?.role;
+                const currentWorkerType = effectiveWorkerType || (session?.user as any)?.workerType;
+                const isWorker = (currentRole === 'WORKER' || currentRole === 'BOOTH_MANAGER' || currentRole === 'PANNA_PRAMUKH' || currentRole === 'VOLUNTEER')
+                    && currentWorkerType !== 'SOCIAL_MEDIA_INCHARGE';
+
+                if (isWorker) {
+                    return <WorkerWarRoom boothNumber={session?.user?.boothNumber || 1} assemblyId={finalAssemblyId} />;
+                }
+                return <CandidateWarRoom assemblyId={finalAssemblyId} />;
+            })()}
 
             <style jsx global>{`
                 @keyframes pulse-live {

@@ -209,12 +209,13 @@ export default function CandidateSettingsPage() {
 
             {/* Page Title & Candidate Meta */}
             <div style={{
-                background: 'white',
+                background: 'rgba(255, 255, 255, 0.85)',
+                backdropFilter: 'blur(12px)',
                 padding: '24px',
                 borderRadius: '20px',
-                border: '1px solid #E2E8F0',
+                border: '1.5px solid rgba(255, 255, 255, 0.9)',
                 marginBottom: '24px',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.02)'
+                boxShadow: '0 4px 15px rgba(0,0,0,0.03)'
             }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
                     <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: '#EEF2FF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4F46E5' }}>
@@ -233,12 +234,13 @@ export default function CandidateSettingsPage() {
 
             {/* 🎛️ SECTION 1: FEATURE PERMISSION MATRIX */}
             <div style={{
-                background: 'white',
+                background: 'rgba(255, 255, 255, 0.85)',
+                backdropFilter: 'blur(12px)',
                 padding: '28px',
                 borderRadius: '20px',
-                border: '1.5px solid #E2E8F0',
+                border: '1.5px solid rgba(255, 255, 255, 0.9)',
                 marginBottom: '24px',
-                boxShadow: '0 4px 16px rgba(0,0,0,0.03)'
+                boxShadow: '0 4px 15px rgba(0,0,0,0.03)'
             }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '12px' }}>
                     <div>
@@ -321,12 +323,12 @@ export default function CandidateSettingsPage() {
                                                 style={{
                                                     padding: '14px 16px',
                                                     background: isSpecialSuperEvm
-                                                        ? (isEnabled ? '#FFFBEB' : '#FFFFFF')
-                                                        : (isEnabled ? '#F0FDF4' : '#FFFFFF'),
+                                                        ? (isEnabled ? '#FFFBEB' : 'rgba(255, 255, 255, 0.7)')
+                                                        : (isEnabled ? '#F0FDF4' : 'rgba(255, 255, 255, 0.7)'),
                                                     borderRadius: '14px',
                                                     border: isSpecialSuperEvm
                                                         ? (isEnabled ? '2px solid #F59E0B' : '1.5px dashed #CBD5E1')
-                                                        : (isEnabled ? '1.5px solid #86EFAC' : '1.5px solid #E2E8F0'),
+                                                        : (isEnabled ? '1.5px solid #86EFAC' : '1.5px solid rgba(226, 232, 240, 0.8)'),
                                                     display: 'flex',
                                                     justifyContent: 'space-between',
                                                     alignItems: 'center',
@@ -417,10 +419,12 @@ export default function CandidateSettingsPage() {
 
             {/* 🔒 SECTION 3: PROXY & SECURITY SETTINGS */}
             <div style={{
-                background: 'white',
+                background: 'rgba(255, 255, 255, 0.85)',
+                backdropFilter: 'blur(12px)',
                 padding: '28px',
                 borderRadius: '20px',
-                border: '1px solid #E2E8F0'
+                border: '1.5px solid rgba(255, 255, 255, 0.9)',
+                boxShadow: '0 4px 15px rgba(0,0,0,0.03)'
             }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                     <div>

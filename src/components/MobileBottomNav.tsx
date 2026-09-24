@@ -1,28 +1,42 @@
 'use client';
 
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-
-const NAV_ITEMS = [
-    { label: 'होम', path: '/dashboard' },
-    { label: 'मतदाता', path: '/voters' },
-    { label: 'बूथ', path: '/booths' },
-    { label: 'जनसंपर्क', path: '/jansampark' },
-    { label: 'कार्य', path: '/tasks' },
-    { label: 'वॉर रूम', path: '/poll-day' },
-    { label: 'कार्यक्रम', path: '/events' },
-    { label: 'समस्याएं', path: '/issues' },
-    { label: 'रिपोर्ट', path: '/reports' },
-    { label: 'कैंपेन प्रोग्रेस', path: '/campaign-progress' },
-    { label: 'टीम', path: '/workers' },
-    { label: 'सर्वे', path: '/surveys' },
-];
+import { useSession } from '@/hooks/useSafeSession';
+import { useView } from '@/context/ViewContext';
+import { getAppMenuItems } from '@/lib/navigation';
 
 export default function MobileBottomNav() {
     const pathname = usePathname();
     const activeItemRef = useRef<HTMLAnchorElement>(null);
     const navContainerRef = useRef<HTMLElement>(null);
+    const { data: session }: any = useSession();
+    const { effectiveRole, effectiveWorkerType, simulationPersona } = useView();
+    const [lang, setLang] = useState('hi');
+
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            const stored = localStorage.getItem('app_lang');
+            if (stored) setLang(stored);
+        }
+    }, []);
+
+    const realRole = session?.user?.role || 'CANDIDATE';
+    const role = effectiveRole || realRole;
+    const workerType = effectiveWorkerType || session?.user?.workerType;
+    const isSimulatingActive = (effectiveRole && effectiveRole !== realRole) || !!simulationPersona;
+    const isGlobal = (role === 'ADMIN' || role === 'SUPERADMIN') && !isSimulatingActive;
+
+    const navItems = getAppMenuItems({
+        role,
+        realRole,
+        workerType,
+        isSimulatingActive,
+        isGlobal,
+        rawFeatures: session?.user?.enabledFeatures,
+        lang
+    });
 
     // Auto-scroll active item into the exact center of mobile screen
     useEffect(() => {
@@ -79,8 +93,12 @@ export default function MobileBottomNav() {
                 minWidth: 'max-content',
                 padding: '0 40vw 0 40vw' // Generous padding so any item can smoothly sit in dead center
             }}>
-                {NAV_ITEMS.map((item) => {
-                    const isActive = pathname === item.path || (item.path !== '/dashboard' && pathname?.startsWith(item.path));
+                {navItems.map((item) => {
+                    const isActive = pathname === item.path || (
+                        item.path !== '/dashboard' &&
+                        item.path !== '/admin' &&
+                        pathname?.startsWith(item.path + '/')
+                    );
 
                     return (
                         <Link
@@ -126,7 +144,7 @@ export default function MobileBottomNav() {
                                     boxShadow: '0 1px 2px rgba(0,0,0,0.25)'
                                 }} />
                             )}
-                            <span>{item.label}</span>
+                            <span>{item.name}</span>
                         </Link>
                     );
                 })}

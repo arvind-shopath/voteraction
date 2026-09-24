@@ -134,7 +134,6 @@ export async function POST(req: NextRequest) {
             revalidatePath('/booths');
             revalidatePath('/voters');
             revalidatePath('/households');
-            revalidatePath('/reports');
         } catch (e) {}
 
         return NextResponse.json({

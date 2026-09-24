@@ -475,11 +475,8 @@ function PointsKPICard({ workerId, isMobile }: { workerId: number; isMobile: boo
                     <Crown size={22} />
                 </div>
                 <div>
-                    <div style={{ fontSize: '15px', fontWeight: '800', color: '#92400E' }}>
-                        कार्यकर्ता प्रदर्शन अंक (Reward Points)
-                    </div>
-                    <div style={{ fontSize: '12px', color: '#B45309', fontWeight: '600' }}>
-                        जनसंपर्क, सोशल टास्क एवं रिपोर्टिंग से अर्जित अंक
+                    <div style={{ fontSize: '16px', fontWeight: '900', color: '#92400E' }}>
+                        आपके अंक
                     </div>
                 </div>
             </div>

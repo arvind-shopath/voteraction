@@ -33,6 +33,8 @@ import CallFeedbackModal from '@/components/voters/CallFeedbackModal';
 import VoterTaggingModal from '@/components/voters/VoterTaggingModal';
 import { generateWhatsAppVoterSlipText, getWhatsAppShareUrl } from '@/lib/whatsapp-slip';
 import { isFeatureEnabled } from '@/lib/features';
+import VoterSwipeCardStack from '@/components/voters/VoterSwipeCardStack';
+import SwipeableVoterCard from '@/components/voters/SwipeableVoterCard';
 
 // --- STYLES & SUB-COMPONENTS (HOISTED) ---
 // ... (omitting repeated styles for brevity if needed, but tool needs exact match or full block)
@@ -193,12 +195,17 @@ const InfoBox = ({ label, value }: any) => {
 const getEditFieldStyle = (val: any) => {
     const isBlank = !val || String(val).trim() === '';
     return {
-        ...inputStyle,
-        padding: '10px 12px',
-        background: isBlank ? '#FFFBEB' : '#F8FAFC',
-        border: isBlank ? '1.5px dashed #F59E0B' : '1px solid #CBD5E1',
-        color: isBlank ? '#B45309' : '#1E293B',
-        transition: 'all 0.2s'
+        width: '100%',
+        padding: '10px 14px',
+        borderRadius: '12px',
+        fontSize: '13.5px',
+        fontWeight: '500',
+        appearance: 'none' as const,
+        background: isBlank ? 'rgba(245, 158, 11, 0.08)' : '#0F172A',
+        border: isBlank ? '1.5px dashed #F59E0B' : '1px solid #334155',
+        color: isBlank ? '#FBBF24' : '#F8FAFC',
+        transition: 'all 0.2s',
+        outline: 'none'
     };
 };
 
@@ -292,8 +299,8 @@ export default function CandidateVotersView() {
     const [voters, setVoters] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
     const fetchIdRef = useRef(0); // stale-result guard: tracks the latest fetch invocation
-    const [activeTab, setActiveTab] = useState<'voters' | 'households' | 'map'>(
-        urlTab === 'map' ? 'map' : (urlTab === 'households' ? 'households' : 'voters')
+    const [activeTab, setActiveTab] = useState<'voters' | 'households' | 'map' | 'swipe'>(
+        urlTab === 'map' ? 'map' : (urlTab === 'households' ? 'households' : (urlTab === 'swipe' ? 'swipe' : 'voters'))
     );
 
     useEffect(() => {
@@ -301,17 +308,116 @@ export default function CandidateVotersView() {
             setActiveTab('map');
         } else if (urlTab === 'households') {
             setActiveTab('households');
+        } else if (urlTab === 'swipe') {
+            setActiveTab('swipe');
         } else if (urlTab === 'voters') {
             setActiveTab('voters');
         }
     }, [urlTab]);
     const [householdTotalCount, setHouseholdTotalCount] = useState<number>(0);
     const [mapPointsCount, setMapPointsCount] = useState<number>(0);
-    const [isFilterExpanded, setIsFilterExpanded] = useState(true);
+    const [isFilterExpanded, setIsFilterExpanded] = useState(false);
     const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
     const [viewVoter, setViewVoter] = useState<any | null>(null);
     const [isEditing, setIsEditing] = useState(false);
     const [editData, setEditData] = useState<any>({});
+    const [customCasteInput, setCustomCasteInput] = useState('');
+    const [isCustomCaste, setIsCustomCaste] = useState(false);
+    const [dynamicCasteOptions, setDynamicCasteOptions] = useState<Record<string, string[]>>(() => {
+        try {
+            if (typeof window !== 'undefined') {
+                const saved = localStorage.getItem('va_system_custom_castes');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    const merged: Record<string, string[]> = {};
+                    for (const [k, v] of Object.entries(CASTE_OPTIONS)) {
+                        merged[k] = [...(v as string[])];
+                    }
+                    for (const [cat, list] of Object.entries(parsed)) {
+                        if (merged[cat]) {
+                            const existing = new Set(merged[cat]);
+                            (list as string[]).forEach(c => {
+                                if (!existing.has(c)) {
+                                    const otherIdx = merged[cat].indexOf('अन्य');
+                                    if (otherIdx !== -1) {
+                                        merged[cat].splice(otherIdx, 0, c);
+                                    } else {
+                                        merged[cat].push(c);
+                                    }
+                                }
+                            });
+                        }
+                    }
+                    return merged;
+                }
+            }
+        } catch (e) {}
+        return CASTE_OPTIONS;
+    });
+
+    const saveNewCustomCaste = (categoryKey: string, newCaste: string) => {
+        const trimmed = newCaste.trim();
+        if (!trimmed || trimmed === 'अन्य') return;
+
+        setDynamicCasteOptions(prev => {
+            const catList = prev[categoryKey] ? [...prev[categoryKey]] : ['अन्य'];
+            if (!catList.includes(trimmed)) {
+                const otherIdx = catList.indexOf('अन्य');
+                if (otherIdx !== -1) {
+                    catList.splice(otherIdx, 0, trimmed);
+                } else {
+                    catList.push(trimmed);
+                }
+            }
+            const updated = { ...prev, [categoryKey]: catList };
+            try {
+                if (typeof window !== 'undefined') {
+                    const existingSaved = JSON.parse(localStorage.getItem('va_system_custom_castes') || '{}');
+                    const catSaved = existingSaved[categoryKey] || [];
+                    if (!catSaved.includes(trimmed)) catSaved.push(trimmed);
+                    existingSaved[categoryKey] = catSaved;
+                    localStorage.setItem('va_system_custom_castes', JSON.stringify(existingSaved));
+                }
+            } catch (e) {}
+            return updated;
+        });
+    };
+
+    const [activeVoterModalTab, setActiveVoterModalTab] = useState<'personal' | 'family' | 'tags_ops'>('personal');
+
+    const openVoterEditModal = (v: any) => {
+        const formatted = formatVoterForEdit(v);
+        setViewVoter({ ...v, family: [] });
+        setIsEditing(true);
+        setEditData(formatted);
+        const currentList = dynamicCasteOptions[formatted.casteCategoryKey] || CASTE_OPTIONS[formatted.casteCategoryKey] || [];
+        if (formatted.caste && !currentList.includes(formatted.caste) && formatted.caste !== 'अन्य') {
+            setIsCustomCaste(true);
+            setCustomCasteInput(formatted.caste);
+        } else if (formatted.caste === 'अन्य') {
+            setIsCustomCaste(true);
+            setCustomCasteInput('');
+        } else {
+            setIsCustomCaste(false);
+            setCustomCasteInput('');
+        }
+        setActiveVoterModalTab('personal');
+        setIsLoadingFamily(true);
+        getVoterWithFamily(v.id).then(fullData => {
+            if (fullData) {
+                const fullFormatted = formatVoterForEdit(fullData);
+                setViewVoter(fullData);
+                setEditData(fullFormatted);
+                const curL = dynamicCasteOptions[fullFormatted.casteCategoryKey] || CASTE_OPTIONS[fullFormatted.casteCategoryKey] || [];
+                if (fullFormatted.caste && !curL.includes(fullFormatted.caste) && fullFormatted.caste !== 'अन्य') {
+                    setIsCustomCaste(true);
+                    setCustomCasteInput(fullFormatted.caste);
+                }
+            }
+            setIsLoadingFamily(false);
+        });
+    };
+
     const [familySearch, setFamilySearch] = useState('');
     const [familyResults, setFamilyResults] = useState<any[]>([]);
     const [isLoadingFamily, setIsLoadingFamily] = useState(false);
@@ -334,6 +440,18 @@ export default function CandidateVotersView() {
     const [deleteReason, setDeleteReason] = useState('मृत्यु (Deceased)');
     const [deleteNotes, setDeleteNotes] = useState('');
     const [isSubmittingEciDelete, setIsSubmittingEciDelete] = useState(false);
+
+    useEffect(() => {
+        if (typeof document === 'undefined') return;
+        if (viewVoter || isAddModalOpen || deleteEciModalVoter) {
+            document.body.classList.add('has-modal-open');
+        } else {
+            document.body.classList.remove('has-modal-open');
+        }
+        return () => {
+            document.body.classList.remove('has-modal-open');
+        };
+    }, [viewVoter, isAddModalOpen, deleteEciModalVoter]);
 
     // Voter Change History / Audit Trail State (For Candidate: Worker changes only)
     const [voterHistoryLogs, setVoterHistoryLogs] = useState<any[]>([]);
@@ -421,13 +539,21 @@ export default function CandidateVotersView() {
         if (!viewVoter) return;
         setIsSaving(true);
         try {
+            let finalEditData = { ...editData };
+            if (customCasteInput.trim() && (editData.caste === 'अन्य' || !editData.caste || isCustomCaste)) {
+                const newCaste = customCasteInput.trim();
+                finalEditData.caste = newCaste;
+                if (editData.casteCategoryKey) {
+                    saveNewCustomCaste(editData.casteCategoryKey, newCaste);
+                }
+            }
             // Always update local IndexedDB first for instant 0ms latency
-            await updateLocalVoter(viewVoter.id, editData);
-            setViewVoter({ ...viewVoter, ...editData });
+            await updateLocalVoter(viewVoter.id, finalEditData);
+            setViewVoter({ ...viewVoter, ...finalEditData });
 
             // Try sending to server if online
             try {
-                await updateVoter(viewVoter.id, editData);
+                await updateVoter(viewVoter.id, finalEditData);
             } catch (netErr) {
                 console.log("[OFFLINE EDIT] Server offline, queued locally in IndexedDB:", netErr);
             }
@@ -720,18 +846,26 @@ export default function CandidateVotersView() {
         }
     }, [assemblyId, session?.user?.assemblyId]);
 
+    const myBoothNum = assignedBooth?.number || session?.user?.boothNumber;
+
     // Booth Manager logic: Lock filter to assigned booth
     useEffect(() => {
-        if (isBoothManager && session?.user?.id) {
-            getWorkerBooth(parseInt(session.user.id), assemblyId || 1).then(booth => {
-                if (booth) {
-                    setAssignedBooth(booth);
-                    setFilters(prev => ({ ...prev, booth: booth.number.toString() }));
-                    setNewVoter(prev => ({ ...prev, boothNumber: booth.number.toString() }));
-                }
-            });
+        if (isBoothManager) {
+            if (session?.user?.boothNumber) {
+                setFilters(prev => ({ ...prev, booth: session.user.boothNumber.toString() }));
+                setNewVoter(prev => ({ ...prev, boothNumber: session.user.boothNumber.toString() }));
+            }
+            if (session?.user?.id) {
+                getWorkerBooth(parseInt(session.user.id), assemblyId || 1).then(booth => {
+                    if (booth) {
+                        setAssignedBooth(booth);
+                        setFilters(prev => ({ ...prev, booth: booth.number.toString() }));
+                        setNewVoter(prev => ({ ...prev, boothNumber: booth.number.toString() }));
+                    }
+                });
+            }
         }
-    }, [isBoothManager, session?.user?.id, assemblyId]);
+    }, [isBoothManager, session?.user?.id, session?.user?.boothNumber, assemblyId]);
 
     const selectedBoothNum = filters.booth !== 'सभी बूथ' ? parseInt(filters.booth) : null;
     const selectedVillageName = filters.village !== 'सभी गांव' && filters.village !== 'सभी गांव / वार्ड' ? filters.village : null;
@@ -750,6 +884,10 @@ export default function CandidateVotersView() {
     }, [options.villages, options.villageBooths, selectedBoothNum]);
 
     const availableBooths = useMemo(() => {
+        if (isBoothManager && myBoothNum) {
+            const matched = (options.booths || []).find((b: any) => (typeof b === 'object' ? b.number : b) === myBoothNum);
+            return [matched || assignedBooth || { number: myBoothNum, name: `बूथ ${myBoothNum}` }];
+        }
         let bList = (Array.isArray(options.booths) && options.booths.length > 0)
             ? options.booths
             : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => ({ number: n, name: `बूथ ${n}` }));
@@ -763,7 +901,7 @@ export default function CandidateVotersView() {
             }
         }
         return bList;
-    }, [options.booths, options.villageBooths, selectedVillageName]);
+    }, [options.booths, options.villageBooths, selectedVillageName, isBoothManager, myBoothNum, assignedBooth]);
 
     const CATEGORY_DEFAULT_CASTES: Record<string, string[]> = {
         'सामान्य': ['ब्राह्मण', 'क्षत्रिय/राजपूत', 'वैश्य/बनिया', 'कायस्थ/लाला', 'भूमिहार', 'त्यागी'],
@@ -877,8 +1015,13 @@ export default function CandidateVotersView() {
         const isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
         setIsOfflineMode(!isOnline);
 
+        const effectiveBooth = (isBoothManager && myBoothNum)
+            ? String(myBoothNum)
+            : filters.booth;
+
         const payload = {
             ...filters,
+            booth: effectiveBooth,
             isHead: filters.isHead ? 'true' : undefined,
             isOutstation: filters.isOutstation ? 'true' : (filters.specialTag === 'OUTSTATION' ? 'true' : undefined),
             isInfluencer: filters.isInfluencer ? 'true' : (filters.specialTag === 'INFLUENCER' ? 'true' : undefined),
@@ -1394,11 +1537,11 @@ export default function CandidateVotersView() {
                     </div>
                 </div>
 
-                {/* 🌟 3 CORE TABS (No numbers in tabs, 3 equal tabs on mobile) */}
+                {/* 🌟 4 CORE TABS */}
                 <div className="no-print" style={{
                     display: 'grid',
-                    gridTemplateColumns: 'repeat(3, 1fr)',
-                    gap: isMobile ? '6px' : '10px',
+                    gridTemplateColumns: isMobile ? 'repeat(4, 1fr)' : 'repeat(4, minmax(130px, 1fr))',
+                    gap: isMobile ? '5px' : '10px',
                     background: 'rgba(0, 0, 0, 0.22)',
                     padding: isMobile ? '4px' : '6px',
                     borderRadius: isMobile ? '14px' : '16px',
@@ -1408,24 +1551,24 @@ export default function CandidateVotersView() {
                     <button
                         onClick={() => setActiveTab('voters')}
                         style={{
-                            padding: isMobile ? '8px 4px' : '10px 16px',
+                            padding: isMobile ? '8px 2px' : '10px 16px',
                             borderRadius: isMobile ? '10px' : '12px',
                             border: activeTab === 'voters' ? 'none' : '1px solid rgba(255,255,255,0.12)',
                             background: activeTab === 'voters' ? 'white' : 'rgba(255,255,255,0.08)',
                             color: activeTab === 'voters' ? 'var(--primary-bg, #0F766E)' : 'white',
                             fontWeight: '800',
-                            fontSize: isMobile ? '12px' : '14px',
+                            fontSize: isMobile ? '11px' : '14px',
                             cursor: 'pointer',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            gap: '6px',
+                            gap: '5px',
                             boxShadow: activeTab === 'voters' ? '0 4px 12px rgba(0,0,0,0.2)' : 'none',
                             transition: 'all 0.2s',
                             whiteSpace: 'nowrap'
                         }}
                     >
-                        <Users size={isMobile ? 14 : 16} />
+                        <Users size={isMobile ? 13 : 16} />
                         <span>मतदाता</span>
                     </button>
 
@@ -1433,24 +1576,24 @@ export default function CandidateVotersView() {
                         <button
                             onClick={() => setActiveTab('households')}
                             style={{
-                                padding: isMobile ? '8px 4px' : '10px 16px',
+                                padding: isMobile ? '8px 2px' : '10px 16px',
                                 borderRadius: isMobile ? '10px' : '12px',
                                 border: activeTab === 'households' ? 'none' : '1px solid rgba(255,255,255,0.12)',
                                 background: activeTab === 'households' ? 'white' : 'rgba(255,255,255,0.08)',
                                 color: activeTab === 'households' ? 'var(--primary-bg, #0F766E)' : 'white',
                                 fontWeight: '800',
-                                fontSize: isMobile ? '12px' : '14px',
+                                fontSize: isMobile ? '11px' : '14px',
                                 cursor: 'pointer',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                gap: '6px',
+                                gap: '5px',
                                 boxShadow: activeTab === 'households' ? '0 4px 12px rgba(0,0,0,0.2)' : 'none',
                                 transition: 'all 0.2s',
                                 whiteSpace: 'nowrap'
                             }}
                         >
-                            <Home size={isMobile ? 14 : 16} />
+                            <Home size={isMobile ? 13 : 16} />
                             <span>हाउसहोल्ड</span>
                         </button>
                     )}
@@ -1459,27 +1602,51 @@ export default function CandidateVotersView() {
                         <button
                             onClick={() => setActiveTab('map')}
                             style={{
-                                padding: isMobile ? '8px 4px' : '10px 16px',
+                                padding: isMobile ? '8px 2px' : '10px 16px',
                                 borderRadius: isMobile ? '10px' : '12px',
                                 border: activeTab === 'map' ? 'none' : '1px solid rgba(255,255,255,0.12)',
                                 background: activeTab === 'map' ? 'white' : 'rgba(255,255,255,0.08)',
                                 color: activeTab === 'map' ? 'var(--primary-bg, #0F766E)' : 'white',
                                 fontWeight: '800',
-                                fontSize: isMobile ? '12px' : '14px',
+                                fontSize: isMobile ? '11px' : '14px',
                                 cursor: 'pointer',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                gap: '6px',
+                                gap: '5px',
                                 boxShadow: activeTab === 'map' ? '0 4px 12px rgba(0,0,0,0.2)' : 'none',
                                 transition: 'all 0.2s',
                                 whiteSpace: 'nowrap'
                             }}
                         >
-                            <MapPin size={isMobile ? 14 : 16} />
+                            <MapPin size={isMobile ? 13 : 16} />
                             <span>लाइव नक्शा</span>
                         </button>
                     )}
+
+                    <button
+                        onClick={() => setActiveTab('swipe')}
+                        style={{
+                            padding: isMobile ? '8px 2px' : '10px 16px',
+                            borderRadius: isMobile ? '10px' : '12px',
+                            border: activeTab === 'swipe' ? 'none' : '1px solid rgba(255,255,255,0.12)',
+                            background: activeTab === 'swipe' ? 'white' : 'rgba(255,255,255,0.08)',
+                            color: activeTab === 'swipe' ? 'var(--primary-bg, #0F766E)' : 'white',
+                            fontWeight: '800',
+                            fontSize: isMobile ? '11px' : '14px',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '5px',
+                            boxShadow: activeTab === 'swipe' ? '0 4px 12px rgba(0,0,0,0.2)' : 'none',
+                            transition: 'all 0.2s',
+                            whiteSpace: 'nowrap'
+                        }}
+                    >
+                        <Sparkles size={isMobile ? 13 : 16} />
+                        <span>स्वाइप कार्ड्स</span>
+                    </button>
                 </div>
             </div>
 
@@ -1658,7 +1825,7 @@ export default function CandidateVotersView() {
                                     isActive={Boolean(filters.booth && filters.booth !== 'सभी बूथ' && (!isBoothManager || (assignedBooth && filters.booth !== assignedBooth.number.toString())))}
                                     activeLabel={filters.booth && filters.booth !== 'सभी बूथ' ? `बूथ ${filters.booth}` : ''}
                                     options={[
-                                        { label: 'सभी बूथ', value: 'सभी बूथ' },
+                                        ...((isBoothManager && myBoothNum) ? [] : [{ label: 'सभी बूथ', value: 'सभी बूथ' }]),
                                         ...availableBooths.map((b: any) => {
                                             const num = typeof b === 'object' ? b.number : b;
                                             return { label: `बूथ ${num}`, value: String(num) };
@@ -1701,7 +1868,7 @@ export default function CandidateVotersView() {
                                     isActive={Boolean(filters.boothName && filters.boothName !== 'सभी बूथ नाम')}
                                     activeLabel={filters.boothName}
                                     options={[
-                                        { label: 'सभी बूथ नाम', value: 'सभी बूथ नाम' },
+                                        ...((isBoothManager && myBoothNum) ? [] : [{ label: 'सभी बूथ नाम', value: 'सभी बूथ नाम' }]),
                                         ...availableBooths.map((b: any) => {
                                             const rawName = typeof b === 'object' ? b.name : b;
                                             const nameClean = (rawName || '').replace(/^(?:भाग|बूथ|Booth)\s*\d+\s*[\-\:]\s*/i, '').trim();
@@ -2207,19 +2374,7 @@ export default function CandidateVotersView() {
                         filters={filters}
                         isMobile={isMobile}
                         onTotalCountChange={setHouseholdTotalCount}
-                        onOpenVoterDetails={(v) => {
-                            setViewVoter({ ...v, family: [] });
-                            setIsEditing(false);
-                            setEditData(formatVoterForEdit(v));
-                            setIsLoadingFamily(true);
-                            getVoterWithFamily(v.id).then(fullData => {
-                                if (fullData) {
-                                    setViewVoter(fullData);
-                                    setEditData(formatVoterForEdit(fullData));
-                                }
-                                setIsLoadingFamily(false);
-                            });
-                        }}
+                        onOpenVoterDetails={openVoterEditModal}
                     />
                 ) : activeTab === 'map' ? (
                     <MapTabView
@@ -2227,20 +2382,26 @@ export default function CandidateVotersView() {
                         filters={filters}
                         isMobile={isMobile}
                         onTotalCountChange={setMapPointsCount}
-                        onOpenVoterDetails={(v) => {
-                            setViewVoter({ ...v, family: [] });
-                            setIsEditing(false);
-                            setEditData(formatVoterForEdit(v));
-                            setIsLoadingFamily(true);
-                            getVoterWithFamily(v.id).then(fullData => {
-                                if (fullData) {
-                                    setViewVoter(fullData);
-                                    setEditData(formatVoterForEdit(fullData));
-                                }
-                                setIsLoadingFamily(false);
-                            });
-                        }}
+                        onOpenVoterDetails={openVoterEditModal}
                     />
+                ) : activeTab === 'swipe' ? (
+                    <div style={{ maxWidth: '640px', margin: '0 auto', minHeight: '520px' }}>
+                        <VoterSwipeCardStack
+                            voters={voters}
+                            onSupportChange={async (voterId, status) => {
+                                const supportStatus = status === 'FAVOR' ? 'Support' : status === 'OPPOSE' ? 'Oppose' : 'Neutral';
+                                await updateLocalVoter(voterId, { supportStatus });
+                                setVoters(prev => prev.map(p => p.id === voterId ? { ...p, supportStatus } : p));
+                                await updateVoterFeedback(voterId, { supportStatus });
+                            }}
+                            onEditVoter={openVoterEditModal}
+                            onViewSlip={(v) => setSlipModalVoter(v)}
+                            canDirectCall={true}
+                            canWhatsAppSlip={true}
+                            isMobile={isMobile}
+                            onSwitchToTable={() => setActiveTab('voters')}
+                        />
+                    </div>
                 ) : (
                     /* VOTERS TAB (Table / Cards + Pagination) */
                     <div>
@@ -2252,6 +2413,22 @@ export default function CandidateVotersView() {
                         ) : isMobile ? (
                             /* MOBILE CARD VIEW */
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                                {/* 📱 Mobile Swipe Action Helper Banner */}
+                                <div style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    padding: '8px 14px',
+                                    background: 'linear-gradient(135deg, #F0FDF4 0%, #FEF2F2 100%)',
+                                    borderRadius: '12px',
+                                    border: '1px solid #E2E8F0',
+                                    fontSize: '11.5px',
+                                    color: '#334155',
+                                    fontWeight: '800'
+                                }}>
+                                    <span style={{ color: '#15803D' }}>👉 दायें स्वाइप: समर्थक</span>
+                                    <span style={{ color: '#B91C1C' }}>👈 बायें स्वाइप: विरोधी</span>
+                                </div>
                                 {voters.map((v) => {
                                     const isContacted = Boolean(
                                         (v.supportStatus && v.supportStatus !== 'Neutral') ||
@@ -2260,10 +2437,30 @@ export default function CandidateVotersView() {
                                     );
 
                                     return (
-                                        <div key={v.id} style={{ background: '#1E293B', borderRadius: '16px', padding: '16px', boxShadow: '0 4px 6px rgba(0,0,0,0.1)', border: '1px solid #334155' }}>
+                                        <SwipeableVoterCard
+                                            key={v.id}
+                                            voter={v}
+                                            onSwipeRight={async (swiped) => {
+                                                const nextStatus = 'Support';
+                                                await updateLocalVoter(swiped.id, { supportStatus: nextStatus });
+                                                setVoters(prev => prev.map(p => p.id === swiped.id ? { ...p, supportStatus: nextStatus } : p));
+                                                await updateVoterFeedback(swiped.id, { supportStatus: nextStatus });
+                                            }}
+                                            onSwipeLeft={async (swiped) => {
+                                                const nextStatus = 'Oppose';
+                                                await updateLocalVoter(swiped.id, { supportStatus: nextStatus });
+                                                setVoters(prev => prev.map(p => p.id === swiped.id ? { ...p, supportStatus: nextStatus } : p));
+                                                await updateVoterFeedback(swiped.id, { supportStatus: nextStatus });
+                                            }}
+                                        >
+                                            <div style={{ background: '#1E293B', borderRadius: '16px', padding: '16px', boxShadow: '0 4px 6px rgba(0,0,0,0.1)', border: '1px solid #334155' }}>
                                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
                                                 <div>
-                                                    <div style={{ fontSize: '16px', fontWeight: '800', color: '#F8FAFC', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                                    <div
+                                                        onClick={() => openVoterEditModal(v)}
+                                                        style={{ fontSize: '16px', fontWeight: '800', color: '#F8FAFC', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', cursor: 'pointer' }}
+                                                        title="एडिट करने के लिए क्लिक करें"
+                                                    >
                                                         <span>{lang === 'hi' ? (v.nameHi || v.name) : (v.nameEn || v.name)} {v.age ? ` (${v.age})` : ''}</span>
                                                         {isContacted ? (
                                                             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', background: '#059669', color: 'white', padding: '2px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: '800', boxShadow: '0 2px 4px rgba(5,150,105,0.3)' }}>
@@ -2380,25 +2577,15 @@ export default function CandidateVotersView() {
                                                     );
                                                 })()}
                                                 <button
-                                                    onClick={() => {
-                                                        setViewVoter({ ...v, family: [] });
-                                                        setIsEditing(false);
-                                                        setEditData(v);
-                                                        setIsLoadingFamily(true);
-                                                        getVoterWithFamily(v.id).then(fullData => {
-                                                            if (fullData) {
-                                                                setViewVoter(fullData);
-                                                                setEditData(fullData);
-                                                            }
-                                                            setIsLoadingFamily(false);
-                                                        });
-                                                    }}
-                                                    style={{ width: '44px', height: '44px', borderRadius: '12px', border: '1px solid #334155', background: '#0F172A', color: '#94A3B8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                                                    onClick={() => openVoterEditModal(v)}
+                                                    style={{ width: '44px', height: '44px', borderRadius: '12px', border: '1.5px solid #6366F1', background: 'linear-gradient(135deg, #1E1B4B 0%, #312E81 100%)', color: '#A5B4FC', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 2px 8px rgba(99, 102, 241, 0.25)' }}
+                                                    title="एडिट करें"
                                                 >
-                                                    <Eye size={18} />
+                                                    <Edit2 size={17} />
                                                 </button>
                                             </div>
-                                        </div>
+                                            </div>
+                                        </SwipeableVoterCard>
                                     );
                                 })}
                             </div>
@@ -2432,7 +2619,11 @@ export default function CandidateVotersView() {
                                                         onMouseLeave={(e) => e.currentTarget.style.background = '#1E293B'}>
 
                                                         <td style={{ padding: '16px', verticalAlign: 'top' }}>
-                                                            <div style={{ fontSize: '15px', fontWeight: '700', color: '#F8FAFC', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                                            <div
+                                                                onClick={() => openVoterEditModal(v)}
+                                                                style={{ fontSize: '15px', fontWeight: '700', color: '#F8FAFC', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', cursor: 'pointer' }}
+                                                                title="एडिट करने के लिए क्लिक करें"
+                                                            >
                                                                 <span>{lang === 'hi' ? (v.nameHi || v.name) : (v.nameEn || v.name)} {v.age ? ` (${v.age})` : ''}</span>
                                                                 {isContacted ? (
                                                                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', background: '#059669', color: 'white', padding: '2px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: '800', boxShadow: '0 2px 4px rgba(5,150,105,0.3)' }}>
@@ -2551,25 +2742,14 @@ export default function CandidateVotersView() {
 
                                                     <td className="no-print" style={{ padding: '16px', verticalAlign: 'top' }}>
                                                         <button
-                                                            onClick={() => {
-                                                                setViewVoter({ ...v, family: [] });
-                                                                setIsEditing(false);
-                                                                setEditData(formatVoterForEdit(v));
-                                                                setIsLoadingFamily(true);
-                                                                getVoterWithFamily(v.id).then(fullData => {
-                                                                    if (fullData) {
-                                                                        setViewVoter(fullData);
-                                                                        setEditData(formatVoterForEdit(fullData));
-                                                                    }
-                                                                    setIsLoadingFamily(false);
-                                                                });
-                                                            }}
+                                                            onClick={() => openVoterEditModal(v)}
                                                             style={{
-                                                                padding: '6px 12px', borderRadius: '8px', border: '1px solid #334155',
-                                                                background: 'transparent', color: '#94A3B8', fontSize: '12px', cursor: 'pointer',
-                                                                display: 'flex', alignItems: 'center', gap: '4px'
+                                                                padding: '7px 14px', borderRadius: '10px', border: '1.5px solid #6366F1',
+                                                                background: 'linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%)', color: '#4338CA', fontSize: '12px', fontWeight: '800', cursor: 'pointer',
+                                                                display: 'flex', alignItems: 'center', gap: '5px',
+                                                                boxShadow: '0 2px 6px rgba(99, 102, 241, 0.15)'
                                                             }}>
-                                                            <Eye size={14} /> ऑप्शन और एडिट
+                                                            <Edit2 size={13} /> एडिट (Edit)
                                                         </button>
                                                     </td>
                                                 </tr>
@@ -2688,8 +2868,16 @@ export default function CandidateVotersView() {
                             </div>
                             <div style={{ padding: '32px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
 
-                                {/* Top Toggle: Has Card vs Make Card */}
-                                <div style={{ display: 'flex', background: '#F1F5F9', padding: '6px', borderRadius: '16px', gap: '6px' }}>
+                                {/* Top Toggle: Has Card vs Make Card (3D Tactile Clay Style) */}
+                                <div style={{
+                                    display: 'flex',
+                                    background: '#F1F5F9',
+                                    padding: '6px',
+                                    borderRadius: '16px',
+                                    gap: '8px',
+                                    border: '1px solid #E2E8F0',
+                                    boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.05)'
+                                }}>
                                     <button
                                         type="button"
                                         onClick={() => setAddVoterCardType('HAS_CARD')}
@@ -2697,14 +2885,18 @@ export default function CandidateVotersView() {
                                             flex: 1,
                                             padding: '12px 14px',
                                             borderRadius: '12px',
-                                            border: 'none',
-                                            fontWeight: '800',
+                                            border: addVoterCardType === 'HAS_CARD' ? '1.5px solid #0D9488' : '1px solid transparent',
+                                            fontWeight: '900',
                                             fontSize: '13px',
                                             cursor: 'pointer',
-                                            background: addVoterCardType === 'HAS_CARD' ? '#0D9488' : 'transparent',
-                                            color: addVoterCardType === 'HAS_CARD' ? 'white' : '#64748B',
-                                            transition: 'all 0.2s ease',
-                                            boxShadow: addVoterCardType === 'HAS_CARD' ? '0 4px 12px rgba(13, 148, 136, 0.25)' : 'none'
+                                            background: addVoterCardType === 'HAS_CARD'
+                                                ? 'linear-gradient(135deg, #0D9488 0%, #0F766E 100%)'
+                                                : '#FFFFFF',
+                                            color: addVoterCardType === 'HAS_CARD' ? '#FFFFFF' : '#475569',
+                                            transition: 'all 0.15s ease',
+                                            boxShadow: addVoterCardType === 'HAS_CARD'
+                                                ? '0 6px 16px rgba(13, 148, 136, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.25)'
+                                                : '0 1px 3px rgba(0,0,0,0.04)'
                                         }}
                                     >
                                         🪪 मतदाता कार्ड है
@@ -2716,14 +2908,18 @@ export default function CandidateVotersView() {
                                             flex: 1,
                                             padding: '12px 14px',
                                             borderRadius: '12px',
-                                            border: 'none',
-                                            fontWeight: '800',
+                                            border: addVoterCardType === 'MAKE_CARD' ? '1.5px solid #2563EB' : '1px solid transparent',
+                                            fontWeight: '900',
                                             fontSize: '13px',
                                             cursor: 'pointer',
-                                            background: addVoterCardType === 'MAKE_CARD' ? '#2563EB' : 'transparent',
-                                            color: addVoterCardType === 'MAKE_CARD' ? 'white' : '#64748B',
-                                            transition: 'all 0.2s ease',
-                                            boxShadow: addVoterCardType === 'MAKE_CARD' ? '0 4px 12px rgba(37, 99, 235, 0.25)' : 'none'
+                                            background: addVoterCardType === 'MAKE_CARD'
+                                                ? 'linear-gradient(135deg, #3B82F6 0%, #2563EB 100%)'
+                                                : '#FFFFFF',
+                                            color: addVoterCardType === 'MAKE_CARD' ? '#FFFFFF' : '#475569',
+                                            transition: 'all 0.15s ease',
+                                            boxShadow: addVoterCardType === 'MAKE_CARD'
+                                                ? '0 6px 16px rgba(37, 99, 235, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.25)'
+                                                : '0 1px 3px rgba(0,0,0,0.04)'
                                         }}
                                     >
                                         ➕ मतदाता कार्ड बनवाना है
@@ -2921,7 +3117,7 @@ export default function CandidateVotersView() {
             {/* ECI DELETION MODAL */}
             {
                 deleteEciModalVoter && (
-                    <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.7)', backdropFilter: 'blur(8px)', zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+                    <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.7)', backdropFilter: 'blur(8px)', zIndex: 200000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
                         <div style={{ background: 'white', width: '100%', maxWidth: '480px', borderRadius: '24px', padding: '28px', boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
                                 <div>
@@ -3016,7 +3212,7 @@ export default function CandidateVotersView() {
             {/* SEPARATE FROM FAMILY MODAL */}
             {
                 separateModalVoter && (
-                    <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.7)', backdropFilter: 'blur(8px)', zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+                    <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.7)', backdropFilter: 'blur(8px)', zIndex: 200000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
                         <div style={{ background: 'white', width: '100%', maxWidth: '480px', borderRadius: '24px', padding: '28px', boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
                                 <div>
@@ -3097,590 +3293,444 @@ export default function CandidateVotersView() {
                 )
             }
 
-            {/* Modal (View Details) */}
+            {/* 🌟 3-PAGE DIRECT EDIT VOTER MODAL */}
             {
                 viewVoter && (
                     <div 
-                        onClick={() => { setViewVoter(null); setIsEditing(false); }}
-                        style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.6)', backdropFilter: 'blur(8px)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', animation: 'fadeIn 0.2s', padding: '16px' }}
+                        onClick={(e) => e.stopPropagation()}
+                        style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.75)', backdropFilter: 'blur(8px)', zIndex: 100000, display: 'flex', alignItems: 'center', justifyContent: 'center', animation: 'fadeIn 0.2s', padding: isMobile ? '8px' : '16px' }}
                     >
                         <div 
                             onClick={(e) => e.stopPropagation()}
-                            style={{ position: 'relative', background: 'white', width: '90%', maxWidth: '900px', borderRadius: '24px', overflow: 'hidden', display: 'flex', flexDirection: 'column', boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)', maxHeight: '90vh' }}
+                            style={{ position: 'relative', background: '#0F172A', color: '#F8FAFC', width: '100%', maxWidth: '860px', borderRadius: isMobile ? '16px' : '24px', overflow: 'hidden', display: 'flex', flexDirection: 'column', boxShadow: '0 25px 60px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08)', maxHeight: isMobile ? '96vh' : '92vh', border: '1px solid #334155' }}
                         >
                             {/* Top-Right Absolute Close Button */}
                             <button 
                                 onClick={() => { setViewVoter(null); setIsEditing(false); }} 
-                                title="बंद करें (Close)" 
-                                style={{ position: 'absolute', top: '18px', right: '18px', zIndex: 50, background: '#F1F5F9', border: '1px solid #CBD5E1', width: '38px', height: '38px', borderRadius: '50%', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 8px rgba(0,0,0,0.12)', transition: 'all 0.2s' }}
+                                title={lang === 'hi' ? 'बंद करें' : 'Close'} 
+                                style={{ position: 'absolute', top: '14px', right: '14px', zIndex: 50, background: '#1E293B', border: '1px solid #334155', width: '34px', height: '34px', borderRadius: '50%', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 8px rgba(0,0,0,0.3)', transition: 'all 0.2s' }}
                             >
-                                <X size={20} color="#0F172A" />
+                                <X size={18} color="#94A3B8" />
                             </button>
 
-                            <div style={{ padding: '24px 64px 24px 24px', borderBottom: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'linear-gradient(to right, #F8FAFC, white)', flexWrap: 'wrap', gap: '12px' }}>
-                                <div>
-                                    <h2 style={{ fontSize: '24px', fontWeight: '800', color: '#0F172A' }}>{lang === 'hi' ? (viewVoter.nameHi || viewVoter.name) : (viewVoter.nameEn || viewVoter.name)}</h2>
-                                    <div style={{ color: '#64748B', fontSize: '14px', fontWeight: '500' }}>EPIC: <span style={{ fontFamily: 'monospace', color: '#4338CA' }}>{viewVoter.epic}</span></div>
+                            {/* Header: Voter Name & Actions */}
+                            <div style={{ padding: isMobile ? '14px 44px 12px 14px' : '18px 56px 14px 20px', borderBottom: '1px solid #1E293B', background: '#0F172A' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                                    <div>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                            <h2 style={{ fontSize: isMobile ? '17px' : '20px', fontWeight: '950', color: '#F8FAFC', margin: 0 }}>
+                                                {lang === 'hi' ? (viewVoter.nameHi || viewVoter.name) : (viewVoter.nameEn || viewVoter.name)}
+                                            </h2>
+                                            {viewVoter.age && (
+                                                <span style={{ fontSize: '11px', background: '#1E293B', color: '#94A3B8', border: '1px solid #334155', padding: '2px 8px', borderRadius: '8px', fontWeight: '800' }}>
+                                                    {viewVoter.age} {lang === 'hi' ? 'वर्ष' : 'yrs'} {viewVoter.gender ? `(${viewVoter.gender})` : ''}
+                                                </span>
+                                            )}
+                                            {viewVoter.isHead && (
+                                                <span style={{ fontSize: '11px', background: 'rgba(245, 158, 11, 0.15)', color: '#FBBF24', border: '1px solid rgba(245, 158, 11, 0.3)', padding: '2px 8px', borderRadius: '8px', fontWeight: '900' }}>
+                                                    👑 {lang === 'hi' ? 'मुखिया' : 'Head'}
+                                                </span>
+                                            )}
+                                        </div>
+                                        <div style={{ color: '#94A3B8', fontSize: '12px', fontWeight: '600', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                            <span>EPIC: <b style={{ fontFamily: 'monospace', color: '#818CF8' }}>{viewVoter.epic || (lang === 'hi' ? 'उपलब्ध नहीं' : 'N/A')}</b></span>
+                                            <span>•</span>
+                                            <span>{lang === 'hi' ? `बूथ #${viewVoter.boothNumber}` : `Booth #${viewVoter.boothNumber}`}</span>
+                                        </div>
+                                    </div>
+
+                                    {/* Action Buttons: Slip & ECI */}
+                                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                                        <button
+                                            type="button"
+                                            onClick={() => setSlipModalVoter(viewVoter)}
+                                            style={{ ...glassButtonStyle, background: 'rgba(59, 130, 246, 0.15)', color: '#60A5FA', border: '1px solid rgba(59, 130, 246, 0.3)', padding: '6px 10px', fontSize: '11.5px', borderRadius: '10px' }}
+                                        >
+                                            <Printer size={13} /> {lang === 'hi' ? '🖨️ पर्ची' : '🖨️ Slip'}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setDeleteEciModalVoter(viewVoter);
+                                                setViewVoter(null);
+                                            }}
+                                            style={{ ...glassButtonStyle, background: 'rgba(239, 68, 68, 0.15)', color: '#F87171', border: '1px solid rgba(239, 68, 68, 0.3)', padding: '6px 10px', fontSize: '11.5px', borderRadius: '10px' }}
+                                        >
+                                            <Trash2 size={13} /> {lang === 'hi' ? 'ECI से हटाएं' : 'Delete ECI'}
+                                        </button>
+                                    </div>
                                 </div>
-                                <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-                                    <button
-                                        type="button"
-                                        onClick={() => setTaggingVoter(viewVoter)}
-                                        style={{ ...glassButtonStyle, background: '#FEF3C7', color: '#B45309', border: '1.5px solid #FDE68A', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: '900' }}
-                                    >
-                                        <Tag size={16} /> 🏷️ टैग व पहचान (Tags)
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setSlipModalVoter(viewVoter)}
-                                        style={{ ...glassButtonStyle, background: '#EFF6FF', color: '#1D4ED8', border: '1px solid #BFDBFE', display: 'flex', alignItems: 'center', gap: '6px' }}
-                                    >
-                                        <Printer size={16} /> 🖨️ मतदाता पर्ची
-                                    </button>
-                                    <button
-                                        onClick={() => {
-                                             setDeleteEciModalVoter(viewVoter);
-                                            setViewVoter(null);
-                                        }}
-                                        style={{ ...glassButtonStyle, background: '#FEF2F2', color: '#DC2626', border: '1px solid #FECACA', display: 'flex', alignItems: 'center', gap: '6px' }}
-                                    >
-                                        <Trash2 size={16} /> ECI से हटाएं
-                                    </button>
-                                    {!isEditing ? (
-                                        <button onClick={() => setIsEditing(true)} style={{ ...glassButtonStyle, background: '#4338CA', color: 'white', border: 'none' }}>
-                                            <Edit2 size={16} /> एडिट (Edit)
-                                        </button>
-                                    ) : (
-                                        <button onClick={handleSaveEdit} disabled={isSaving} style={{ ...glassButtonStyle, background: '#059669', color: 'white', border: 'none' }}>
-                                            {isSaving ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />} सुरक्षित करें (Save)
-                                        </button>
-                                    )}
+
+                                {/* 🌟 3 TABS SWITCHER - NO NUMBERS */}
+                                <div style={{
+                                    display: 'grid',
+                                    gridTemplateColumns: 'repeat(3, 1fr)',
+                                    gap: '6px',
+                                    background: '#1E293B',
+                                    padding: '4px',
+                                    borderRadius: '12px',
+                                    marginTop: '12px',
+                                    border: '1px solid #334155'
+                                }}>
+                                    {[
+                                        { key: 'personal', label: lang === 'hi' ? 'व्यक्तिगत व इतिहास' : 'Personal & History', icon: <User size={14} /> },
+                                        { key: 'family', label: lang === 'hi' ? `परिवार (${viewVoter.family?.length || 0})` : `Family (${viewVoter.family?.length || 0})`, icon: <Users size={14} /> },
+                                        { key: 'tags_ops', label: lang === 'hi' ? 'चुनावी स्थिति व टैग' : 'Election & Tags', icon: <Tag size={14} /> },
+                                    ].map(t => {
+                                        const isActive = activeVoterModalTab === t.key;
+                                        return (
+                                            <button
+                                                key={t.key}
+                                                type="button"
+                                                onClick={() => setActiveVoterModalTab(t.key as any)}
+                                                style={{
+                                                    padding: '8px 6px',
+                                                    borderRadius: '8px',
+                                                    border: isActive ? '1px solid #6366F1' : '1px solid transparent',
+                                                    background: isActive
+                                                        ? 'linear-gradient(135deg, #4F46E5 0%, #4338CA 100%)'
+                                                        : 'transparent',
+                                                    color: isActive ? '#FFFFFF' : '#94A3B8',
+                                                    fontWeight: '800',
+                                                    fontSize: isMobile ? '11px' : '12.5px',
+                                                    cursor: 'pointer',
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    gap: '5px',
+                                                    boxShadow: isActive
+                                                        ? '0 4px 12px rgba(79, 70, 229, 0.35)'
+                                                        : 'none',
+                                                    transition: 'all 0.15s ease'
+                                                }}
+                                            >
+                                                {t.icon}
+                                                <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.label}</span>
+                                            </button>
+                                        );
+                                    })}
                                 </div>
                             </div>
-                            <div style={{ padding: '32px', overflowY: 'auto' }}>
-                                <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fit, minmax(300px, 1fr))', gap: '32px' }}>
-                                    {/* Column 1: Personal Info */}
-                                    <div>
-                                        <h4 style={{ fontWeight: '800', marginBottom: '16px', color: '#334155', textTransform: 'uppercase', fontSize: '12px', letterSpacing: '0.5px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                            <User size={14} /> Personal Information
-                                            {isEditing && <span style={{ color: '#4338CA', fontSize: '10px' }}>(Editing Mode)</span>}
-                                        </h4>
-                                        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px' }}>
-                                            {!isEditing ? (
-                                                <>
-                                                    <InfoBox label={lang === 'hi' ? "सम्बन्धी का नाम" : "Relative Name"} value={lang === 'hi' ? (viewVoter.relativeNameHi || viewVoter.relativeName) : (viewVoter.relativeNameEn || viewVoter.relativeName)} />
-                                                    <InfoBox label={lang === 'hi' ? "सम्बन्ध" : "Relation Type"} value={viewVoter.relationType} />
-                                                    <InfoBox label={lang === 'hi' ? "उम्र" : "Age"} value={`${viewVoter.age} ${lang === 'hi' ? 'वर्ष' : 'Yrs'}`} />
-                                                    <InfoBox label={lang === 'hi' ? "लिंग" : "Gender"} value={viewVoter.gender} />
-                                                    <InfoBox label={lang === 'hi' ? "मोबाइल" : "Mobile"} value={viewVoter.mobile} />
-                                                    <InfoBox label={lang === 'hi' ? "मकान संख्या" : "House Number"} value={viewVoter.houseNumber} />
-                                                    <InfoBox label={lang === 'hi' ? "गांव/वार्ड" : "Village / Ward"} value={lang === 'hi' ? (viewVoter.villageHi || viewVoter.village) : (viewVoter.villageEn || viewVoter.village)} />
-                                                    <InfoBox label="वर्ग / जाति (Category / Caste)" value={`${viewVoter.casteCategory || ''} ${viewVoter.caste ? `(${viewVoter.caste})` : ''}`.trim() || 'N/A'} />
-                                                    
-                                                    {/* Family Head Status Box */}
-                                                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', background: viewVoter.isHead ? '#FEF3C7' : '#F8FAFC', borderRadius: '14px', border: viewVoter.isHead ? '1.5px solid #F59E0B' : '1px solid #E2E8F0', marginTop: '6px' }}>
-                                                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                                            <span style={{ fontSize: '20px' }}>👑</span>
-                                                            <div>
-                                                                <div style={{ fontSize: '13px', fontWeight: '800', color: viewVoter.isHead ? '#92400E' : '#334155' }}>
-                                                                    {viewVoter.isHead ? 'परिवार का मुखिया (Head of Family)' : 'सामान्य सदस्य (Not Head)'}
-                                                                </div>
-                                                                <div style={{ fontSize: '11px', color: '#64748B' }}>
-                                                                    {viewVoter.isHead ? 'इस परिवार के मुख्य संपर्क व्यक्ति' : 'इस सदस्य को मुखिया बनाने के लिए क्लिक करें'}
-                                                                </div>
+
+                            {/* Modal Body: Tab Contents */}
+                            <div style={{ padding: isMobile ? '12px' : '20px', overflowY: 'auto', flex: 1, minHeight: '360px', background: '#0B1120' }}>
+                                {/* PAGE 1: PERSONAL INFORMATION & AUDIT HISTORY */}
+                                {activeVoterModalTab === 'personal' && (
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                                        {/* Personal Inputs Grid */}
+                                        <div style={{ background: '#1E293B', borderRadius: '14px', border: '1px solid #334155', padding: isMobile ? '14px' : '18px' }}>
+                                            <h4 style={{ fontWeight: '900', margin: '0 0 14px 0', color: '#F1F5F9', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                                <User size={15} color="#818CF8" /> {lang === 'hi' ? 'मतदाता व्यक्तिगत जानकारी' : 'Voter Personal Information'}
+                                            </h4>
+                                            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '12px' }}>
+                                                <div style={{ gridColumn: isMobile ? 'span 1' : 'span 2' }}>
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                                                        <label style={{ fontSize: '11px', fontWeight: '800', color: '#94A3B8' }}>{lang === 'hi' ? 'पूरा नाम' : 'FULL NAME'}</label>
+                                                        {!editData.name && <span style={{ fontSize: '10px', background: 'rgba(245, 158, 11, 0.15)', color: '#FBBF24', padding: '1px 6px', borderRadius: '4px', fontWeight: '800' }}>⚠️ {lang === 'hi' ? 'रिक्त' : 'Blank'}</span>}
+                                                    </div>
+                                                    <input style={getEditFieldStyle(editData.name)} placeholder={lang === 'hi' ? "पूरा नाम दर्ज करें..." : "Enter full name..."} value={editData.name || ''} onChange={(e) => setEditData({ ...editData, name: e.target.value })} />
+                                                </div>
+                                                <div>
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                                                        <label style={{ fontSize: '11px', fontWeight: '800', color: '#94A3B8' }}>{lang === 'hi' ? 'सम्बन्धी का नाम' : 'RELATIVE NAME'}</label>
+                                                        {!editData.relativeName && <span style={{ fontSize: '10px', background: 'rgba(245, 158, 11, 0.15)', color: '#FBBF24', padding: '1px 6px', borderRadius: '4px', fontWeight: '800' }}>⚠️ {lang === 'hi' ? 'रिक्त' : 'Blank'}</span>}
+                                                    </div>
+                                                    <input style={getEditFieldStyle(editData.relativeName)} placeholder={lang === 'hi' ? "सम्बन्धी का नाम..." : "Relative's name..."} value={editData.relativeName || ''} onChange={(e) => setEditData({ ...editData, relativeName: e.target.value })} />
+                                                </div>
+                                                <div>
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                                                        <label style={{ fontSize: '11px', fontWeight: '800', color: '#94A3B8' }}>{lang === 'hi' ? 'मतदाता पहचान पत्र (EPIC)' : 'EPIC NUMBER'}</label>
+                                                        {!editData.epic && <span style={{ fontSize: '10px', background: 'rgba(245, 158, 11, 0.15)', color: '#FBBF24', padding: '1px 6px', borderRadius: '4px', fontWeight: '800' }}>⚠️ {lang === 'hi' ? 'रिक्त' : 'Blank'}</span>}
+                                                    </div>
+                                                    <input style={getEditFieldStyle(editData.epic)} placeholder={lang === 'hi' ? "मतदाता पहचान पत्र संख्या..." : "EPIC Number..."} value={editData.epic || ''} onChange={(e) => setEditData({ ...editData, epic: e.target.value })} />
+                                                </div>
+                                                <div>
+                                                    <label style={{ fontSize: '11px', fontWeight: '800', color: '#94A3B8', display: 'block', marginBottom: '4px' }}>{lang === 'hi' ? 'सम्बन्ध' : 'RELATION'}</label>
+                                                    <select style={getEditFieldStyle(editData.relationType)} value={editData.relationType || 'Father'} onChange={(e) => setEditData({ ...editData, relationType: e.target.value })}>
+                                                        <option value="Father">{lang === 'hi' ? 'पिता' : 'Father'}</option>
+                                                        <option value="Husband">{lang === 'hi' ? 'पति' : 'Husband'}</option>
+                                                        <option value="Mother">{lang === 'hi' ? 'माता' : 'Mother'}</option>
+                                                        <option value="Other">{lang === 'hi' ? 'अन्य' : 'Other'}</option>
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                                                        <label style={{ fontSize: '11px', fontWeight: '800', color: '#94A3B8' }}>{lang === 'hi' ? 'उम्र' : 'AGE'}</label>
+                                                        {!editData.age && <span style={{ fontSize: '10px', background: 'rgba(245, 158, 11, 0.15)', color: '#FBBF24', padding: '1px 6px', borderRadius: '4px', fontWeight: '800' }}>⚠️ {lang === 'hi' ? 'रिक्त' : 'Blank'}</span>}
+                                                    </div>
+                                                    <input style={getEditFieldStyle(editData.age)} type="number" placeholder={lang === 'hi' ? "उम्र..." : "Age..."} value={editData.age || ''} onChange={(e) => setEditData({ ...editData, age: e.target.value })} />
+                                                </div>
+                                                <div>
+                                                    <label style={{ fontSize: '11px', fontWeight: '800', color: '#94A3B8', display: 'block', marginBottom: '4px' }}>{lang === 'hi' ? 'लिंग' : 'GENDER'}</label>
+                                                    <select style={getEditFieldStyle(editData.gender)} value={editData.gender || 'M'} onChange={(e) => setEditData({ ...editData, gender: e.target.value })}>
+                                                        <option value="M">{lang === 'hi' ? 'पुरुष' : 'Male'}</option>
+                                                        <option value="F">{lang === 'hi' ? 'महिला' : 'Female'}</option>
+                                                        <option value="O">{lang === 'hi' ? 'अन्य' : 'Other'}</option>
+                                                    </select>
+                                                </div>
+                                                <div style={{ gridColumn: isMobile ? 'span 1' : 'span 2' }}>
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                                                        <label style={{ fontSize: '11px', fontWeight: '800', color: '#94A3B8' }}>{lang === 'hi' ? 'मोबाइल नंबर' : 'MOBILE NUMBER'}</label>
+                                                        {!editData.mobile && <span style={{ fontSize: '10px', background: 'rgba(245, 158, 11, 0.15)', color: '#FBBF24', padding: '1px 6px', borderRadius: '4px', fontWeight: '800' }}>⚠️ {lang === 'hi' ? 'रिक्त (जरूरी)' : 'Blank (Req)'}</span>}
+                                                    </div>
+                                                    <input style={getEditFieldStyle(editData.mobile)} placeholder={lang === 'hi' ? "मोबाइल नंबर दर्ज करें (उदा. 9876543210)..." : "Enter mobile number..."} value={editData.mobile || ''} onChange={(e) => setEditData({ ...editData, mobile: e.target.value })} />
+                                                </div>
+                                                <div>
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                                                        <label style={{ fontSize: '11px', fontWeight: '800', color: '#94A3B8' }}>{lang === 'hi' ? 'मकान संख्या' : 'HOUSE NO'}</label>
+                                                        {!editData.houseNumber && <span style={{ fontSize: '10px', background: 'rgba(245, 158, 11, 0.15)', color: '#FBBF24', padding: '1px 6px', borderRadius: '4px', fontWeight: '800' }}>⚠️ {lang === 'hi' ? 'रिक्त' : 'Blank'}</span>}
+                                                    </div>
+                                                    <input style={getEditFieldStyle(editData.houseNumber)} placeholder={lang === 'hi' ? "मकान संख्या..." : "House number..."} value={editData.houseNumber || ''} onChange={(e) => setEditData({ ...editData, houseNumber: e.target.value })} />
+                                                </div>
+                                                <div>
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                                                        <label style={{ fontSize: '11px', fontWeight: '800', color: '#94A3B8' }}>{lang === 'hi' ? 'गांव / वार्ड' : 'VILLAGE / WARD'}</label>
+                                                        {!editData.village && <span style={{ fontSize: '10px', background: 'rgba(245, 158, 11, 0.15)', color: '#FBBF24', padding: '1px 6px', borderRadius: '4px', fontWeight: '800' }}>⚠️ {lang === 'hi' ? 'रिक्त' : 'Blank'}</span>}
+                                                    </div>
+                                                    <input style={getEditFieldStyle(editData.village)} placeholder={lang === 'hi' ? "गांव या वार्ड..." : "Village or ward..."} value={editData.village || ''} onChange={(e) => setEditData({ ...editData, village: e.target.value })} />
+                                                </div>
+                                                <div>
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                                                        <label style={{ fontSize: '11px', fontWeight: '800', color: '#94A3B8' }}>{lang === 'hi' ? 'वर्ग' : 'CATEGORY'}</label>
+                                                        {!editData.casteCategoryKey && <span style={{ fontSize: '10px', background: 'rgba(245, 158, 11, 0.15)', color: '#FBBF24', padding: '1px 6px', borderRadius: '4px', fontWeight: '800' }}>⚠️ {lang === 'hi' ? 'रिक्त' : 'Blank'}</span>}
+                                                    </div>
+                                                    <select
+                                                        style={getEditFieldStyle(editData.casteCategoryKey)}
+                                                        value={editData.casteCategoryKey || ''}
+                                                        onChange={(e) => {
+                                                            const selectedKey = e.target.value;
+                                                            const dbCat = selectedKey.includes('OBC') ? 'OBC' : selectedKey.includes('SC') ? 'SC' : selectedKey.includes('ST') ? 'ST' : selectedKey.includes('Muslim') ? 'Muslim' : selectedKey.includes('General') ? 'General' : '';
+                                                            setEditData({ ...editData, casteCategoryKey: selectedKey, casteCategory: dbCat, caste: '' });
+                                                        }}
+                                                    >
+                                                        <option value="">{lang === 'hi' ? '--वर्ग चुनें--' : '--Select Category--'}</option>
+                                                        {Object.keys(CASTE_OPTIONS).map(k => <option key={k} value={k}>{k}</option>)}
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                                                        <label style={{ fontSize: '11px', fontWeight: '800', color: '#94A3B8' }}>{lang === 'hi' ? 'जाति' : 'CASTE'}</label>
+                                                        {!editData.caste && <span style={{ fontSize: '10px', background: 'rgba(245, 158, 11, 0.15)', color: '#FBBF24', padding: '1px 6px', borderRadius: '4px', fontWeight: '800' }}>⚠️ {lang === 'hi' ? 'रिक्त' : 'Blank'}</span>}
+                                                    </div>
+                                                    <select
+                                                        style={getEditFieldStyle(editData.caste)}
+                                                        value={isCustomCaste ? 'अन्य' : (editData.caste || '')}
+                                                        disabled={!editData.casteCategoryKey}
+                                                        onChange={(e) => {
+                                                            const val = e.target.value;
+                                                            if (val === 'अन्य') {
+                                                                setIsCustomCaste(true);
+                                                                setEditData({ ...editData, caste: 'अन्य' });
+                                                            } else {
+                                                                setIsCustomCaste(false);
+                                                                setCustomCasteInput('');
+                                                                setEditData({ ...editData, caste: val });
+                                                            }
+                                                        }}
+                                                    >
+                                                        <option value="">{lang === 'hi' ? '--जाति चुनें--' : '--Select Caste--'}</option>
+                                                        {editData.casteCategoryKey && (dynamicCasteOptions[editData.casteCategoryKey] || CASTE_OPTIONS[editData.casteCategoryKey])?.map((c: string) => (
+                                                            <option key={c} value={c}>{c}</option>
+                                                        ))}
+                                                        {editData.caste && editData.caste !== 'अन्य' && editData.casteCategoryKey && !(dynamicCasteOptions[editData.casteCategoryKey] || CASTE_OPTIONS[editData.casteCategoryKey])?.includes(editData.caste) && (
+                                                            <option value={editData.caste}>{editData.caste}</option>
+                                                        )}
+                                                    </select>
+                                                    {(isCustomCaste || editData.caste === 'अन्य') && (
+                                                        <div style={{ marginTop: '8px' }}>
+                                                            <input
+                                                                type="text"
+                                                                style={{
+                                                                    ...getEditFieldStyle(customCasteInput),
+                                                                    width: '100%',
+                                                                    borderColor: '#3B82F6',
+                                                                    background: 'rgba(59, 130, 246, 0.1)',
+                                                                    fontWeight: '700'
+                                                                }}
+                                                                placeholder={lang === 'hi' ? "✍️ नई जाति का नाम टाइप करें..." : "✍️ Enter new caste name..."}
+                                                                value={customCasteInput}
+                                                                onChange={(e) => setCustomCasteInput(e.target.value)}
+                                                                autoFocus
+                                                            />
+                                                            <div style={{ fontSize: '11px', color: '#60A5FA', marginTop: '4px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                                                ✨ {lang === 'hi' ? 'यह जाति सिस्टम में सुरक्षित हो जाएगी ताकि आगे भी दिखे।' : 'This caste will be saved for future use.'}
                                                             </div>
                                                         </div>
-                                                        {!viewVoter.isHead && (
-                                                            <button
-                                                                onClick={() => handleSetHeadAction(viewVoter.id)}
-                                                                style={{ background: '#F59E0B', color: 'white', border: 'none', padding: '8px 14px', borderRadius: '10px', fontSize: '12px', fontWeight: '800', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', boxShadow: '0 2px 6px rgba(245, 158, 11, 0.3)' }}
-                                                            >
-                                                                👑 मुखिया बनाएं
-                                                            </button>
-                                                        )}
-                                                    </div>
-                                                </>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Worker Change History / Audit Trail */}
+                                        <div style={{ background: '#1E293B', padding: isMobile ? '14px' : '18px', borderRadius: '14px', border: '1px solid #334155' }}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
+                                                <h4 style={{ fontWeight: '900', margin: 0, color: '#F1F5F9', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px' }}>
+                                                    <History size={16} color="#818CF8" /> {lang === 'hi' ? 'बदलाव इतिहास' : 'Change History'}
+                                                </h4>
+                                                <span style={{ fontSize: '11px', fontWeight: '800', background: voterHistoryLogs.length > 0 ? 'rgba(59, 130, 246, 0.15)' : '#0F172A', color: voterHistoryLogs.length > 0 ? '#60A5FA' : '#94A3B8', padding: '3px 10px', borderRadius: '12px', border: '1px solid #334155' }}>
+                                                    {voterHistoryLogs.length > 0 ? (lang === 'hi' ? `${voterHistoryLogs.length} बार अपडेट हुआ` : `${voterHistoryLogs.length} updates`) : (lang === 'hi' ? 'कोई बदलाव नहीं' : 'No changes')}
+                                                </span>
+                                            </div>
+
+                                            {isLoadingHistory ? (
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px', color: '#94A3B8', fontSize: '12px' }}>
+                                                    <Loader2 className="animate-spin" size={14} /> {lang === 'hi' ? 'बदलाव इतिहास लोड हो रहा है...' : 'Loading history...'}
+                                                </div>
+                                            ) : voterHistoryLogs.length === 0 ? (
+                                                <div style={{ padding: '14px', background: '#0F172A', borderRadius: '10px', border: '1px solid #334155', color: '#94A3B8', fontSize: '12.5px', textAlign: 'center', fontStyle: 'italic' }}>
+                                                    {lang === 'hi' ? 'कार्यकर्ताओं द्वारा अभी तक इस मतदाता के रिकॉर्ड में कोई बदलाव नहीं किया गया है।' : 'No modifications recorded for this voter yet.'}
+                                                </div>
                                             ) : (
-                                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                                                    <div style={{ gridColumn: 'span 2' }}>
-                                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                                                            <label style={{ fontSize: '11px', fontWeight: '800', color: '#64748B' }}>FULL NAME</label>
-                                                            {!editData.name && <span style={{ fontSize: '10px', background: '#FEF3C7', color: '#B45309', padding: '1px 6px', borderRadius: '4px', fontWeight: '800' }}>⚠️ रिक्त</span>}
+                                                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '220px', overflowY: 'auto' }}>
+                                                    {voterHistoryLogs.map((log: any) => (
+                                                        <div key={log.id} style={{ background: '#0F172A', padding: '12px 14px', borderRadius: '10px', border: '1px solid #334155', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
+                                                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                                                    <span style={{ fontWeight: '800', fontSize: '13px', color: '#F1F5F9' }}>
+                                                                        👤 {log.userName}
+                                                                    </span>
+                                                                    <span style={{ fontSize: '10px', fontWeight: '800', background: '#1E293B', color: '#94A3B8', border: '1px solid #334155', padding: '2px 6px', borderRadius: '6px' }}>
+                                                                        {log.userRole || (lang === 'hi' ? 'कार्यकर्ता' : 'Worker')}
+                                                                    </span>
+                                                                    {log.userMobile && (
+                                                                        <span style={{ fontSize: '11px', color: '#64748B' }}>
+                                                                            ({log.userMobile})
+                                                                        </span>
+                                                                    )}
+                                                                </div>
+                                                                <span style={{ fontSize: '11px', color: '#64748B', fontWeight: '600' }}>
+                                                                    🕒 {log.createdAt ? new Date(log.createdAt).toLocaleString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}
+                                                                </span>
+                                                            </div>
+                                                            <div style={{ fontSize: '12px', color: '#CBD5E1', fontWeight: '600' }}>
+                                                                📝 {log.details}
+                                                            </div>
                                                         </div>
-                                                        <input style={getEditFieldStyle(editData.name)} placeholder="पूरा नाम दर्ज करें..." value={editData.name || ''} onChange={(e) => setEditData({ ...editData, name: e.target.value })} />
-                                                    </div>
-                                                    <div>
-                                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                                                            <label style={{ fontSize: '11px', fontWeight: '800', color: '#64748B' }}>RELATIVE NAME</label>
-                                                            {!editData.relativeName && <span style={{ fontSize: '10px', background: '#FEF3C7', color: '#B45309', padding: '1px 6px', borderRadius: '4px', fontWeight: '800' }}>⚠️ रिक्त</span>}
-                                                        </div>
-                                                        <input style={getEditFieldStyle(editData.relativeName)} placeholder="सम्बन्धी का नाम..." value={editData.relativeName || ''} onChange={(e) => setEditData({ ...editData, relativeName: e.target.value })} />
-                                                    </div>
-                                                    <div>
-                                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                                                            <label style={{ fontSize: '11px', fontWeight: '800', color: '#64748B' }}>EPIC NUMBER</label>
-                                                            {!editData.epic && <span style={{ fontSize: '10px', background: '#FEF3C7', color: '#B45309', padding: '1px 6px', borderRadius: '4px', fontWeight: '800' }}>⚠️ रिक्त</span>}
-                                                        </div>
-                                                        <input style={getEditFieldStyle(editData.epic)} placeholder="मतदाता पहचान पत्र संख्या..." value={editData.epic || ''} onChange={(e) => setEditData({ ...editData, epic: e.target.value })} />
-                                                    </div>
-                                                    <div>
-                                                        <label style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', display: 'block', marginBottom: '4px' }}>RELATION</label>
-                                                        <select style={getEditFieldStyle(editData.relationType)} value={editData.relationType || 'Father'} onChange={(e) => setEditData({ ...editData, relationType: e.target.value })}>
-                                                            <option value="Father">Father (पिता)</option>
-                                                            <option value="Husband">Husband (पति)</option>
-                                                            <option value="Mother">Mother (माता)</option>
-                                                            <option value="Other">Other (अन्य)</option>
-                                                        </select>
-                                                    </div>
-                                                    <div>
-                                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                                                            <label style={{ fontSize: '11px', fontWeight: '800', color: '#64748B' }}>AGE</label>
-                                                            {!editData.age && <span style={{ fontSize: '10px', background: '#FEF3C7', color: '#B45309', padding: '1px 6px', borderRadius: '4px', fontWeight: '800' }}>⚠️ रिक्त</span>}
-                                                        </div>
-                                                        <input style={getEditFieldStyle(editData.age)} type="number" placeholder="उम्र..." value={editData.age || ''} onChange={(e) => setEditData({ ...editData, age: e.target.value })} />
-                                                    </div>
-                                                    <div>
-                                                        <label style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', display: 'block', marginBottom: '4px' }}>GENDER</label>
-                                                        <select style={getEditFieldStyle(editData.gender)} value={editData.gender || 'M'} onChange={(e) => setEditData({ ...editData, gender: e.target.value })}>
-                                                            <option value="M">Male (पुरुष)</option>
-                                                            <option value="F">Female (महिला)</option>
-                                                            <option value="O">Other (अन्य)</option>
-                                                        </select>
-                                                    </div>
-                                                    <div style={{ gridColumn: 'span 2' }}>
-                                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                                                            <label style={{ fontSize: '11px', fontWeight: '800', color: '#64748B' }}>MOBILE NUMBER</label>
-                                                            {!editData.mobile && <span style={{ fontSize: '10px', background: '#FEF3C7', color: '#B45309', padding: '1px 6px', borderRadius: '4px', fontWeight: '800' }}>⚠️ रिक्त (जरूरी)</span>}
-                                                        </div>
-                                                        <input style={getEditFieldStyle(editData.mobile)} placeholder="मोबाइल नंबर दर्ज करें (उदा. 9876543210)..." value={editData.mobile || ''} onChange={(e) => setEditData({ ...editData, mobile: e.target.value })} />
-                                                    </div>
-                                                    <div>
-                                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                                                            <label style={{ fontSize: '11px', fontWeight: '800', color: '#64748B' }}>HOUSE NO</label>
-                                                            {!editData.houseNumber && <span style={{ fontSize: '10px', background: '#FEF3C7', color: '#B45309', padding: '1px 6px', borderRadius: '4px', fontWeight: '800' }}>⚠️ रिक्त</span>}
-                                                        </div>
-                                                        <input style={getEditFieldStyle(editData.houseNumber)} placeholder="मकान संख्या..." value={editData.houseNumber || ''} onChange={(e) => setEditData({ ...editData, houseNumber: e.target.value })} />
-                                                    </div>
-                                                    <div>
-                                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                                                            <label style={{ fontSize: '11px', fontWeight: '800', color: '#64748B' }}>VILLAGE/WARD</label>
-                                                            {!editData.village && <span style={{ fontSize: '10px', background: '#FEF3C7', color: '#B45309', padding: '1px 6px', borderRadius: '4px', fontWeight: '800' }}>⚠️ रिक्त</span>}
-                                                        </div>
-                                                        <input style={getEditFieldStyle(editData.village)} placeholder="गांव या वार्ड..." value={editData.village || ''} onChange={(e) => setEditData({ ...editData, village: e.target.value })} />
-                                                    </div>
-                                                    <div>
-                                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                                                            <label style={{ fontSize: '11px', fontWeight: '800', color: '#64748B' }}>वर्ग (CATEGORY)</label>
-                                                            {!editData.casteCategoryKey && <span style={{ fontSize: '10px', background: '#FEF3C7', color: '#B45309', padding: '1px 6px', borderRadius: '4px', fontWeight: '800' }}>⚠️ रिक्त</span>}
-                                                        </div>
-                                                        <select
-                                                            style={getEditFieldStyle(editData.casteCategoryKey)}
-                                                            value={editData.casteCategoryKey || ''}
-                                                            onChange={(e) => {
-                                                                const selectedKey = e.target.value;
-                                                                const dbCat = selectedKey.includes('OBC') ? 'OBC' : selectedKey.includes('SC') ? 'SC' : selectedKey.includes('ST') ? 'ST' : selectedKey.includes('Muslim') ? 'Muslim' : selectedKey.includes('General') ? 'General' : '';
-                                                                setEditData({ ...editData, casteCategoryKey: selectedKey, casteCategory: dbCat, caste: '' });
-                                                            }}
-                                                        >
-                                                            <option value="">--वर्ग चुनें--</option>
-                                                            {Object.keys(CASTE_OPTIONS).map(k => <option key={k} value={k}>{k}</option>)}
-                                                        </select>
-                                                    </div>
-                                                    <div>
-                                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                                                            <label style={{ fontSize: '11px', fontWeight: '800', color: '#64748B' }}>जाति (CASTE)</label>
-                                                            {!editData.caste && <span style={{ fontSize: '10px', background: '#FEF3C7', color: '#B45309', padding: '1px 6px', borderRadius: '4px', fontWeight: '800' }}>⚠️ रिक्त</span>}
-                                                        </div>
-                                                        <select
-                                                            style={getEditFieldStyle(editData.caste)}
-                                                            value={editData.caste || ''}
-                                                            disabled={!editData.casteCategoryKey}
-                                                            onChange={(e) => setEditData({ ...editData, caste: e.target.value })}
-                                                        >
-                                                            <option value="">--जाति चुनें--</option>
-                                                            {editData.casteCategoryKey && CASTE_OPTIONS[editData.casteCategoryKey]?.map((c: string) => (
-                                                                <option key={c} value={c}>{c}</option>
-                                                            ))}
-                                                            {editData.caste && editData.casteCategoryKey && !CASTE_OPTIONS[editData.casteCategoryKey]?.includes(editData.caste) && (
-                                                                <option value={editData.caste}>{editData.caste}</option>
-                                                            )}
-                                                        </select>
-                                                    </div>
+                                                    ))}
                                                 </div>
                                             )}
                                         </div>
                                     </div>
+                                )}
 
-                                    {/* Column 2: 2. Operational Data & 3. Family */}
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-                                        {/* SECTION 2: OPERATIONAL DATA */}
-                                        <div style={{ background: '#F8FAFC', padding: '24px', borderRadius: '24px', border: '1px solid #E2E8F0' }}>
-                                            <h4 style={{ fontWeight: '800', marginBottom: '16px', color: '#334155', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                                                <Activity size={16} color="#4338CA" /> Operational Data
-                                            </h4>
-
-                                            {/* 📍 DOOR-TO-DOOR VISIT & GPS VERIFICATION BOX */}
-                                            <div style={{
-                                                background: '#F0FDF4',
-                                                border: '1.5px solid #BBF7D0',
-                                                borderRadius: '16px',
-                                                padding: '14px 16px',
-                                                marginBottom: '14px',
-                                                boxShadow: '0 2px 8px rgba(34, 197, 94, 0.08)'
-                                            }}>
-                                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-                                                    <div>
-                                                        <div style={{ fontSize: '13px', fontWeight: '900', color: '#166534', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                                            <MapPin size={16} color="#16A34A" /> डोर-टू-डोर विजिट व लोकेशन सत्यापन
-                                                        </div>
-                                                        <div style={{ fontSize: '12px', color: '#15803D', marginTop: '2px', fontWeight: '700' }}>
-                                                            {(() => {
-                                                                const isLocVerified = viewVoter.household?.locationStatus === 'Field_Verified';
-                                                                const lastVisit = viewVoter.household?.visits?.[0];
-                                                                if (isLocVerified) {
-                                                                    return `✅ फील्ड GPS सत्यापित (${Number(viewVoter.household?.latitude).toFixed(4)}, ${Number(viewVoter.household?.longitude).toFixed(4)})`;
-                                                                }
-                                                                if (lastVisit) {
-                                                                    return `✅ संपर्कित घर (विजिट दर्ज)`;
-                                                                }
-                                                                if (viewVoter.household?.latitude && viewVoter.household?.longitude) {
-                                                                    return `📍 अनुमानित लोकेशन (${Number(viewVoter.household?.latitude).toFixed(4)}, ${Number(viewVoter.household?.longitude).toFixed(4)}) - फील्ड सत्यापन लंबित`;
-                                                                }
-                                                                return `⏳ संपर्क बाकी (फील्ड सत्यापन लंबित)`;
-                                                            })()}
-                                                        </div>
-                                                    </div>
-
-                                                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-                                                        {(viewVoter.household?.locationStatus === 'Field_Verified' || (viewVoter.household?.latitude && viewVoter.household?.longitude) || (viewVoter.household?.visits && viewVoter.household?.visits?.length > 0)) && (
-                                                            <button
-                                                                type="button"
-                                                                disabled={isRecordingVisit}
-                                                                onClick={() => handleDirectVisitReset(viewVoter)}
-                                                                title="फील्ड GPS लोकेशन व विजिट हटाएं"
-                                                                style={{
-                                                                    background: '#FEF2F2',
-                                                                    color: '#DC2626',
-                                                                    border: '1.5px solid #FCA5A5',
-                                                                    padding: '8px 12px',
-                                                                    borderRadius: '10px',
-                                                                    fontSize: '12px',
-                                                                    fontWeight: '800',
-                                                                    cursor: 'pointer',
-                                                                    display: 'flex',
-                                                                    alignItems: 'center',
-                                                                    gap: '5px',
-                                                                    transition: 'all 0.2s'
-                                                                }}
-                                                            >
-                                                                <Trash2 size={14} /> लोकेशन हटाएं
-                                                            </button>
-                                                        )}
-
-                                                        <button
-                                                            type="button"
-                                                            disabled={isRecordingVisit}
-                                                            onClick={() => handleDirectVisitRecord(viewVoter)}
-                                                            style={{
-                                                                background: '#16A34A',
-                                                                color: 'white',
-                                                                border: 'none',
-                                                                padding: '8px 16px',
-                                                                borderRadius: '10px',
-                                                                fontSize: '12px',
-                                                                fontWeight: '900',
-                                                                cursor: 'pointer',
-                                                                display: 'flex',
-                                                                alignItems: 'center',
-                                                                gap: '6px',
-                                                                boxShadow: '0 4px 10px rgba(22, 163, 74, 0.3)',
-                                                                transition: 'all 0.2s'
-                                                            }}
-                                                        >
-                                                            {isRecordingVisit ? <Loader2 className="animate-spin" size={14} /> : <MapPin size={14} />}
-                                                            <span>{viewVoter.household?.locationStatus === 'Field_Verified' ? 'पुनः GPS लोकेशन लें' : '📍 विजिट दर्ज करें व GPS लें'}</span>
-                                                        </button>
-                                                    </div>
-                                                </div>
-
-                                                {visitSuccessMsg && (
-                                                    <div style={{ background: '#DCFCE7', color: '#14532D', padding: '8px 12px', borderRadius: '10px', fontSize: '12px', fontWeight: '800', border: '1px solid #86EFAC', marginTop: '10px' }}>
-                                                        {visitSuccessMsg}
-                                                    </div>
-                                                )}
-                                            </div>
-
-                                            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                                {/* PAGE 2: FAMILY DETAILS & HEAD OF FAMILY */}
+                                {activeVoterModalTab === 'family' && (
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                                        {/* Family Head Status Box */}
+                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', background: viewVoter.isHead ? 'rgba(245, 158, 11, 0.1)' : '#1E293B', borderRadius: '14px', border: viewVoter.isHead ? '1.5px solid rgba(245, 158, 11, 0.4)' : '1px solid #334155' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                <span style={{ fontSize: '24px' }}>👑</span>
                                                 <div>
-                                                    <label style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', display: 'block', marginBottom: '6px' }}>POLL DAY STATUS</label>
-                                                    <div style={{ display: 'flex', gap: '8px' }}>
-                                                        <button
-                                                            onClick={() => {
-                                                                const newVal = !editData.isVoted;
-                                                                setEditData({ ...editData, isVoted: newVal });
-                                                                if (!isEditing) updateVoter(viewVoter.id, { isVoted: newVal }).catch(e => alert(e.message));
-                                                            }}
-                                                            style={{
-                                                                flex: 1, padding: '12px', borderRadius: '12px', border: 'none', fontWeight: '800', fontSize: '13px',
-                                                                background: editData.isVoted ? '#DCFCE7' : '#FEE2E2',
-                                                                color: editData.isVoted ? '#166534' : '#991B1B',
-                                                                cursor: 'pointer',
-                                                                display: 'flex',
-                                                                alignItems: 'center',
-                                                                justifyContent: 'center',
-                                                                gap: '6px'
-                                                            }}
-                                                        >
-                                                            {editData.isVoted ? '✅ VOTED (मतदान किया)' : '❌ NOT VOTED (मतदान नहीं किया)'}
-                                                        </button>
+                                                    <div style={{ fontSize: '14px', fontWeight: '900', color: viewVoter.isHead ? '#FBBF24' : '#F1F5F9' }}>
+                                                        {viewVoter.isHead ? (lang === 'hi' ? 'यह मतदाता परिवार का मुखिया है' : 'Head of Family') : (lang === 'hi' ? 'सामान्य सदस्य' : 'Family Member')}
                                                     </div>
+                                                    {viewVoter.isHead && (
+                                                        <div style={{ fontSize: '12px', color: '#94A3B8' }}>
+                                                            {lang === 'hi' ? 'इस परिवार के मुख्य संपर्क व्यक्ति' : 'Main contact person of this family'}
+                                                        </div>
+                                                    )}
                                                 </div>
-
-                                                {!isEditing ? (
-                                                    <>
-                                                        <InfoBox 
-                                                            label="Support Status (मतदाता का मूड)" 
-                                                            value={getSupportBadgeInfo(viewVoter, options.parties).text} 
-                                                        />
-                                                        <InfoBox label="Verification Status" value={viewVoter.verificationStatus} />
-
-                                                        {/* ⭐ SPECIAL TAGS BOX - ONLY SHOW IF AT LEAST ONE TAG IS MARKED */}
-                                                        {(viewVoter.isOutstation || viewVoter.isInfluencer || viewVoter.needsPickup || viewVoter.isPwD) && (
-                                                            <div style={{ background: '#FFFBEB', border: '1.5px solid #FDE68A', borderRadius: '14px', padding: '14px 16px' }}>
-                                                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                                                                    <span style={{ fontSize: '11px', fontWeight: '800', color: '#92400E', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                                                                        🏷️ मतदाता टैग (Tags)
-                                                                    </span>
-                                                                    <button
-                                                                        type="button"
-                                                                        onClick={() => setTaggingVoter(viewVoter)}
-                                                                        style={{ padding: '4px 10px', background: '#F59E0B', color: 'white', border: 'none', borderRadius: '8px', fontSize: '11px', fontWeight: '800', cursor: 'pointer' }}
-                                                                    >
-                                                                        बदलें / एडिट
-                                                                    </button>
-                                                                </div>
-                                                                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                                                                    {viewVoter.isOutstation && <span style={{ background: '#E0F2FE', color: '#0369A1', padding: '3px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: '800' }}>✈️ प्रवासी ({viewVoter.outstationCity || 'बाहर'})</span>}
-                                                                    {viewVoter.isInfluencer && <span style={{ background: '#FEF3C7', color: '#B45309', padding: '3px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: '800' }}>🌟 इन्फ्लुएंसर ({viewVoter.influencerDesignation || 'लीडर'})</span>}
-                                                                    {viewVoter.needsPickup && <span style={{ background: '#DCFCE7', color: '#166534', padding: '3px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: '800' }}>🚐 पिकअप ({viewVoter.pickupStatus || 'बाकी'})</span>}
-                                                                    {viewVoter.isPwD && <span style={{ background: '#FEE2E2', color: '#991B1B', padding: '3px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: '800' }}>♿ दिव्यांग (PwD)</span>}
-                                                                </div>
-                                                            </div>
-                                                        )}
-
-                                                        <InfoBox label="Notes (महत्वपूर्ण टिप्पणी)" value={viewVoter.notes} />
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <div>
-                                                            <label style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', display: 'block', marginBottom: '6px' }}>
-                                                                1. समर्थन मूड (PRIMARY MOOD)
-                                                            </label>
-                                                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '6px', marginBottom: '10px' }}>
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => {
-                                                                        const cur = editData.supportStatus || 'Neutral';
-                                                                        const sub = cur === 'Support_Party' ? 'Support_Party' : cur === 'Support_Candidate' ? 'Support_Candidate' : 'Support';
-                                                                        setEditData({ ...editData, supportStatus: sub, votedPartyId: null });
-                                                                    }}
-                                                                    style={{
-                                                                        padding: '8px 4px', borderRadius: '10px', fontSize: '12px', fontWeight: '800', cursor: 'pointer',
-                                                                        border: editData.supportStatus?.startsWith('Support') ? '2px solid #16A34A' : '1px solid #CBD5E1',
-                                                                        background: editData.supportStatus?.startsWith('Support') ? '#DCFCE7' : 'white',
-                                                                        color: editData.supportStatus?.startsWith('Support') ? '#166534' : '#475569'
-                                                                    }}
-                                                                >
-                                                                    ✅ पक्ष
-                                                                </button>
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => setEditData({ ...editData, supportStatus: 'Neutral', votedPartyId: null })}
-                                                                    style={{
-                                                                        padding: '8px 4px', borderRadius: '10px', fontSize: '12px', fontWeight: '800', cursor: 'pointer',
-                                                                        border: (!editData.supportStatus || editData.supportStatus === 'Neutral' || editData.supportStatus === 'तटस्थ') ? '2px solid #64748B' : '1px solid #CBD5E1',
-                                                                        background: (!editData.supportStatus || editData.supportStatus === 'Neutral' || editData.supportStatus === 'तटस्थ') ? '#F1F5F9' : 'white',
-                                                                        color: (!editData.supportStatus || editData.supportStatus === 'Neutral' || editData.supportStatus === 'तटस्थ') ? '#1E293B' : '#64748B'
-                                                                    }}
-                                                                >
-                                                                    ⚪ न्यूट्रल
-                                                                </button>
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => {
-                                                                        const cur = editData.supportStatus || 'Neutral';
-                                                                        const sub = cur === 'Oppose_Party' ? 'Oppose_Party' : cur === 'Oppose_Candidate' ? 'Oppose_Candidate' : 'Oppose';
-                                                                        setEditData({ ...editData, supportStatus: sub });
-                                                                    }}
-                                                                    style={{
-                                                                        padding: '8px 4px', borderRadius: '10px', fontSize: '12px', fontWeight: '800', cursor: 'pointer',
-                                                                        border: editData.supportStatus?.startsWith('Oppose') ? '2px solid #DC2626' : '1px solid #CBD5E1',
-                                                                        background: editData.supportStatus?.startsWith('Oppose') ? '#FEE2E2' : 'white',
-                                                                        color: editData.supportStatus?.startsWith('Oppose') ? '#991B1B' : '#475569'
-                                                                    }}
-                                                                >
-                                                                    ❌ विपक्ष
-                                                                </button>
-                                                            </div>
-
-                                                            {/* Level 2: Sub-layer target */}
-                                                            {editData.supportStatus?.startsWith('Support') && (
-                                                                <div style={{ marginBottom: '10px' }}>
-                                                                    <label style={{ fontSize: '11px', fontWeight: '800', color: '#166534', display: 'block', marginBottom: '4px' }}>
-                                                                        2. किसके पक्ष में हैं?
-                                                                    </label>
-                                                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '6px' }}>
-                                                                        {[
-                                                                            { label: '👥 दोनों', val: 'Support' },
-                                                                            { label: '🚩 केवल पार्टी', val: 'Support_Party' },
-                                                                            { label: '👤 केवल प्रत्याशी', val: 'Support_Candidate' }
-                                                                        ].map(opt => (
-                                                                            <button
-                                                                                key={opt.val}
-                                                                                type="button"
-                                                                                onClick={() => setEditData({ ...editData, supportStatus: opt.val })}
-                                                                                style={{
-                                                                                    padding: '6px 2px', borderRadius: '8px', fontSize: '11px', fontWeight: '800', cursor: 'pointer',
-                                                                                    border: editData.supportStatus === opt.val ? '2px solid #16A34A' : '1px solid #E2E8F0',
-                                                                                    background: editData.supportStatus === opt.val ? '#F0FDF4' : 'white',
-                                                                                    color: editData.supportStatus === opt.val ? '#166534' : '#475569'
-                                                                                }}
-                                                                            >
-                                                                                {opt.label}
-                                                                            </button>
-                                                                        ))}
-                                                                    </div>
-                                                                </div>
-                                                            )}
-
-                                                            {/* Level 2 & 3: If Oppose */}
-                                                            {editData.supportStatus?.startsWith('Oppose') && (
-                                                                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '10px' }}>
-                                                                    <div>
-                                                                        <label style={{ fontSize: '11px', fontWeight: '800', color: '#991B1B', display: 'block', marginBottom: '4px' }}>
-                                                                            2. किसके विपक्ष में हैं?
-                                                                        </label>
-                                                                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '6px' }}>
-                                                                            {[
-                                                                                { label: '👥 दोनों विरोधी', val: 'Oppose' },
-                                                                                { label: '🚩 केवल पार्टी', val: 'Oppose_Party' },
-                                                                                { label: '👤 केवल प्रत्याशी', val: 'Oppose_Candidate' }
-                                                                            ].map(opt => (
-                                                                                <button
-                                                                                    key={opt.val}
-                                                                                    type="button"
-                                                                                    onClick={() => setEditData({ ...editData, supportStatus: opt.val })}
-                                                                                    style={{
-                                                                                        padding: '6px 2px', borderRadius: '8px', fontSize: '11px', fontWeight: '800', cursor: 'pointer',
-                                                                                        border: editData.supportStatus === opt.val ? '2px solid #DC2626' : '1px solid #E2E8F0',
-                                                                                        background: editData.supportStatus === opt.val ? '#FEF2F2' : 'white',
-                                                                                        color: editData.supportStatus === opt.val ? '#991B1B' : '#475569'
-                                                                                    }}
-                                                                                >
-                                                                                    {opt.label}
-                                                                                </button>
-                                                                            ))}
-                                                                        </div>
-                                                                    </div>
-
-                                                                    <div>
-                                                                        <label style={{ fontSize: '11px', fontWeight: '800', color: '#991B1B', display: 'block', marginBottom: '4px' }}>
-                                                                            3. किस विपक्षी पार्टी का समर्थक है? (पार्टी चुनें)
-                                                                        </label>
-                                                                        <select
-                                                                            value={editData.votedPartyId || ''}
-                                                                            onChange={(e) => setEditData({ ...editData, votedPartyId: e.target.value ? Number(e.target.value) : null })}
-                                                                            style={{
-                                                                                ...inputStyle,
-                                                                                padding: '8px 12px',
-                                                                                background: '#FEF2F2',
-                                                                                border: '1.5px solid #FCA5A5',
-                                                                                fontSize: '12px',
-                                                                                fontWeight: '800',
-                                                                                color: '#7F1D1D'
-                                                                            }}
-                                                                        >
-                                                                            <option value="">-- पार्टी सेलेक्ट करें --</option>
-                                                                            {(options.parties && options.parties.length > 0 ? options.parties : DEFAULT_OPPOSITION_PARTIES).map((p: any) => (
-                                                                                <option key={p.id} value={p.id}>{p.name}</option>
-                                                                            ))}
-                                                                        </select>
-                                                                    </div>
-                                                                </div>
-                                                            )}
-                                                        </div>
-                                                        <div>
-                                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                                                                <label style={{ fontSize: '11px', fontWeight: '800', color: '#64748B' }}>NOTES (महत्वपूर्ण टिप्पणी)</label>
-                                                                {!editData.notes && <span style={{ fontSize: '10px', background: '#FEF3C7', color: '#B45309', padding: '1px 6px', borderRadius: '4px', fontWeight: '800' }}>⚠️ रिक्त</span>}
-                                                            </div>
-                                                            <textarea style={getEditFieldStyle(editData.notes)} placeholder="मतदाता से जुड़ी कोई खास बात या निर्देश लिखें..." value={editData.notes || ''} onChange={(e) => setEditData({ ...editData, notes: e.target.value })} rows={3} />
-                                                        </div>
-                                                    </>
-                                                )}
                                             </div>
+                                            {!viewVoter.isHead && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleSetHeadAction(viewVoter.id)}
+                                                    style={{ background: '#F59E0B', color: 'white', border: 'none', padding: '8px 14px', borderRadius: '10px', fontSize: '12px', fontWeight: '900', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px', boxShadow: '0 3px 8px rgba(245, 158, 11, 0.35)' }}
+                                                >
+                                                    👑 {lang === 'hi' ? 'मुखिया बनाएं' : 'Set as Head'}
+                                                </button>
+                                            )}
                                         </div>
 
-                                        {/* SECTION 3: FAMILY */}
-                                        <div style={{ background: '#F8FAFC', padding: '24px', borderRadius: '24px', border: '1px solid #E2E8F0' }}>
-                                            <h4 style={{ fontWeight: '800', marginBottom: '16px', color: '#334155', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                                                <Users size={16} color="#4338CA" /> Family ({viewVoter.family?.length || 0})
+                                        {/* Family Search to Add Member */}
+                                        <div style={{ background: '#1E293B', borderRadius: '14px', border: '1px solid #334155', padding: isMobile ? '14px' : '18px' }}>
+                                            <h4 style={{ fontWeight: '900', margin: '0 0 12px 0', color: '#F1F5F9', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                                <UserPlus size={15} color="#818CF8" /> {lang === 'hi' ? 'परिवार में नया सदस्य जोड़ें' : 'Add Family Member'}
                                             </h4>
-
-                                            {/* Family Add Search */}
-                                            <div style={{ position: 'relative', marginBottom: '16px' }}>
-                                                <Search size={14} style={{ position: 'absolute', left: '12px', top: '12px', color: '#94A3B8' }} />
+                                            <div style={{ position: 'relative' }}>
+                                                <Search size={15} style={{ position: 'absolute', left: '12px', top: '12px', color: '#94A3B8' }} />
                                                 <input
-                                                    placeholder="परिवार में सदस्य जोड़ें (नाम/EPIC)..."
+                                                    placeholder={lang === 'hi' ? "नाम या EPIC नंबर लिखकर खोजें..." : "Search by name or EPIC..."}
                                                     value={familySearch}
                                                     onChange={(e) => handleFamilySearch(e.target.value)}
-                                                    style={{ ...inputStyle, padding: '10px 10px 10px 34px', fontSize: '12px', background: 'white' }}
+                                                    style={{ ...getEditFieldStyle(familySearch), padding: '10px 10px 10px 36px', fontSize: '12.5px' }}
                                                 />
                                                 {familyResults.length > 0 && (
-                                                    <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: 'white', boxShadow: '0 10px 25px rgba(0,0,0,0.1)', borderRadius: '12px', zIndex: 10, marginTop: '4px', border: '1px solid #E2E8F0', maxHeight: '200px', overflowY: 'auto' }}>
+                                                    <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, background: '#1E293B', boxShadow: '0 10px 25px rgba(0,0,0,0.5)', borderRadius: '12px', zIndex: 30, marginTop: '4px', border: '1px solid #334155', maxHeight: '200px', overflowY: 'auto' }}>
                                                         {familyResults.map(r => (
-                                                            <div key={r.id} onClick={() => handleAddToFamilyAction(r.id)} style={{ padding: '10px', borderBottom: '1px solid #F1F5F9', cursor: 'pointer', fontSize: '13px' }}>
-                                                                <div style={{ fontWeight: '700' }}>{r.name}</div>
-                                                                <div style={{ fontSize: '11px', color: '#64748B' }}>{r.relativeName} | Booth {r.boothNumber}</div>
+                                                            <div key={r.id} onClick={() => handleAddToFamilyAction(r.id)} style={{ padding: '10px 14px', borderBottom: '1px solid #334155', cursor: 'pointer', fontSize: '13px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                                <div>
+                                                                    <div style={{ fontWeight: '800', color: '#F8FAFC' }}>{r.name}</div>
+                                                                    <div style={{ fontSize: '11px', color: '#94A3B8' }}>{r.relativeName} | {lang === 'hi' ? `बूथ ${r.boothNumber}` : `Booth ${r.boothNumber}`} | {r.epic}</div>
+                                                                </div>
+                                                                <span style={{ fontSize: '11px', color: '#818CF8', fontWeight: '800', background: 'rgba(99, 102, 241, 0.15)', border: '1px solid rgba(99, 102, 241, 0.3)', padding: '3px 8px', borderRadius: '6px' }}>+ {lang === 'hi' ? 'जोड़ें' : 'Add'}</span>
                                                             </div>
                                                         ))}
                                                     </div>
                                                 )}
                                             </div>
+                                        </div>
 
-                                            {isLoadingFamily ? <Loader2 className="animate-spin" /> : (
-                                                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                                                    {viewVoter.family?.map((f: any) => {
+                                        {/* Family Members List */}
+                                        <div style={{ background: '#1E293B', borderRadius: '14px', border: '1px solid #334155', padding: isMobile ? '14px' : '18px' }}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+                                                <h4 style={{ fontWeight: '900', margin: 0, color: '#F1F5F9', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                                    <Users size={15} color="#818CF8" /> {lang === 'hi' ? `परिवार के सदस्य (${viewVoter.family?.length || 0})` : `Family Members (${viewVoter.family?.length || 0})`}
+                                                </h4>
+                                            </div>
+
+                                            {isLoadingFamily ? (
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '20px', color: '#94A3B8', justifyContent: 'center' }}>
+                                                    <Loader2 className="animate-spin" size={16} /> {lang === 'hi' ? 'परिवार डेटा लोड हो रहा है...' : 'Loading family...'}
+                                                </div>
+                                            ) : (!viewVoter.family || viewVoter.family.length === 0) ? (
+                                                <div style={{ padding: '20px', textAlign: 'center', color: '#94A3B8', fontSize: '13px', fontStyle: 'italic' }}>
+                                                    {lang === 'hi' ? 'इस मकान/परिवार में कोई अन्य सदस्य लिंक नहीं है। ऊपर सर्च से सदस्य जोड़ सकते हैं।' : 'No other family members linked yet.'}
+                                                </div>
+                                            ) : (
+                                                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                                    {viewVoter.family.map((f: any) => {
                                                         const isCurrentHead = Boolean(f.isHead);
                                                         return (
-                                                            <div key={f.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'white', padding: '12px', borderRadius: '12px', border: isCurrentHead ? '1.5px solid #F59E0B' : '1px solid #E2E8F0', boxShadow: isCurrentHead ? '0 2px 8px rgba(245, 158, 11, 0.15)' : 'none', opacity: f.id === viewVoter.id ? 1 : 0.9 }}>
+                                                            <div key={f.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#0F172A', padding: '12px 14px', borderRadius: '12px', border: isCurrentHead ? '1.5px solid rgba(245, 158, 11, 0.4)' : '1px solid #334155', opacity: f.id === viewVoter.id ? 1 : 0.95 }}>
                                                                 <div>
                                                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                                                        <span style={{ fontWeight: '800', fontSize: '14px', color: '#1E293B' }}>{f.name}</span>
+                                                                        <span style={{ fontWeight: '800', fontSize: '14px', color: '#F8FAFC' }}>{f.name}</span>
                                                                         {isCurrentHead && (
-                                                                            <span style={{ background: '#FEF3C7', color: '#B45309', fontSize: '11px', fontWeight: '800', padding: '2px 8px', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                                                                👑 मुखिया (Head)
+                                                                            <span style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#FBBF24', fontSize: '11px', fontWeight: '800', padding: '2px 8px', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '4px', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
+                                                                                👑 {lang === 'hi' ? 'मुखिया' : 'Head'}
                                                                             </span>
                                                                         )}
+                                                                        {f.id === viewVoter.id && (
+                                                                            <span style={{ background: 'rgba(59, 130, 246, 0.15)', color: '#60A5FA', fontSize: '10.5px', fontWeight: '800', padding: '1px 6px', borderRadius: '6px', border: '1px solid rgba(59, 130, 246, 0.3)' }}>{lang === 'hi' ? 'वर्तमान' : 'Current'}</span>
+                                                                        )}
                                                                     </div>
-                                                                    <span style={{ fontSize: '11px', color: '#64748B', display: 'block', marginTop: '2px' }}>{f.age} Yrs, {f.relationType} {f.mobile ? `| 📞 ${f.mobile}` : ''}</span>
+                                                                    <span style={{ fontSize: '11.5px', color: '#94A3B8', display: 'block', marginTop: '2px' }}>
+                                                                        {f.age} {lang === 'hi' ? 'वर्ष' : 'yrs'}, {f.relationType || (lang === 'hi' ? 'सदस्य' : 'Member')} {f.mobile ? `| 📞 ${f.mobile}` : ''} {f.epic ? `| ${f.epic}` : ''}
+                                                                    </span>
                                                                 </div>
                                                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                                                     {!isCurrentHead ? (
                                                                         <button
+                                                                            type="button"
                                                                             onClick={() => handleSetHeadAction(f.id)}
-                                                                            title="इस सदस्य को परिवार का मुखिया बनाएं"
-                                                                            style={{ background: '#FEF3C7', border: '1px solid #FDE68A', color: '#92400E', cursor: 'pointer', padding: '4px 8px', borderRadius: '8px', fontSize: '11px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '4px' }}
+                                                                            title={lang === 'hi' ? "इस सदस्य को परिवार का मुखिया बनाएं" : "Set as family head"}
+                                                                            style={{ background: 'rgba(245, 158, 11, 0.15)', border: '1px solid rgba(245, 158, 11, 0.3)', color: '#FBBF24', cursor: 'pointer', padding: '5px 10px', borderRadius: '8px', fontSize: '11px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '4px' }}
                                                                         >
-                                                                            👑 मुखिया बनाएं
+                                                                            👑 {lang === 'hi' ? 'मुखिया बनाएं' : 'Make Head'}
                                                                         </button>
                                                                     ) : (
                                                                         <span style={{ color: '#F59E0B', fontSize: '16px' }}>👑</span>
                                                                     )}
-                                                                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: f.supportStatus === 'Support' ? '#22C55E' : f.supportStatus === 'Oppose' ? '#EF4444' : '#CBD5E1' }}></div>
+                                                                    <div style={{ width: '9px', height: '9px', borderRadius: '50%', background: f.supportStatus === 'Support' ? '#22C55E' : f.supportStatus === 'Oppose' ? '#EF4444' : '#64748B' }}></div>
                                                                     {f.id !== viewVoter.id && (
-                                                                        <button onClick={() => handleRemoveFromFamilyAction(f)} title="परिवार से अलग करें" style={{ background: 'transparent', border: 'none', color: '#EF4444', cursor: 'pointer', padding: '4px' }}>
-                                                                            <UserMinus size={14} />
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() => handleRemoveFromFamilyAction(f)}
+                                                                            title={lang === 'hi' ? "परिवार से अलग करें" : "Remove from family"}
+                                                                            style={{ background: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.3)', color: '#F87171', cursor: 'pointer', padding: '5px 8px', borderRadius: '8px', display: 'flex', alignItems: 'center' }}
+                                                                        >
+                                                                            <UserMinus size={13} />
                                                                         </button>
                                                                     )}
                                                                 </div>
@@ -3690,69 +3740,409 @@ export default function CandidateVotersView() {
                                                 </div>
                                             )}
                                         </div>
+                                    </div>
+                                )}
 
-                                        {/* SECTION 4: WORKER CHANGE HISTORY / AUDIT TRAIL */}
-                                        <div style={{ background: '#F8FAFC', padding: '20px 24px', borderRadius: '24px', border: '1px solid #E2E8F0', marginTop: '20px' }}>
-                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
-                                                <h4 style={{ fontWeight: '800', margin: 0, color: '#334155', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                                                    <History size={16} color="#4338CA" /> बदलाव इतिहास (Change History)
+                                {/* PAGE 3: TAGS, OPERATIONAL DATA & SUPPORT STATUS */}
+                                {activeVoterModalTab === 'tags_ops' && (
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                                        {/* SECTION A: SPECIAL TAGS */}
+                                        <div style={{ background: '#1E293B', borderRadius: '14px', border: '1px solid #334155', padding: isMobile ? '14px' : '18px' }}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                                                <h4 style={{ fontWeight: '900', margin: 0, color: '#F1F5F9', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                                    <Tag size={15} color="#818CF8" /> {lang === 'hi' ? 'विशेष मतदाता पहचान' : 'Special Identification Tags'}
                                                 </h4>
-                                                <span style={{ fontSize: '11px', fontWeight: '800', background: voterHistoryLogs.length > 0 ? '#EFF6FF' : '#F1F5F9', color: voterHistoryLogs.length > 0 ? '#1D4ED8' : '#64748B', padding: '3px 10px', borderRadius: '12px', border: '1px solid #CBD5E1' }}>
-                                                    {voterHistoryLogs.length > 0 ? `${voterHistoryLogs.length} बार अपडेट हुआ` : 'कोई बदलाव नहीं'}
-                                                </span>
                                             </div>
 
-                                            {isLoadingHistory ? (
-                                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px', color: '#64748B', fontSize: '12px' }}>
-                                                    <Loader2 className="animate-spin" size={14} /> बदलाव इतिहास लोड हो रहा है...
+                                            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '12px' }}>
+                                                {/* Outstation */}
+                                                <div style={{ background: editData.isOutstation ? 'rgba(59, 130, 246, 0.12)' : '#0F172A', padding: '12px', borderRadius: '12px', border: editData.isOutstation ? '1.5px solid #3B82F6' : '1px solid #334155' }}>
+                                                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: '800', fontSize: '13px', color: editData.isOutstation ? '#60A5FA' : '#CBD5E1' }}>
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={Boolean(editData.isOutstation)}
+                                                            onChange={(e) => setEditData({ ...editData, isOutstation: e.target.checked })}
+                                                            style={{ width: '16px', height: '16px', accentColor: '#3B82F6' }}
+                                                        />
+                                                        <span>✈️ {lang === 'hi' ? 'प्रवासी मतदाता' : 'Outstation Voter'}</span>
+                                                    </label>
+                                                    {editData.isOutstation && (
+                                                        <input
+                                                            placeholder={lang === 'hi' ? "शहर / देश का नाम..." : "City / country name..."}
+                                                            value={editData.outstationCity || ''}
+                                                            onChange={(e) => setEditData({ ...editData, outstationCity: e.target.value })}
+                                                            style={{ ...getEditFieldStyle(editData.outstationCity), marginTop: '8px', padding: '6px 10px', fontSize: '12px' }}
+                                                        />
+                                                    )}
                                                 </div>
-                                            ) : voterHistoryLogs.length === 0 ? (
-                                                <div style={{ padding: '12px', background: 'white', borderRadius: '12px', border: '1px solid #E2E8F0', color: '#94A3B8', fontSize: '12px', textAlign: 'center', fontStyle: 'italic' }}>
-                                                    कार्यकर्ताओं द्वारा अभी तक इस मतदाता के रिकॉर्ड में कोई बदलाव नहीं किया गया है।
+
+                                                {/* Influencer */}
+                                                <div style={{ background: editData.isInfluencer ? 'rgba(245, 158, 11, 0.12)' : '#0F172A', padding: '12px', borderRadius: '12px', border: editData.isInfluencer ? '1.5px solid #F59E0B' : '1px solid #334155' }}>
+                                                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: '800', fontSize: '13px', color: editData.isInfluencer ? '#FBBF24' : '#CBD5E1' }}>
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={Boolean(editData.isInfluencer)}
+                                                            onChange={(e) => setEditData({ ...editData, isInfluencer: e.target.checked })}
+                                                            style={{ width: '16px', height: '16px', accentColor: '#F59E0B' }}
+                                                        />
+                                                        <span>🌟 {lang === 'hi' ? 'प्रभावकारी व्यक्ति (इन्फ्लुएंसर)' : 'Influencer'}</span>
+                                                    </label>
+                                                    {editData.isInfluencer && (
+                                                        <input
+                                                            placeholder={lang === 'hi' ? "पद / प्रभाव (उदा. प्रधान, शिक्षक)..." : "Designation / influence..."}
+                                                            value={editData.influencerDesignation || ''}
+                                                            onChange={(e) => setEditData({ ...editData, influencerDesignation: e.target.value })}
+                                                            style={{ ...getEditFieldStyle(editData.influencerDesignation), marginTop: '8px', padding: '6px 10px', fontSize: '12px' }}
+                                                        />
+                                                    )}
                                                 </div>
-                                            ) : (
-                                                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '200px', overflowY: 'auto' }}>
-                                                    {voterHistoryLogs.map((log: any) => (
-                                                        <div key={log.id} style={{ background: 'white', padding: '12px 14px', borderRadius: '12px', border: '1px solid #E2E8F0', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
-                                                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                                                    <span style={{ fontWeight: '800', fontSize: '13px', color: '#0F172A' }}>
-                                                                        👤 {log.userName}
-                                                                    </span>
-                                                                    <span style={{ fontSize: '10px', fontWeight: '800', background: '#F1F5F9', color: '#475569', padding: '2px 6px', borderRadius: '6px' }}>
-                                                                        {log.userRole || 'कार्यकर्ता'}
-                                                                    </span>
-                                                                    {log.userMobile && (
-                                                                        <span style={{ fontSize: '11px', color: '#64748B' }}>
-                                                                            ({log.userMobile})
-                                                                        </span>
-                                                                    )}
-                                                                </div>
-                                                                <span style={{ fontSize: '11px', color: '#94A3B8', fontWeight: '600' }}>
-                                                                    🕒 {log.createdAt ? new Date(log.createdAt).toLocaleString('hi-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}
-                                                                </span>
-                                                            </div>
-                                                            <div style={{ fontSize: '12px', color: '#334155', fontWeight: '600' }}>
-                                                                📝 {log.details}
-                                                            </div>
-                                                        </div>
-                                                    ))}
+
+                                                {/* Pickup */}
+                                                <div style={{ background: editData.needsPickup ? 'rgba(16, 185, 129, 0.12)' : '#0F172A', padding: '12px', borderRadius: '12px', border: editData.needsPickup ? '1.5px solid #10B981' : '1px solid #334155' }}>
+                                                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: '800', fontSize: '13px', color: editData.needsPickup ? '#34D399' : '#CBD5E1' }}>
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={Boolean(editData.needsPickup)}
+                                                            onChange={(e) => setEditData({ ...editData, needsPickup: e.target.checked })}
+                                                            style={{ width: '16px', height: '16px', accentColor: '#10B981' }}
+                                                        />
+                                                        <span>🚐 {lang === 'hi' ? 'मतदान दिन पिकअप चाहिए' : 'Needs Pickup on Poll Day'}</span>
+                                                    </label>
+                                                </div>
+
+                                                {/* PwD */}
+                                                <div style={{ background: editData.isPwD ? 'rgba(239, 68, 68, 0.12)' : '#0F172A', padding: '12px', borderRadius: '12px', border: editData.isPwD ? '1.5px solid #EF4444' : '1px solid #334155' }}>
+                                                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: '800', fontSize: '13px', color: editData.isPwD ? '#F87171' : '#CBD5E1' }}>
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={Boolean(editData.isPwD)}
+                                                            onChange={(e) => setEditData({ ...editData, isPwD: e.target.checked })}
+                                                            style={{ width: '16px', height: '16px', accentColor: '#EF4444' }}
+                                                        />
+                                                        <span>♿ {lang === 'hi' ? 'दिव्यांग मतदाता' : 'PwD Voter'}</span>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* SECTION B: DOOR-TO-DOOR & GPS VERIFICATION */}
+                                        <div style={{
+                                            background: 'rgba(16, 185, 129, 0.08)',
+                                            border: '1px solid rgba(16, 185, 129, 0.25)',
+                                            borderRadius: '14px',
+                                            padding: isMobile ? '14px' : '16px'
+                                        }}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                                                <div>
+                                                    <div style={{ fontSize: '13.5px', fontWeight: '900', color: '#34D399', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                                        <MapPin size={16} color="#34D399" /> {lang === 'hi' ? 'डोर-टू-डोर विजिट व GPS लोकेशन' : 'Door-to-Door Visit & GPS'}
+                                                    </div>
+                                                    <div style={{ fontSize: '12px', color: '#86EFAC', marginTop: '3px', fontWeight: '700' }}>
+                                                        {(() => {
+                                                            const isLocVerified = viewVoter.household?.locationStatus === 'Field_Verified';
+                                                            const lastVisit = viewVoter.household?.visits?.[0];
+                                                            if (isLocVerified) {
+                                                                return lang === 'hi' ? `✅ फील्ड GPS सत्यापित (${Number(viewVoter.household?.latitude).toFixed(4)}, ${Number(viewVoter.household?.longitude).toFixed(4)})` : `✅ Field GPS Verified (${Number(viewVoter.household?.latitude).toFixed(4)}, ${Number(viewVoter.household?.longitude).toFixed(4)})`;
+                                                            }
+                                                            if (lastVisit) {
+                                                                return lang === 'hi' ? `✅ संपर्कित घर (विजिट दर्ज)` : `✅ Contacted (Visit recorded)`;
+                                                            }
+                                                            if (viewVoter.household?.latitude && viewVoter.household?.longitude) {
+                                                                return lang === 'hi' ? `📍 अनुमानित लोकेशन (${Number(viewVoter.household?.latitude).toFixed(4)}, ${Number(viewVoter.household?.longitude).toFixed(4)})` : `📍 Estimated Location (${Number(viewVoter.household?.latitude).toFixed(4)}, ${Number(viewVoter.household?.longitude).toFixed(4)})`;
+                                                            }
+                                                            return lang === 'hi' ? `⏳ संपर्क बाकी (फील्ड सत्यापन लंबित)` : `⏳ Contact pending`;
+                                                        })()}
+                                                    </div>
+                                                </div>
+
+                                                <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                                                    {(viewVoter.household?.locationStatus === 'Field_Verified' || (viewVoter.household?.latitude && viewVoter.household?.longitude) || (viewVoter.household?.visits && viewVoter.household?.visits?.length > 0)) && (
+                                                        <button
+                                                            type="button"
+                                                            disabled={isRecordingVisit}
+                                                            onClick={() => handleDirectVisitReset(viewVoter)}
+                                                            title={lang === 'hi' ? "फील्ड GPS लोकेशन व विजिट हटाएं" : "Remove GPS and visit"}
+                                                            style={{
+                                                                background: 'rgba(239, 68, 68, 0.15)',
+                                                                color: '#F87171',
+                                                                border: '1px solid rgba(239, 68, 68, 0.3)',
+                                                                padding: '6px 12px',
+                                                                borderRadius: '10px',
+                                                                fontSize: '12px',
+                                                                fontWeight: '800',
+                                                                cursor: 'pointer',
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                gap: '5px'
+                                                            }}
+                                                        >
+                                                            <Trash2 size={13} /> {lang === 'hi' ? 'हटाएं' : 'Remove'}
+                                                        </button>
+                                                    )}
+
+                                                    <button
+                                                        type="button"
+                                                        disabled={isRecordingVisit}
+                                                        onClick={() => handleDirectVisitRecord(viewVoter)}
+                                                        style={{
+                                                            background: '#16A34A',
+                                                            color: 'white',
+                                                            border: 'none',
+                                                            padding: '7px 14px',
+                                                            borderRadius: '10px',
+                                                            fontSize: '12px',
+                                                            fontWeight: '900',
+                                                            cursor: 'pointer',
+                                                            display: 'flex',
+                                                            alignItems: 'center',
+                                                            gap: '6px',
+                                                            boxShadow: '0 4px 10px rgba(22, 163, 74, 0.3)'
+                                                        }}
+                                                    >
+                                                        {isRecordingVisit ? <Loader2 className="animate-spin" size={14} /> : <MapPin size={14} />}
+                                                        <span>{viewVoter.household?.locationStatus === 'Field_Verified' ? (lang === 'hi' ? 'पुनः GPS लें' : 'Re-take GPS') : (lang === 'hi' ? '📍 विजिट व GPS लें' : '📍 Record Visit & GPS')}</span>
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            {visitSuccessMsg && (
+                                                <div style={{ background: 'rgba(16, 185, 129, 0.2)', color: '#34D399', padding: '8px 12px', borderRadius: '10px', fontSize: '12px', fontWeight: '800', border: '1px solid rgba(16, 185, 129, 0.4)', marginTop: '10px' }}>
+                                                    {visitSuccessMsg}
                                                 </div>
                                             )}
                                         </div>
-                                    </div>
-                                </div>
 
-                                {isEditing && (
-                                    <div style={{ marginTop: '32px', display: 'flex', gap: '12px' }}>
-                                        <button onClick={handleSaveEdit} disabled={isSaving} style={{ flex: 1, background: '#4338CA', color: 'white', padding: '16px', borderRadius: '16px', border: 'none', fontWeight: '800', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-                                            {isSaving && <Loader2 className="animate-spin" size={20} />} सुरक्षित करें (Save Changes)
-                                        </button>
-                                        <button onClick={() => setIsEditing(false)} style={{ flex: 1, background: '#F1F5F9', color: '#64748B', padding: '16px', borderRadius: '16px', border: 'none', fontWeight: '800', cursor: 'pointer' }}>
-                                            कैंसिल (Cancel)
-                                        </button>
+                                        {/* SECTION C: POLL DAY & SUPPORT MOOD */}
+                                        <div style={{ background: '#1E293B', borderRadius: '14px', border: '1px solid #334155', padding: isMobile ? '14px' : '18px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                                            {/* Poll Day Status */}
+                                            <div>
+                                                <label style={{ fontSize: '11px', fontWeight: '800', color: '#94A3B8', display: 'block', marginBottom: '6px' }}>{lang === 'hi' ? 'मतदान स्थिति' : 'Poll Day Status'}</label>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setEditData({ ...editData, isVoted: !editData.isVoted })}
+                                                    style={{
+                                                        width: '100%',
+                                                        padding: '10px 14px',
+                                                        borderRadius: '10px',
+                                                        border: editData.isVoted ? '1px solid rgba(16, 185, 129, 0.4)' : '1px solid rgba(239, 68, 68, 0.4)',
+                                                        fontWeight: '900',
+                                                        fontSize: '13px',
+                                                        background: editData.isVoted ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)',
+                                                        color: editData.isVoted ? '#34D399' : '#F87171',
+                                                        cursor: 'pointer',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        gap: '8px'
+                                                    }}
+                                                >
+                                                    {editData.isVoted ? (lang === 'hi' ? '✅ मतदान किया' : '✅ Voted') : (lang === 'hi' ? '❌ मतदान नहीं किया' : '❌ Not Voted')}
+                                                </button>
+                                            </div>
+
+                                            {/* Support Mood */}
+                                            <div>
+                                                <label style={{ fontSize: '11px', fontWeight: '800', color: '#94A3B8', display: 'block', marginBottom: '6px' }}>
+                                                    {lang === 'hi' ? 'समर्थन मूड' : 'Support Mood'}
+                                                </label>
+                                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px', marginBottom: '10px' }}>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            const cur = editData.supportStatus || 'Neutral';
+                                                            const sub = cur === 'Support_Party' ? 'Support_Party' : cur === 'Support_Candidate' ? 'Support_Candidate' : 'Support';
+                                                            setEditData({ ...editData, supportStatus: sub, votedPartyId: null });
+                                                        }}
+                                                        style={{
+                                                            padding: '10px 6px', borderRadius: '10px', fontSize: '13px', fontWeight: '900', cursor: 'pointer',
+                                                            border: editData.supportStatus?.startsWith('Support') ? '1.5px solid #10B981' : '1px solid #334155',
+                                                            background: editData.supportStatus?.startsWith('Support') ? 'rgba(16, 185, 129, 0.2)' : '#0F172A',
+                                                            color: editData.supportStatus?.startsWith('Support') ? '#34D399' : '#94A3B8'
+                                                        }}
+                                                    >
+                                                        ✅ {lang === 'hi' ? 'पक्ष' : 'Support'}
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setEditData({ ...editData, supportStatus: 'Neutral', votedPartyId: null })}
+                                                        style={{
+                                                            padding: '10px 6px', borderRadius: '10px', fontSize: '13px', fontWeight: '900', cursor: 'pointer',
+                                                            border: (!editData.supportStatus || editData.supportStatus === 'Neutral' || editData.supportStatus === 'तटस्थ') ? '1.5px solid #818CF8' : '1px solid #334155',
+                                                            background: (!editData.supportStatus || editData.supportStatus === 'Neutral' || editData.supportStatus === 'तटस्थ') ? 'rgba(99, 102, 241, 0.2)' : '#0F172A',
+                                                            color: (!editData.supportStatus || editData.supportStatus === 'Neutral' || editData.supportStatus === 'तटस्थ') ? '#A5B4FC' : '#94A3B8'
+                                                        }}
+                                                    >
+                                                        ⚪ {lang === 'hi' ? 'तटस्थ' : 'Neutral'}
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            const cur = editData.supportStatus || 'Neutral';
+                                                            const sub = cur === 'Oppose_Party' ? 'Oppose_Party' : cur === 'Oppose_Candidate' ? 'Oppose_Candidate' : 'Oppose';
+                                                            setEditData({ ...editData, supportStatus: sub });
+                                                        }}
+                                                        style={{
+                                                            padding: '10px 6px', borderRadius: '10px', fontSize: '13px', fontWeight: '900', cursor: 'pointer',
+                                                            border: editData.supportStatus?.startsWith('Oppose') ? '1.5px solid #EF4444' : '1px solid #334155',
+                                                            background: editData.supportStatus?.startsWith('Oppose') ? 'rgba(239, 68, 68, 0.2)' : '#0F172A',
+                                                            color: editData.supportStatus?.startsWith('Oppose') ? '#F87171' : '#94A3B8'
+                                                        }}
+                                                    >
+                                                        ❌ {lang === 'hi' ? 'विपक्ष' : 'Oppose'}
+                                                    </button>
+                                                </div>
+
+                                                {/* Sub-layers: If Support */}
+                                                {editData.supportStatus?.startsWith('Support') && (
+                                                    <div style={{ marginBottom: '10px' }}>
+                                                        <label style={{ fontSize: '11px', fontWeight: '800', color: '#34D399', display: 'block', marginBottom: '4px' }}>
+                                                            {lang === 'hi' ? 'किसके पक्ष में हैं?' : 'In support of whom?'}
+                                                        </label>
+                                                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '6px' }}>
+                                                            {[
+                                                                { label: lang === 'hi' ? '👥 दोनों' : '👥 Both', val: 'Support' },
+                                                                { label: lang === 'hi' ? '🚩 केवल पार्टी' : '🚩 Party Only', val: 'Support_Party' },
+                                                                { label: lang === 'hi' ? '👤 केवल प्रत्याशी' : '👤 Candidate Only', val: 'Support_Candidate' }
+                                                            ].map(opt => (
+                                                                <button
+                                                                    key={opt.val}
+                                                                    type="button"
+                                                                    onClick={() => setEditData({ ...editData, supportStatus: opt.val })}
+                                                                    style={{
+                                                                        padding: '7px 4px', borderRadius: '8px', fontSize: '11.5px', fontWeight: '800', cursor: 'pointer',
+                                                                        border: editData.supportStatus === opt.val ? '1.5px solid #10B981' : '1px solid #334155',
+                                                                        background: editData.supportStatus === opt.val ? 'rgba(16, 185, 129, 0.15)' : '#0F172A',
+                                                                        color: editData.supportStatus === opt.val ? '#34D399' : '#94A3B8'
+                                                                    }}
+                                                                >
+                                                                    {opt.label}
+                                                                </button>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                )}
+
+                                                {/* Sub-layers: If Oppose */}
+                                                {editData.supportStatus?.startsWith('Oppose') && (
+                                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '10px' }}>
+                                                        <div>
+                                                            <label style={{ fontSize: '11px', fontWeight: '800', color: '#F87171', display: 'block', marginBottom: '4px' }}>
+                                                                {lang === 'hi' ? 'किसके विपक्ष में हैं?' : 'In opposition to whom?'}
+                                                            </label>
+                                                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '6px' }}>
+                                                                {[
+                                                                    { label: lang === 'hi' ? '👥 दोनों विरोधी' : '👥 Oppose Both', val: 'Oppose' },
+                                                                    { label: lang === 'hi' ? '🚩 केवल पार्टी' : '🚩 Oppose Party', val: 'Oppose_Party' },
+                                                                    { label: lang === 'hi' ? '👤 केवल प्रत्याशी' : '👤 Oppose Candidate', val: 'Oppose_Candidate' }
+                                                                ].map(opt => (
+                                                                    <button
+                                                                        key={opt.val}
+                                                                        type="button"
+                                                                        onClick={() => setEditData({ ...editData, supportStatus: opt.val })}
+                                                                        style={{
+                                                                            padding: '7px 4px', borderRadius: '8px', fontSize: '11.5px', fontWeight: '800', cursor: 'pointer',
+                                                                            border: editData.supportStatus === opt.val ? '1.5px solid #EF4444' : '1px solid #334155',
+                                                                            background: editData.supportStatus === opt.val ? 'rgba(239, 68, 68, 0.15)' : '#0F172A',
+                                                                            color: editData.supportStatus === opt.val ? '#F87171' : '#94A3B8'
+                                                                        }}
+                                                                    >
+                                                                        {opt.label}
+                                                                    </button>
+                                                                ))}
+                                                            </div>
+                                                        </div>
+
+                                                        <div>
+                                                            <label style={{ fontSize: '11px', fontWeight: '800', color: '#F87171', display: 'block', marginBottom: '4px' }}>
+                                                                {lang === 'hi' ? 'किस विपक्षी पार्टी का समर्थक है?' : 'Which opposition party supporter?'}
+                                                            </label>
+                                                            <select
+                                                                value={editData.votedPartyId || ''}
+                                                                onChange={(e) => setEditData({ ...editData, votedPartyId: e.target.value ? Number(e.target.value) : null })}
+                                                                style={{
+                                                                    ...getEditFieldStyle(editData.votedPartyId),
+                                                                    padding: '8px 12px',
+                                                                    background: 'rgba(239, 68, 68, 0.1)',
+                                                                    border: '1.5px solid rgba(239, 68, 68, 0.4)',
+                                                                    fontSize: '12px',
+                                                                    fontWeight: '800',
+                                                                    color: '#F87171'
+                                                                }}
+                                                            >
+                                                                <option value="" style={{ background: '#0F172A', color: '#F8FAFC' }}>{lang === 'hi' ? '-- पार्टी सेलेक्ट करें --' : '-- Select Party --'}</option>
+                                                                {(options.parties && options.parties.length > 0 ? options.parties : DEFAULT_OPPOSITION_PARTIES).map((p: any) => (
+                                                                    <option key={p.id} value={p.id} style={{ background: '#0F172A', color: '#F8FAFC' }}>{p.name}</option>
+                                                                ))}
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            {/* Notes Field */}
+                                            <div>
+                                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                                                    <label style={{ fontSize: '11px', fontWeight: '800', color: '#94A3B8' }}>{lang === 'hi' ? 'महत्वपूर्ण टिप्पणी' : 'Notes'}</label>
+                                                    {!editData.notes && <span style={{ fontSize: '10px', background: 'rgba(245, 158, 11, 0.15)', color: '#FBBF24', padding: '1px 6px', borderRadius: '4px', fontWeight: '800' }}>⚠️ {lang === 'hi' ? 'रिक्त' : 'Blank'}</span>}
+                                                </div>
+                                                <textarea style={getEditFieldStyle(editData.notes)} placeholder={lang === 'hi' ? "मतदाता से जुड़ी कोई खास बात या निर्देश लिखें..." : "Write any special notes..."} value={editData.notes || ''} onChange={(e) => setEditData({ ...editData, notes: e.target.value })} rows={3} />
+                                            </div>
+                                        </div>
                                     </div>
                                 )}
+                            </div>
+
+                            {/* Modal Footer: Save & Cancel Buttons (STICKY BOTTOM BAR) */}
+                            <div style={{
+                                position: 'sticky',
+                                bottom: 0,
+                                zIndex: 30,
+                                padding: isMobile ? '12px 14px' : '14px 20px',
+                                borderTop: '1px solid #334155',
+                                background: '#0F172A',
+                                display: 'flex',
+                                gap: '10px',
+                                justifyContent: 'flex-end',
+                                alignItems: 'center'
+                            }}>
+                                <button
+                                    type="button"
+                                    onClick={() => { setViewVoter(null); setIsEditing(false); }}
+                                    style={{
+                                        padding: '9px 16px',
+                                        borderRadius: '10px',
+                                        border: '1px solid #334155',
+                                        background: '#1E293B',
+                                        color: '#94A3B8',
+                                        fontSize: '12.5px',
+                                        fontWeight: '850',
+                                        cursor: 'pointer'
+                                    }}
+                                >
+                                    {lang === 'hi' ? 'रद्द करें' : 'Cancel'}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleSaveEdit}
+                                    disabled={isSaving}
+                                    style={{
+                                        padding: '9px 20px',
+                                        borderRadius: '10px',
+                                        border: 'none',
+                                        background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
+                                        color: 'white',
+                                        fontSize: '13px',
+                                        fontWeight: '900',
+                                        cursor: isSaving ? 'not-allowed' : 'pointer',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '8px',
+                                        boxShadow: '0 4px 12px rgba(16, 185, 129, 0.4)'
+                                    }}
+                                >
+                                    {isSaving ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
+                                    {lang === 'hi' ? 'सुरक्षित करें' : 'Save Changes'}
+                                </button>
                             </div>
                         </div>
                     </div>

@@ -124,11 +124,8 @@ export default function VolunteerDashboardView({
                         <Crown size={22} />
                     </div>
                     <div>
-                        <div style={{ fontSize: '15px', fontWeight: '800', color: '#92400E' }}>
-                            {lang === 'hi' ? 'वालंटियर प्रदर्शन अंक (Reward Points)' : 'Volunteer Reward Points'}
-                        </div>
-                        <div style={{ fontSize: '12px', color: '#B45309', fontWeight: '600' }}>
-                            {lang === 'hi' ? 'घर-घर जनसंपर्क, वोटर पर्ची वितरण एवं समस्या निवारण से अर्जित अंक' : 'Points earned from field PR, slips and issues'}
+                        <div style={{ fontSize: '16px', fontWeight: '900', color: '#92400E' }}>
+                            {lang === 'hi' ? 'आपके अंक' : 'Your Points'}
                         </div>
                     </div>
                 </div>

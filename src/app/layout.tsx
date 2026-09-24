@@ -5,6 +5,8 @@ import { auth } from '@/auth';
 import { getDeveloperMode } from '@/app/actions/system';
 import MaintenanceNoticeBanner from '@/components/MaintenanceNoticeBanner';
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister';
+import NavigationProgressBar from '@/components/NavigationProgressBar';
+import { Suspense } from 'react';
 
 import type { Metadata, Viewport } from 'next';
 
@@ -80,6 +82,9 @@ export default async function RootLayout({
         `}} />
       </head>
       <body className={`${inter.variable} ${noto.variable}`}>
+        <Suspense fallback={null}>
+          <NavigationProgressBar />
+        </Suspense>
         <Providers session={session}>
           <ServiceWorkerRegister />
           <MaintenanceNoticeBanner isMaintenanceMode={isMaintenanceMode} />

@@ -197,12 +197,12 @@ export default function AdminAiChatsPage() {
             </div>
 
             {/* Main Chat Layout: List & Active Chat Pane */}
-            <div style={{ display: 'grid', gridTemplateColumns: '360px 1fr', gap: '20px', background: 'white', borderRadius: '24px', border: '1px solid #E2E8F0', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)', minHeight: '650px', overflow: 'hidden' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '360px 1fr', gap: '20px', background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', borderRadius: '24px', border: '1.5px solid rgba(255, 255, 255, 0.9)', boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)', minHeight: '650px', overflow: 'hidden' }}>
                 
                 {/* Left: User Sessions List */}
                 <div style={{ borderRight: '1px solid #E2E8F0', display: 'flex', flexDirection: 'column', background: '#F8FAFC' }}>
                     {/* Search bar */}
-                    <div style={{ padding: '16px', borderBottom: '1px solid #E2E8F0', background: 'white' }}>
+                    <div style={{ padding: '16px', borderBottom: '1px solid #E2E8F0', background: 'rgba(255, 255, 255, 0.95)' }}>
                         <div style={{ position: 'relative' }}>
                             <Search size={16} color="#94A3B8" style={{ position: 'absolute', left: '12px', top: '12px' }} />
                             <input
@@ -286,7 +286,7 @@ export default function AdminAiChatsPage() {
                 </div>
 
                 {/* Right: Active Chat Conversation View & Intervention */}
-                <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: 'white' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: 'rgba(255, 255, 255, 0.95)' }}>
                     {selectedSession ? (
                         <>
                             {/* Active Chat Header */}

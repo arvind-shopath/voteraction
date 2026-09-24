@@ -165,8 +165,25 @@ function SearchableSelect({ placeholder, value, options, onChange }: SearchableS
 }
 
 export default function AssembliesPage() {
-    const [assemblies, setAssemblies] = useState<any[]>([]);
-    const [loading, setLoading] = useState(true);
+    const [assemblies, setAssemblies] = useState<any[]>(() => {
+        if (typeof window === 'undefined') return [];
+        try {
+            const cached = localStorage.getItem('va_cached_assemblies_admin') || localStorage.getItem('va_cached_assemblies');
+            if (cached) {
+                const parsed = JSON.parse(cached);
+                if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+            }
+        } catch {}
+        return [];
+    });
+    const [loading, setLoading] = useState(() => {
+        if (typeof window === 'undefined') return true;
+        try {
+            const cached = localStorage.getItem('va_cached_assemblies_admin') || localStorage.getItem('va_cached_assemblies');
+            if (cached && JSON.parse(cached).length > 0) return false;
+        } catch {}
+        return true;
+    });
     const [showModal, setShowModal] = useState(false);
     const [saving, setSaving] = useState(false);
     const [editingAssembly, setEditingAssembly] = useState<any>(null);
@@ -316,13 +333,15 @@ export default function AssembliesPage() {
     }, [assemblies]);
 
     async function fetchAssemblies() {
-        setLoading(true);
         try {
             const data = await getAssemblies();
-            setAssemblies(data);
+            if (data && Array.isArray(data)) {
+                setAssemblies(data);
+                try { localStorage.setItem('va_cached_assemblies_admin', JSON.stringify(data)); } catch {}
+            }
 
             const pData = await getParties();
-            setDbParties(pData);
+            if (pData) setDbParties(pData);
         } catch (e) {
             console.error(e);
         } finally {
@@ -647,12 +666,6 @@ export default function AssembliesPage() {
         }
     };
 
-    if (loading) return (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '60vh' }}>
-            <Loader2 className="animate-spin" size={40} color="#2563EB" />
-        </div>
-    );
-
     return (
         <div style={{ paddingBottom: '40px', width: '100%', maxWidth: '100%', overflowX: 'hidden' }}>
             <div style={{
@@ -662,11 +675,12 @@ export default function AssembliesPage() {
                 flexWrap: 'wrap',
                 gap: '12px',
                 marginBottom: '24px',
-                background: 'white',
+                background: 'rgba(255, 255, 255, 0.85)',
+                backdropFilter: 'blur(12px)',
                 padding: '16px 20px',
                 borderRadius: '16px',
-                boxShadow: '0 2px 10px rgba(0,0,0,0.04)',
-                border: '1px solid #E2E8F0'
+                boxShadow: '0 4px 15px rgba(0,0,0,0.03)',
+                border: '1.5px solid rgba(255, 255, 255, 0.9)'
             }}>
                 {/* 🔍 CASCADING DROPDOWN FILTERS */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', flex: 1 }}>
@@ -1092,8 +1106,19 @@ export default function AssembliesPage() {
                 </div>
             )}
 
-            {displayedAssemblies.length === 0 ? (
-                <div style={{ background: 'white', borderRadius: '16px', padding: '40px 20px', textAlign: 'center', color: '#64748B', border: '1px dashed #CBD5E1' }}>
+            {loading && assemblies.length === 0 ? (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', gap: '16px' }}>
+                    {[1, 2, 3].map(i => (
+                        <div key={i} style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', borderRadius: '16px', padding: '24px 18px', border: '1.5px solid rgba(255, 255, 255, 0.9)', minHeight: '260px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                            <div style={{ width: '70px', height: '12px', background: '#E2E8F0', borderRadius: '4px' }} />
+                            <div style={{ width: '150px', height: '22px', background: '#E2E8F0', borderRadius: '6px' }} />
+                            <div style={{ width: '100%', height: '70px', background: '#F8FAFC', borderRadius: '10px' }} />
+                            <div style={{ width: '100%', height: '38px', background: '#F1F5F9', borderRadius: '8px', marginTop: 'auto' }} />
+                        </div>
+                    ))}
+                </div>
+            ) : displayedAssemblies.length === 0 ? (
+                <div style={{ background: 'rgba(255, 255, 255, 0.75)', backdropFilter: 'blur(12px)', borderRadius: '16px', padding: '40px 20px', textAlign: 'center', color: '#64748B', border: '1.5px dashed rgba(203, 213, 225, 0.8)' }}>
                     <p style={{ fontSize: '15px', fontWeight: '700', marginBottom: '8px', color: '#1E293B' }}>कोई विधानसभा नहीं मिली</p>
                     <p style={{ fontSize: '13px', margin: 0 }}>चयनित राज्य / जिला फिल्टर के अनुसार कोई सीट उपलब्ध नहीं है। ऊपर से फिल्टर बदलें या "+ नई सीट जोड़ें" पर क्लिक करें।</p>
                 </div>
@@ -1117,7 +1142,7 @@ export default function AssembliesPage() {
                         : (votersCount > 0 ? 100 : 0);
 
                     return (
-                        <div key={assembly.id} className="card" style={{ background: 'white', transition: 'transform 0.2s', borderTop: '4px solid var(--primary-bg, #2563EB)', minWidth: 0, padding: '18px 14px', borderRadius: '16px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                        <div key={assembly.id} className="card" style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', transition: 'transform 0.2s', border: '1.5px solid rgba(255, 255, 255, 0.9)', borderTop: '4px solid var(--primary-bg, #2563EB)', minWidth: 0, padding: '18px 14px', borderRadius: '16px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}>
                             <div>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px', gap: '10px' }}>
                                     <div style={{ minWidth: 0 }}>

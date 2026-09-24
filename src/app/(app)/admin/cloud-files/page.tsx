@@ -93,12 +93,12 @@ export default function SuperAdminCloudFilesPage() {
 
             {/* Stats Row */}
             <div style={{ display: 'flex', gap: '12px', marginBottom: '20px', flexWrap: 'wrap' }}>
-                <div style={{ background: 'white', borderRadius: '14px', padding: '14px 20px', border: '1px solid #E2E8F0', minWidth: '120px' }}>
+                <div style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', borderRadius: '16px', padding: '14px 20px', border: '1.5px solid rgba(255, 255, 255, 0.9)', boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)', minWidth: '120px' }}>
                     <div style={{ fontSize: '22px', fontWeight: 900, color: '#0F172A' }}>{filteredFiles.length}</div>
                     <div style={{ fontSize: '12px', color: '#64748B', fontWeight: 700 }}>कुल फाइलें</div>
                 </div>
                 {Object.entries(filesByCategory).map(([cat, count]: any) => (
-                    <div key={cat} style={{ background: 'white', borderRadius: '14px', padding: '14px 20px', border: '1px solid #E2E8F0', minWidth: '120px' }}>
+                    <div key={cat} style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', borderRadius: '16px', padding: '14px 20px', border: '1.5px solid rgba(255, 255, 255, 0.9)', boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)', minWidth: '120px' }}>
                         <div style={{ fontSize: '22px', fontWeight: 900, color: '#334155' }}>{count}</div>
                         <div style={{ fontSize: '11px', color: '#64748B', fontWeight: 700 }}>{cat}</div>
                     </div>
@@ -106,9 +106,9 @@ export default function SuperAdminCloudFilesPage() {
             </div>
 
             {/* Filters Bar */}
-            <div style={{ background: 'white', borderRadius: '16px', padding: '16px', border: '1px solid #E2E8F0', display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '20px', alignItems: 'center' }}>
+            <div style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', borderRadius: '20px', padding: '16px', border: '1.5px solid rgba(255, 255, 255, 0.9)', boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)', display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '20px', alignItems: 'center' }}>
                 {/* Search */}
-                <div style={{ flex: 1, minWidth: '220px', display: 'flex', alignItems: 'center', gap: '8px', background: '#F8FAFC', padding: '8px 12px', borderRadius: '10px', border: '1px solid #CBD5E1' }}>
+                <div style={{ flex: 1, minWidth: '220px', display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(248, 250, 252, 0.8)', padding: '8px 12px', borderRadius: '10px', border: '1px solid #CBD5E1' }}>
                     <Search size={16} color="#64748B" />
                     <input
                         type="text"
@@ -138,7 +138,7 @@ export default function SuperAdminCloudFilesPage() {
             </div>
 
             {/* File Table */}
-            <div style={{ background: 'white', borderRadius: '20px', padding: '20px', border: '1px solid #E2E8F0', boxShadow: '0 4px 12px rgba(0,0,0,0.03)' }}>
+            <div style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', borderRadius: '24px', padding: '20px', border: '1.5px solid rgba(255, 255, 255, 0.9)', boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)' }}>
                 {loading ? (
                     <div style={{ padding: '60px', textAlign: 'center' }}>
                         <Loader2 className="animate-spin" size={28} color="#0F172A" style={{ margin: '0 auto 8px' }} />

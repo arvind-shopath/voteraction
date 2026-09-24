@@ -15,6 +15,7 @@ import {
     Heart, MessageSquare, Repeat, Trophy, ThumbsUp, ThumbsDown,
     Calendar, Plus, Filter, ChevronDown, Sparkles, X, Send
 } from 'lucide-react';
+import CreateSocialTaskModal from '@/components/CreateSocialTaskModal';
 
 export default function SocialApprovalsPage() {
     const { data: session }: any = useSession();
@@ -24,6 +25,7 @@ export default function SocialApprovalsPage() {
     const [loading, setLoading] = useState(true);
     const [activeTab, setActiveTab] = useState<'APPROVIAL_QUEUE' | 'TASKS_MONITOR'>('APPROVIAL_QUEUE');
     const [filterStatus, setFilterStatus] = useState<'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED'>('PENDING');
+    const [showCreateTaskModal, setShowCreateTaskModal] = useState(false);
 
     // Date Filter State
     const [dateFilter, setDateFilter] = useState<'ALL' | 'TODAY' | 'YESTERDAY' | 'LAST_7_DAYS' | 'THIS_MONTH' | 'CUSTOM'>('ALL');
@@ -261,9 +263,10 @@ export default function SocialApprovalsPage() {
 
                 {/* Right Action Buttons */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                    {/* SOCIAL MEDIA TASK BUTTON (Restored with 3D tactile theme) */}
-                    <Link
-                        href="/social/tasks"
+                    {/* SOCIAL MEDIA TASK BUTTON (Opens Form Modal Directly) */}
+                    <button
+                        type="button"
+                        onClick={() => setShowCreateTaskModal(true)}
                         style={{
                             display: 'flex',
                             alignItems: 'center',
@@ -274,7 +277,6 @@ export default function SocialApprovalsPage() {
                             color: 'white',
                             fontWeight: '900',
                             fontSize: '13.5px',
-                            textDecoration: 'none',
                             boxShadow: '0 4px 14px rgba(239, 68, 68, 0.35)',
                             border: 'none',
                             cursor: 'pointer',
@@ -283,7 +285,7 @@ export default function SocialApprovalsPage() {
                     >
                         <Plus size={18} strokeWidth={2.5} />
                         <span>सोशल मीडिया टास्क</span>
-                    </Link>
+                    </button>
 
                     <button
                         onClick={loadData}
@@ -992,6 +994,15 @@ export default function SocialApprovalsPage() {
                     </div>
                 </div>
             )}
+
+            {/* Direct Create Social Task Modal */}
+            <CreateSocialTaskModal
+                isOpen={showCreateTaskModal}
+                onClose={() => setShowCreateTaskModal(false)}
+                onSuccess={() => {
+                    loadData();
+                }}
+            />
         </div>
     );
 }

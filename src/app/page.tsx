@@ -772,18 +772,18 @@ export default function LandingPage() {
             </h2>
           </div>
 
-          {/* 🌿 WIDE 4-PILLAR LANDSCAPE BANNER (Tactile Satin Clay + Organic Leaf Silhouettes - Matching Rennale Renuelly Reference) */}
+          {/* 🌿 WIDE 4-PILLAR LANDSCAPE BANNER (Tactile Satin Clay - Executive Deep Slate / Navy Theme) */}
           <div className="wide-pillar-banner scroll-reveal reveal-delay-1" style={{
-            background: 'linear-gradient(150deg, #163C2E 0%, #0C241B 100%)',
+            background: 'linear-gradient(150deg, #1E293B 0%, #0F172A 100%)',
             borderRadius: '36px',
             padding: 'clamp(28px, 4vw, 38px) clamp(20px, 3vw, 32px)',
             marginBottom: '36px',
-            boxShadow: '0 24px 48px -10px rgba(10, 30, 22, 0.45), inset 0 3px 4px rgba(255, 255, 255, 0.3), inset 0 -5px 8px rgba(0, 0, 0, 0.45)',
-            border: '1.5px solid rgba(255, 255, 255, 0.2)',
+            boxShadow: '0 24px 48px -10px rgba(15, 23, 42, 0.45), inset 0 3px 4px rgba(255, 255, 255, 0.22), inset 0 -5px 8px rgba(0, 0, 0, 0.45)',
+            border: '1.5px solid rgba(255, 255, 255, 0.15)',
             position: 'relative',
             overflow: 'hidden'
           }}>
-            {/* 🍃 Organic Layered Leaf & Wave Silhouettes (Exact match from reference media_1790053968344.png) */}
+            {/* 🍃 Organic Layered Leaf & Wave Silhouettes */}
             <svg
               preserveAspectRatio="none"
               viewBox="0 0 1000 200"
@@ -794,34 +794,34 @@ export default function LandingPage() {
                 height: '100%',
                 pointerEvents: 'none',
                 zIndex: 1,
-                opacity: 0.6
+                opacity: 0.5
               }}
             >
               {/* Organic wave underlay */}
               <path
                 d="M0,200 L0,110 Q125,40 250,110 T500,110 T750,110 T1000,110 L1000,200 Z"
-                fill="rgba(255, 255, 255, 0.035)"
+                fill="rgba(255, 255, 255, 0.04)"
               />
               {/* Pointed leaf/arch contours framing each pillar */}
               <path
                 d="M25,200 C25,70 125,20 125,20 C125,20 225,70 225,200 Z"
-                fill="rgba(255, 255, 255, 0.04)"
+                fill="rgba(255, 255, 255, 0.045)"
               />
               <path
                 d="M275,200 C275,70 375,20 375,20 C375,20 475,70 475,200 Z"
-                fill="rgba(255, 255, 255, 0.04)"
+                fill="rgba(255, 255, 255, 0.045)"
               />
               <path
                 d="M525,200 C525,70 625,20 625,20 C625,20 725,70 725,200 Z"
-                fill="rgba(255, 255, 255, 0.04)"
+                fill="rgba(255, 255, 255, 0.045)"
               />
               <path
                 d="M775,200 C775,70 875,20 875,20 C875,20 975,70 975,200 Z"
-                fill="rgba(255, 255, 255, 0.04)"
+                fill="rgba(255, 255, 255, 0.045)"
               />
             </svg>
 
-            {/* Seamless 4-Pillar Grid (No nested rectangle boxes) */}
+            {/* Seamless 4-Pillar Grid */}
             <div style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
@@ -831,10 +831,10 @@ export default function LandingPage() {
               zIndex: 3
             }}>
               {[
-                { icon: <Database size={28} color="#FFFFFF" strokeWidth={2.4} />, title: '1. वोटर लिस्ट', desc: 'जाति व परिवार के अनुसार' },
-                { icon: <Users size={28} color="#FFFFFF" strokeWidth={2.4} />, title: '2. बूथ टीम', desc: 'बूथ अध्यक्ष और पन्ना प्रमुख' },
-                { icon: <Handshake size={28} color="#FFFFFF" strokeWidth={2.4} />, title: '3. जनसंपर्क', desc: 'घर-घर मिलना व समस्याएं' },
-                { icon: <BarChart3 size={28} color="#FFFFFF" strokeWidth={2.4} />, title: '4. मतदान दिवस', desc: 'वोटिंग के दिन लाइव रिजल्ट' },
+                { icon: <Database size={28} color="#93C5FD" strokeWidth={2.4} />, title: '1. वोटर लिस्ट', desc: 'जाति व परिवार के अनुसार' },
+                { icon: <Users size={28} color="#C4B5FD" strokeWidth={2.4} />, title: '2. बूथ टीम', desc: 'बूथ अध्यक्ष और पन्ना प्रमुख' },
+                { icon: <Handshake size={28} color="#FED7AA" strokeWidth={2.4} />, title: '3. जनसंपर्क', desc: 'घर-घर मिलना व समस्याएं' },
+                { icon: <BarChart3 size={28} color="#86EFAC" strokeWidth={2.4} />, title: '4. मतदान दिवस', desc: 'वोटिंग के दिन लाइव रिजल्ट' },
               ].map((pillar, idx) => (
                 <div key={idx} style={{
                   display: 'flex',
@@ -848,12 +848,12 @@ export default function LandingPage() {
                     width: '62px',
                     height: '62px',
                     borderRadius: '50%',
-                    background: 'radial-gradient(circle at 35% 30%, rgba(255,255,255,0.25) 0%, rgba(0,0,0,0.4) 100%)',
+                    background: 'radial-gradient(circle at 35% 30%, rgba(255,255,255,0.22) 0%, rgba(0,0,0,0.4) 100%)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    boxShadow: '0 12px 24px -4px rgba(0,0,0,0.45), inset 0 2px 3px rgba(255,255,255,0.4), inset 0 -3px 4px rgba(0,0,0,0.5)',
-                    border: '1.5px solid rgba(255, 255, 255, 0.28)'
+                    boxShadow: '0 12px 24px -4px rgba(0,0,0,0.45), inset 0 2px 3px rgba(255,255,255,0.35), inset 0 -3px 4px rgba(0,0,0,0.5)',
+                    border: '1.5px solid rgba(255, 255, 255, 0.22)'
                   }}>
                     {pillar.icon}
                   </div>
@@ -868,62 +868,62 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* 🎯 THE 6 VIBRANT 3D CLAY CARDS (Exact Match from Rennale Renuelly Reference) */}
+          {/* 🎯 THE 6 VIBRANT 3D CLAY CARDS (Matching Authentic Website Theme Colors) */}
           <div className="grid-container">
             {[
               {
                 icon: <Database size={32} color="#FFFFFF" strokeWidth={2.4} />,
                 title: 'वोटर लिस्ट व जाति डेटा',
                 desc: 'जाति, उम्र और मकान नंबर के आधार पर सिर्फ 1 टच में वोटर ढूंढें।',
-                cardGradient: 'linear-gradient(150deg, #629452 0%, #437333 100%)',
-                cardShadow: '0 24px 44px -8px rgba(35, 60, 25, 0.38), 0 8px 18px -4px rgba(35, 60, 25, 0.2)',
-                orbGradient: 'linear-gradient(145deg, #7EB86B 0%, #4C823B 100%)',
-                orbShadow: '12px 16px 22px -2px rgba(0, 0, 0, 0.38), inset 0 2px 3px rgba(255, 255, 255, 0.45), inset 0 -3px 4px rgba(0, 0, 0, 0.35)'
+                cardGradient: 'linear-gradient(150deg, #2563EB 0%, #1D4ED8 100%)',
+                cardShadow: '0 24px 44px -8px rgba(37, 99, 235, 0.38), 0 8px 18px -4px rgba(37, 99, 235, 0.2)',
+                orbGradient: 'linear-gradient(145deg, #3B82F6 0%, #1E40AF 100%)',
+                orbShadow: '12px 16px 22px -2px rgba(0, 0, 0, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.45), inset 0 -3px 4px rgba(0, 0, 0, 0.3)'
               },
               {
                 icon: <MapPin size={32} color="#FFFFFF" strokeWidth={2.4} />,
                 title: 'घर-घर परिवार मैप',
                 desc: 'हर परिवार के मुखिया की पहचान और घर की सही लोकेशन आसानी से देखें।',
-                cardGradient: 'linear-gradient(150deg, #A85338 0%, #833720 100%)',
-                cardShadow: '0 24px 44px -8px rgba(65, 22, 16, 0.4), 0 8px 18px -4px rgba(65, 22, 16, 0.22)',
-                orbGradient: 'linear-gradient(145deg, #37414B 0%, #1A2127 100%)', // Contrasting stone disc from reference
-                orbShadow: '12px 16px 22px -2px rgba(0, 0, 0, 0.48), inset 0 2px 3px rgba(255, 255, 255, 0.35), inset 0 -3px 4px rgba(0, 0, 0, 0.5)'
+                cardGradient: 'linear-gradient(150deg, #0D9488 0%, #0F766E 100%)',
+                cardShadow: '0 24px 44px -8px rgba(13, 148, 136, 0.38), 0 8px 18px -4px rgba(13, 148, 136, 0.2)',
+                orbGradient: 'linear-gradient(145deg, #14B8A6 0%, #115E59 100%)',
+                orbShadow: '12px 16px 22px -2px rgba(0, 0, 0, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.45), inset 0 -3px 4px rgba(0, 0, 0, 0.3)'
               },
               {
                 icon: <Handshake size={32} color="#FFFFFF" strokeWidth={2.4} />,
                 title: 'जनसंपर्क व समस्याएं',
                 desc: 'गांव और मोहल्ले में लोगों से मिलना और उनकी शिकायतों को तुरंत नोट करना।',
-                cardGradient: 'linear-gradient(150deg, #BC7B3E 0%, #965922 100%)',
-                cardShadow: '0 24px 44px -8px rgba(70, 38, 18, 0.38), 0 8px 18px -4px rgba(70, 38, 18, 0.2)',
-                orbGradient: 'linear-gradient(145deg, #DB9956 0%, #A66528 100%)',
-                orbShadow: '12px 16px 22px -2px rgba(0, 0, 0, 0.4), inset 0 2px 3px rgba(255, 255, 255, 0.42), inset 0 -3px 4px rgba(0, 0, 0, 0.38)'
+                cardGradient: 'linear-gradient(150deg, #EA580C 0%, #C2410C 100%)',
+                cardShadow: '0 24px 44px -8px rgba(234, 88, 12, 0.38), 0 8px 18px -4px rgba(234, 88, 12, 0.2)',
+                orbGradient: 'linear-gradient(145deg, #FB923C 0%, #9A3412 100%)',
+                orbShadow: '12px 16px 22px -2px rgba(0, 0, 0, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.45), inset 0 -3px 4px rgba(0, 0, 0, 0.3)'
               },
               {
                 icon: <Users size={32} color="#FFFFFF" strokeWidth={2.4} />,
                 title: 'पन्ना प्रमुख टीम',
                 desc: 'कौन सा कार्यकर्ता फील्ड में सक्रिय है, उसकी सीधी लाइव रिपोर्ट अपने फोन पर देखें।',
-                cardGradient: 'linear-gradient(150deg, #1D5842 0%, #0F3B2A 100%)',
-                cardShadow: '0 24px 44px -8px rgba(16, 45, 28, 0.42), 0 8px 18px -4px rgba(16, 45, 28, 0.22)',
-                orbGradient: 'linear-gradient(145deg, #2E785B 0%, #164C37 100%)',
-                orbShadow: '12px 16px 22px -2px rgba(0, 0, 0, 0.42), inset 0 2px 3px rgba(255, 255, 255, 0.38), inset 0 -3px 4px rgba(0, 0, 0, 0.42)'
+                cardGradient: 'linear-gradient(150deg, #7C3AED 0%, #6D28D9 100%)',
+                cardShadow: '0 24px 44px -8px rgba(124, 58, 237, 0.38), 0 8px 18px -4px rgba(124, 58, 237, 0.2)',
+                orbGradient: 'linear-gradient(145deg, #8B5CF6 0%, #5B21B6 100%)',
+                orbShadow: '12px 16px 22px -2px rgba(0, 0, 0, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.45), inset 0 -3px 4px rgba(0, 0, 0, 0.3)'
               },
               {
                 icon: <BarChart3 size={32} color="#FFFFFF" strokeWidth={2.4} />,
                 title: 'बूथ रिपोर्ट व आंकड़े',
                 desc: 'किस बूथ पर हमारा वोट मजबूत है और कहां मेहनत की जरूरत है, तुरंत जानें।',
-                cardGradient: 'linear-gradient(150deg, #54362E 0%, #361F1A 100%)',
-                cardShadow: '0 24px 44px -8px rgba(45, 18, 12, 0.42), 0 8px 18px -4px rgba(45, 18, 12, 0.22)',
-                orbGradient: 'linear-gradient(145deg, #37414B 0%, #1A2126 100%)', // Contrasting stone disc from reference
-                orbShadow: '12px 16px 22px -2px rgba(0, 0, 0, 0.5), inset 0 2px 3px rgba(255, 255, 255, 0.35), inset 0 -3px 4px rgba(0, 0, 0, 0.48)'
+                cardGradient: 'linear-gradient(150deg, #1E293B 0%, #0F172A 100%)',
+                cardShadow: '0 24px 44px -8px rgba(15, 23, 42, 0.45), 0 8px 18px -4px rgba(15, 23, 42, 0.25)',
+                orbGradient: 'linear-gradient(145deg, #334155 0%, #0F172A 100%)',
+                orbShadow: '12px 16px 22px -2px rgba(0, 0, 0, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.35), inset 0 -3px 4px rgba(0, 0, 0, 0.45)'
               },
               {
                 icon: <Smartphone size={32} color="#FFFFFF" strokeWidth={2.4} />,
                 title: 'बिना इंटरनेट के भी चालू',
                 desc: 'गांव में नेटवर्क न होने पर भी काम करेगा। इंटरनेट मिलते ही डेटा अपने आप सेव हो जाएगा।',
-                cardGradient: 'linear-gradient(150deg, #D99E55 0%, #B87B32 100%)',
-                cardShadow: '0 24px 44px -8px rgba(80, 48, 22, 0.35), 0 8px 18px -4px rgba(80, 48, 22, 0.18)',
-                orbGradient: 'linear-gradient(145deg, #F0B56E 0%, #C9883E 100%)',
-                orbShadow: '12px 16px 22px -2px rgba(0, 0, 0, 0.38), inset 0 2px 3px rgba(255, 255, 255, 0.42), inset 0 -3px 4px rgba(0, 0, 0, 0.35)'
+                cardGradient: 'linear-gradient(150deg, #16A34A 0%, #15803D 100%)',
+                cardShadow: '0 24px 44px -8px rgba(22, 163, 74, 0.38), 0 8px 18px -4px rgba(22, 163, 74, 0.2)',
+                orbGradient: 'linear-gradient(145deg, #22C55E 0%, #166534 100%)',
+                orbShadow: '12px 16px 22px -2px rgba(0, 0, 0, 0.32), inset 0 2px 3px rgba(255, 255, 255, 0.45), inset 0 -3px 4px rgba(0, 0, 0, 0.3)'
               },
             ].map((f, i) => (
               <div 

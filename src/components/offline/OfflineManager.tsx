@@ -323,7 +323,6 @@ export async function precacheAppShellAndChunks() {
             '/issues',
             '/surveys',
             '/evm',
-            '/reports',
             '/campaign-progress',
             '/settings'
         ];

@@ -1196,7 +1196,39 @@ export default function WorkersPage() {
                                         </div>
 
                                         <div style={{ maxHeight: '200px', overflowY: 'auto', border: '1.5px solid rgba(207, 214, 196, 0.6)', borderRadius: '12px', padding: '8px', background: '#FFFFFF' }}>
-                                            {filteredBooths.length === 0 ? (
+                                            {!boothSearch.trim() && formData.boothIds.length === 0 ? (
+                                                <div style={{ padding: '16px', textAlign: 'center', color: '#64748B', fontSize: '12.5px', fontWeight: '750' }}>
+                                                    🔍 बूथ खोजने के लिए ऊपर नंबर, नाम या गांव लिखें...
+                                                </div>
+                                            ) : (!boothSearch.trim() ? (
+                                                /* Show only already selected booths when search is empty */
+                                                <>
+                                                    <div style={{ padding: '4px 8px 8px', fontSize: '11px', fontWeight: '800', color: '#166534' }}>
+                                                        चयनित बूथ ({formData.boothIds.length}):
+                                                    </div>
+                                                    {availableBoothsForForm.filter(b => formData.boothIds.includes(b.id.toString())).map(b => (
+                                                        <label key={b.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 12px', borderRadius: '8px', cursor: 'pointer', background: '#EFF6FF', marginBottom: '4px', border: '1px solid #BFDBFE' }}>
+                                                            <input
+                                                                type="checkbox"
+                                                                value={b.id}
+                                                                checked={true}
+                                                                onChange={() => {
+                                                                    const newIds = formData.boothIds.filter(id => id !== b.id.toString());
+                                                                    setFormData({ ...formData, boothIds: newIds, boothId: newIds[0] || '' });
+                                                                }}
+                                                                style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#2563EB' }}
+                                                            />
+                                                            <div>
+                                                                <span style={{ fontSize: '13.5px', fontWeight: '800', color: '#1E293B' }}>बूथ {b.number}: {b.name || 'N/A'}</span>
+                                                                {b.villageNameHi && <span style={{ fontSize: '11.5px', color: '#64748B', marginLeft: '6px' }}>({b.villageNameHi})</span>}
+                                                            </div>
+                                                        </label>
+                                                    ))}
+                                                    <div style={{ padding: '10px', textAlign: 'center', color: '#94A3B8', fontSize: '11.5px', fontWeight: '700', borderTop: '1px dashed #E2E8F0', marginTop: '6px' }}>
+                                                        अन्य बूथ जोड़ने के लिए ऊपर सर्च बार में लिखें
+                                                    </div>
+                                                </>
+                                            ) : filteredBooths.length === 0 ? (
                                                 <div style={{ padding: '16px', textAlign: 'center', color: '#94A3B8', fontSize: '13px' }}>कोई बूथ नहीं मिला</div>
                                             ) : (
                                                 filteredBooths.map(b => {
@@ -1223,7 +1255,7 @@ export default function WorkersPage() {
                                                         </label>
                                                     );
                                                 })
-                                            )}
+                                            ))}
                                         </div>
                                         {formData.boothIds.length > 0 && (
                                             <div style={{ marginTop: '8px', padding: '8px 12px', background: '#FFFFFF', borderRadius: '8px', fontSize: '12px', fontWeight: '800', color: '#15803D', border: '1px solid #BBF7D0' }}>
@@ -1401,7 +1433,41 @@ export default function WorkersPage() {
                                         </div>
 
                                         <div style={{ maxHeight: '180px', overflowY: 'auto', border: '1.5px solid rgba(207, 214, 196, 0.6)', borderRadius: '12px', padding: '8px', background: '#FFFFFF' }}>
-                                            {filteredVillages.length === 0 ? (
+                                            {!villageSearch.trim() && formData.assignedVillages.length === 0 ? (
+                                                <div style={{ padding: '16px', textAlign: 'center', color: '#64748B', fontSize: '12.5px', fontWeight: '750' }}>
+                                                    🔍 गांव खोजने के लिए ऊपर नाम लिखें...
+                                                </div>
+                                            ) : (!villageSearch.trim() ? (
+                                                /* Show only already selected villages when search is empty */
+                                                <>
+                                                    <div style={{ padding: '4px 8px 8px', fontSize: '11px', fontWeight: '800', color: '#065F46' }}>
+                                                        चयनित गांव ({formData.assignedVillages.length}):
+                                                    </div>
+                                                    {villages.filter(v => formData.assignedVillages.includes(v.name)).map(v => (
+                                                        <label key={v.name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', borderRadius: '8px', cursor: 'pointer', background: '#ECFDF5', marginBottom: '4px', border: '1px solid #A7F3D0' }}>
+                                                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                                <input
+                                                                    type="checkbox"
+                                                                    value={v.name}
+                                                                    checked={true}
+                                                                    onChange={() => {
+                                                                        const newVils = formData.assignedVillages.filter(name => name !== v.name);
+                                                                        setFormData({ ...formData, assignedVillages: newVils });
+                                                                    }}
+                                                                    style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#059669' }}
+                                                                />
+                                                                <span style={{ fontSize: '13.5px', fontWeight: '800', color: '#1E293B' }}>{v.name}</span>
+                                                            </div>
+                                                            <span style={{ fontSize: '11px', fontWeight: '800', color: '#047857', background: '#D1FAE5', padding: '2px 8px', borderRadius: '6px' }}>
+                                                                {v.voterCount.toLocaleString('hi-IN')} वोटर
+                                                            </span>
+                                                        </label>
+                                                    ))}
+                                                    <div style={{ padding: '10px', textAlign: 'center', color: '#94A3B8', fontSize: '11.5px', fontWeight: '700', borderTop: '1px dashed #E2E8F0', marginTop: '6px' }}>
+                                                        अन्य गांव जोड़ने के लिए ऊपर सर्च बार में लिखें
+                                                    </div>
+                                                </>
+                                            ) : filteredVillages.length === 0 ? (
                                                 <div style={{ padding: '16px', textAlign: 'center', color: '#94A3B8', fontSize: '13px' }}>कोई गांव नहीं मिला</div>
                                             ) : (
                                                 filteredVillages.map(v => {
@@ -1429,7 +1495,7 @@ export default function WorkersPage() {
                                                         </label>
                                                     );
                                                 })
-                                            )}
+                                            ))}
                                         </div>
                                         {formData.assignedVillages.length > 0 && (
                                             <div style={{ marginTop: '8px', padding: '8px 12px', background: '#FFFFFF', borderRadius: '8px', fontSize: '12px', fontWeight: '800', color: '#047857', border: '1px solid #A7F3D0' }}>
@@ -1745,7 +1811,39 @@ export default function WorkersPage() {
                                         </div>
 
                                         <div style={{ maxHeight: '200px', overflowY: 'auto', border: '1.5px solid rgba(207, 214, 196, 0.6)', borderRadius: '12px', padding: '8px', background: '#FFFFFF' }}>
-                                            {filteredBooths.length === 0 ? (
+                                            {!boothSearch.trim() && editData.boothIds.length === 0 ? (
+                                                <div style={{ padding: '16px', textAlign: 'center', color: '#64748B', fontSize: '12.5px', fontWeight: '750' }}>
+                                                    🔍 बूथ खोजने के लिए ऊपर नंबर, नाम या गांव लिखें...
+                                                </div>
+                                            ) : (!boothSearch.trim() ? (
+                                                /* Show only already selected booths when search is empty */
+                                                <>
+                                                    <div style={{ padding: '4px 8px 8px', fontSize: '11px', fontWeight: '800', color: '#166534' }}>
+                                                        चयनित बूथ ({editData.boothIds.length}):
+                                                    </div>
+                                                    {availableBoothsForEdit.filter((b: any) => editData.boothIds.includes(b.id.toString())).map((b: any) => (
+                                                        <label key={b.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 12px', borderRadius: '8px', cursor: 'pointer', background: '#EFF6FF', marginBottom: '4px', border: '1px solid #BFDBFE' }}>
+                                                            <input
+                                                                type="checkbox"
+                                                                value={b.id}
+                                                                checked={true}
+                                                                onChange={() => {
+                                                                    const newIds = editData.boothIds.filter(id => id !== b.id.toString());
+                                                                    setEditData({ ...editData, boothIds: newIds, boothId: newIds[0] || '' });
+                                                                }}
+                                                                style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#2563EB' }}
+                                                            />
+                                                            <div>
+                                                                <span style={{ fontSize: '13.5px', fontWeight: '800', color: '#1E293B' }}>बूथ {b.number}: {b.name || 'N/A'}</span>
+                                                                {b.villageNameHi && <span style={{ fontSize: '11.5px', color: '#64748B', marginLeft: '6px' }}>({b.villageNameHi})</span>}
+                                                            </div>
+                                                        </label>
+                                                    ))}
+                                                    <div style={{ padding: '10px', textAlign: 'center', color: '#94A3B8', fontSize: '11.5px', fontWeight: '700', borderTop: '1px dashed #E2E8F0', marginTop: '6px' }}>
+                                                        अन्य बूथ जोड़ने के लिए ऊपर सर्च बार में लिखें
+                                                    </div>
+                                                </>
+                                            ) : filteredBooths.length === 0 ? (
                                                 <div style={{ padding: '16px', textAlign: 'center', color: '#94A3B8', fontSize: '13px' }}>कोई बूथ नहीं मिला</div>
                                             ) : (
                                                 filteredBooths.map((b: any) => {
@@ -1772,7 +1870,7 @@ export default function WorkersPage() {
                                                         </label>
                                                     );
                                                 })
-                                            )}
+                                            ))}
                                         </div>
                                         {editData.boothIds.length > 0 && (
                                             <div style={{ marginTop: '8px', padding: '8px 12px', background: '#FFFFFF', borderRadius: '8px', fontSize: '12px', fontWeight: '800', color: '#15803D', border: '1px solid #BBF7D0' }}>
@@ -1844,7 +1942,41 @@ export default function WorkersPage() {
                                         </div>
 
                                         <div style={{ maxHeight: '180px', overflowY: 'auto', border: '1.5px solid rgba(207, 214, 196, 0.6)', borderRadius: '12px', padding: '8px', background: '#FFFFFF' }}>
-                                            {filteredVillages.length === 0 ? (
+                                            {!villageSearch.trim() && editData.assignedVillages.length === 0 ? (
+                                                <div style={{ padding: '16px', textAlign: 'center', color: '#64748B', fontSize: '12.5px', fontWeight: '750' }}>
+                                                    🔍 गांव खोजने के लिए ऊपर नाम लिखें...
+                                                </div>
+                                            ) : (!villageSearch.trim() ? (
+                                                /* Show only already selected villages when search is empty */
+                                                <>
+                                                    <div style={{ padding: '4px 8px 8px', fontSize: '11px', fontWeight: '800', color: '#065F46' }}>
+                                                        चयनित गांव ({editData.assignedVillages.length}):
+                                                    </div>
+                                                    {villages.filter(v => editData.assignedVillages.includes(v.name)).map(v => (
+                                                        <label key={v.name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', borderRadius: '8px', cursor: 'pointer', background: '#ECFDF5', marginBottom: '4px', border: '1px solid #A7F3D0' }}>
+                                                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                                <input
+                                                                    type="checkbox"
+                                                                    value={v.name}
+                                                                    checked={true}
+                                                                    onChange={() => {
+                                                                        const newVils = editData.assignedVillages.filter(name => name !== v.name);
+                                                                        setEditData({ ...editData, assignedVillages: newVils });
+                                                                    }}
+                                                                    style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#059669' }}
+                                                                />
+                                                                <span style={{ fontSize: '13.5px', fontWeight: '800', color: '#1E293B' }}>{v.name}</span>
+                                                            </div>
+                                                            <span style={{ fontSize: '11px', fontWeight: '800', color: '#047857', background: '#D1FAE5', padding: '2px 8px', borderRadius: '6px' }}>
+                                                                {v.voterCount.toLocaleString('hi-IN')} वोटर
+                                                            </span>
+                                                        </label>
+                                                    ))}
+                                                    <div style={{ padding: '10px', textAlign: 'center', color: '#94A3B8', fontSize: '11.5px', fontWeight: '700', borderTop: '1px dashed #E2E8F0', marginTop: '6px' }}>
+                                                        अन्य गांव जोड़ने के लिए ऊपर सर्च बार में लिखें
+                                                    </div>
+                                                </>
+                                            ) : filteredVillages.length === 0 ? (
                                                 <div style={{ padding: '16px', textAlign: 'center', color: '#94A3B8', fontSize: '13px' }}>कोई गांव नहीं मिला</div>
                                             ) : (
                                                 filteredVillages.map(v => {
@@ -1872,7 +2004,7 @@ export default function WorkersPage() {
                                                         </label>
                                                     );
                                                 })
-                                            )}
+                                            ))}
                                         </div>
                                         {editData.assignedVillages.length > 0 && (
                                             <div style={{ marginTop: '8px', padding: '8px 12px', background: '#FFFFFF', borderRadius: '8px', fontSize: '12px', fontWeight: '800', color: '#047857', border: '1px solid #A7F3D0' }}>

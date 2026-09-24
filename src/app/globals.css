@@ -614,11 +614,11 @@ body {
 }
 
 .menu-item.active {
-  background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%) !important;
+  background: var(--sidebar-active-bg, var(--primary-bg, #0F172A)) !important;
   color: #FFFFFF !important;
   font-weight: 800 !important;
-  border-left: 5px solid #16A34A !important;
-  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.3) !important;
+  border-left: 5px solid rgba(255, 255, 255, 0.4) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15) !important;
 }
 
 .menu-item.active .menu-icon {
@@ -633,9 +633,9 @@ body {
   box-shadow: none !important;
 }
 
-/* 🌟 Collapsed Sidebar Active: Red Circle with Green Border (Samajwadi Red & Green) */
+/* 🌟 Collapsed Sidebar Active: Follows party color or black default */
 .sidebar-collapsed .menu-item.active {
-  background: #DC2626 !important;
+  background: var(--sidebar-active-bg, var(--primary-bg, #0F172A)) !important;
   color: #FFFFFF !important;
   border-radius: 50% !important;
   width: 44px !important;
@@ -645,8 +645,8 @@ body {
   align-items: center !important;
   justify-content: center !important;
   margin: 4px auto !important;
-  border: 3px solid #16A34A !important;
-  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.45) !important;
+  border: 3px solid rgba(255, 255, 255, 0.6) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
 }
 
 .sidebar-collapsed .menu-item.active .menu-icon {
@@ -1049,3 +1049,13 @@ nextjs-portal {
 .card-rise-4 { animation: sectionCardRise 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.26s backwards !important; }
 .card-rise-5 { animation: sectionCardRise 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.33s backwards !important; }
 .card-rise-6 { animation: sectionCardRise 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.40s backwards !important; }
+
+/* 🚫 HIDE FLOATING BUTTONS DURING OPEN MODALS */
+body.has-modal-open .worker-fab,
+body.has-modal-open .ai-helper-widget,
+body.has-modal-open [data-floating-action] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

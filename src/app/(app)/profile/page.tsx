@@ -282,11 +282,12 @@ export default function ProfilePage() {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: isMobile ? '16px' : '24px' }}>
                 {/* Profile Card */}
                 <div style={{
-                    background: 'white',
+                    background: 'rgba(255, 255, 255, 0.88)',
+                    backdropFilter: 'blur(16px)',
                     borderRadius: isMobile ? '20px' : '24px',
                     padding: isMobile ? '20px 16px' : '32px',
-                    boxShadow: '0 4px 20px rgba(0,0,0,0.05)',
-                    border: '1px solid #F1F5F9',
+                    boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)',
+                    border: '1.5px solid rgba(255, 255, 255, 0.95)',
                     position: 'relative',
                     overflow: 'hidden'
                 }}>

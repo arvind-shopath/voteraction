@@ -5,53 +5,71 @@ import { revalidatePath } from 'next/cache';
 
 const prisma = prismaClient as any;
 
+export async function getAssembliesLight() {
+    try {
+        return await prisma.assembly.findMany({
+            select: { id: true, name: true, nameHindi: true, number: true, state: true },
+            orderBy: { number: 'asc' }
+        });
+    } catch (e) {
+        console.error('getAssembliesLight error:', e);
+        return [];
+    }
+}
+
 export async function getAssemblySettings(assemblyId: number) {
     try {
         const where = assemblyId ? { id: assemblyId } : {};
-        const settings = await prisma.assembly.findFirst({
-            where,
-            select: {
-                id: true,
-                candidateName: true,
-                candidateImageUrl: true,
-                party: true,
-                themeColor: true,
-                logoUrl: true,
-                facebookUrl: true,
-                instagramUrl: true,
-                twitterUrl: true,
-                state: true,
-                name: true,
-                number: true,
-                prevPartyVotes: true,
-                prevCandidateVotes: true,
-                historicalResults: true,
-                casteEquation: true,
-                electionDate: true,
-                nextElectionDate: true,
-                // Campaign Info
-                importantAreas: true,
-                importantNewspapers: true,
-                campaignTags: true,
-                candidateBusiness: true,
-                importantIssues: true,
-                importantCastes: true,
-                users: {
-                    where: { role: 'CANDIDATE', status: 'Active' },
-                    select: {
-                        id: true,
-                        facebookUrl: true,
-                        instagramUrl: true,
-                        twitterUrl: true
-                    },
-                    take: 1
+        const [settings, dbParties] = await Promise.all([
+            prisma.assembly.findFirst({
+                where,
+                select: {
+                    id: true,
+                    candidateName: true,
+                    candidateImageUrl: true,
+                    party: true,
+                    themeColor: true,
+                    logoUrl: true,
+                    facebookUrl: true,
+                    instagramUrl: true,
+                    twitterUrl: true,
+                    state: true,
+                    name: true,
+                    number: true,
+                    prevPartyVotes: true,
+                    prevCandidateVotes: true,
+                    historicalResults: true,
+                    casteEquation: true,
+                    electionDate: true,
+                    nextElectionDate: true,
+                    // Campaign Info
+                    importantAreas: true,
+                    importantNewspapers: true,
+                    campaignTags: true,
+                    candidateBusiness: true,
+                    importantIssues: true,
+                    importantCastes: true,
+                    users: {
+                        where: { role: 'CANDIDATE', status: 'Active' },
+                        select: {
+                            id: true,
+                            facebookUrl: true,
+                            instagramUrl: true,
+                            twitterUrl: true
+                        },
+                        take: 1
+                    }
                 }
-            }
-        });
+            }),
+            prisma.party.findMany({
+                orderBy: { sortOrder: 'asc' }
+            }).catch(() => [])
+        ]);
 
+        let resultSettings: any = settings;
         if (settings && settings.users?.[0]) {
             const user = settings.users[0];
-            return {
+            resultSettings = {
                 ...settings,
                 facebookUrl: user.facebookUrl || settings.facebookUrl,
                 instagramUrl: user.instagramUrl || settings.instagramUrl,
@@ -60,10 +78,13 @@ export async function getAssemblySettings(assemblyId: number) {
             };
         }
 
-        return settings;
+        return {
+            settings: resultSettings,
+            parties: (dbParties && dbParties.length > 0) ? dbParties : null
+        };
     } catch (error) {
         console.error('Error fetching settings:', error);
-        return null;
+        return { settings: null, parties: null };
     }
 }
 
@@ -177,7 +198,7 @@ export async function updateAssemblySettings(assemblyId: number | string, data: 
         revalidatePath('/voters');
         revalidatePath('/profile');
         revalidatePath('/dashboard');
-        revalidatePath('/');
+        revalidatePath('/', 'layout');
         return { success: true };
     } catch (err: any) {
         console.error('updateAssemblySettings error:', err);

@@ -776,7 +776,7 @@ export default function AssemblyBoothsManagementPage() {
     return (
         <div style={{
             minHeight: '100vh',
-            background: 'linear-gradient(180deg, #F8FAFC 0%, #EEF2F6 100%)',
+            background: 'transparent',
             padding: '24px',
             fontFamily: "'Inter', 'Roboto', 'Noto Sans Devanagari', sans-serif"
         }}>

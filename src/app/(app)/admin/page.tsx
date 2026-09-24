@@ -48,11 +48,12 @@ export default async function AdminDashboard() {
                     { label: 'डेटाबेस हेल्थ', value: 'Healthy', icon: HeartPulse, color: '#8B5CF6', bg: '#F5F3FF', desc: 'Backup Auto-Sync' }
                 ].map((kpi, i) => (
                     <div key={i} style={{
-                        background: 'white',
+                        background: 'rgba(255, 255, 255, 0.85)',
+                        backdropFilter: 'blur(12px)',
                         padding: '18px',
                         borderRadius: '20px',
-                        boxShadow: '0 2px 4px rgba(0,0,0,0.03)',
-                        border: '1px solid #F1F5F9',
+                        boxShadow: '0 4px 15px rgba(0,0,0,0.03)',
+                        border: '1px solid rgba(255, 255, 255, 0.8)',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '14px',
@@ -161,11 +162,12 @@ export default async function AdminDashboard() {
 
                         return (
                             <div key={i} style={{
-                                background: 'white',
+                                background: 'rgba(255, 255, 255, 0.85)',
+                                backdropFilter: 'blur(12px)',
                                 borderRadius: '20px',
                                 padding: '20px 16px',
-                                border: '1px solid #F1F5F9',
-                                boxShadow: '0 2px 4px rgba(0,0,0,0.02)',
+                                border: '1.5px solid rgba(255, 255, 255, 0.9)',
+                                boxShadow: '0 4px 15px rgba(0,0,0,0.03)',
                                 minWidth: 0
                             }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px', gap: '10px' }}>
@@ -184,13 +186,13 @@ export default async function AdminDashboard() {
                                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                                         {allCandidates.length > 0 ? allCandidates.map((candidate: any) => (
                                             <div key={candidate.id} style={{
-                                                background: '#F8FAFC',
+                                                background: 'rgba(255, 255, 255, 0.6)',
                                                 borderRadius: '12px',
                                                 padding: '10px 12px',
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 gap: '10px',
-                                                border: '1px solid #F1F5F9',
+                                                border: '1px solid rgba(255, 255, 255, 0.8)',
                                                 flex: '1 1 100%',
                                                 minWidth: 0,
                                                 maxWidth: '100%'
@@ -207,11 +209,11 @@ export default async function AdminDashboard() {
                                 </div>
 
                                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                                    <div style={{ padding: '10px', background: '#F8FAFC', border: '1px solid #F1F5F9', borderRadius: '10px', minWidth: 0 }}>
+                                    <div style={{ padding: '10px', background: 'rgba(255, 255, 255, 0.6)', border: '1px solid rgba(255, 255, 255, 0.8)', borderRadius: '10px', minWidth: 0 }}>
                                         <div style={{ fontSize: '10px', color: '#94A3B8', fontWeight: '800', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>कुल मतदाता</div>
                                         <div style={{ fontSize: '15px', fontWeight: '900', color: '#0F172A', marginTop: '2px' }}>{assembly._count.voters.toLocaleString()}</div>
                                     </div>
-                                    <div style={{ padding: '10px', background: '#F8FAFC', border: '1px solid #F1F5F9', borderRadius: '10px', minWidth: 0 }}>
+                                    <div style={{ padding: '10px', background: 'rgba(255, 255, 255, 0.6)', border: '1px solid rgba(255, 255, 255, 0.8)', borderRadius: '10px', minWidth: 0 }}>
                                         <div style={{ fontSize: '10px', color: '#94A3B8', fontWeight: '800', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>कुल बूथ संख्या</div>
                                         <div style={{ fontSize: '15px', fontWeight: '900', color: '#0F172A', marginTop: '2px' }}>{assembly._count.booths}</div>
                                     </div>
@@ -225,10 +227,12 @@ export default async function AdminDashboard() {
             {/* SYSTEM MAINTENANCE SECTION */}
             {isSuperAdmin && (
                 <div style={{
-                    background: '#F8FAFC',
+                    background: 'rgba(255, 255, 255, 0.75)',
+                    backdropFilter: 'blur(16px)',
                     borderRadius: '20px',
                     padding: '20px 16px',
-                    border: '1px solid #E2E8F0',
+                    border: '1.5px solid rgba(255, 255, 255, 0.8)',
+                    boxShadow: '0 4px 15px rgba(0,0,0,0.03)',
                     maxWidth: '100%'
                 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px' }}>
@@ -246,7 +250,7 @@ export default async function AdminDashboard() {
                         gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
                         gap: '14px'
                     }}>
-                        <div style={{ background: 'white', padding: '18px', borderRadius: '16px', border: '1px solid #E2E8F0', minWidth: 0 }}>
+                        <div style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', padding: '18px', borderRadius: '16px', border: '1px solid rgba(255, 255, 255, 0.8)', minWidth: 0 }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
                                 <Terminal size={18} color="#2563EB" />
                                 <span style={{ fontWeight: '800', fontSize: '13px', color: '#1E293B' }}>डेवलपर मोड (Developer Mode)</span>
@@ -254,7 +258,7 @@ export default async function AdminDashboard() {
                             <DeveloperModeToggle initialState={developerMode} />
                         </div>
 
-                        <div style={{ background: 'white', padding: '18px', borderRadius: '16px', border: '1px solid #E2E8F0', minWidth: 0 }}>
+                        <div style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', padding: '18px', borderRadius: '16px', border: '1px solid rgba(255, 255, 255, 0.8)', minWidth: 0 }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
                                 <HardDrive size={18} color="#EF4444" />
                                 <span style={{ fontWeight: '800', fontSize: '13px', color: '#1E293B' }}>कैश क्लीनर (Clean Cache)</span>

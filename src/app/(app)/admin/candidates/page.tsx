@@ -232,7 +232,7 @@ export default function CandidatesPage() {
     });
 
     return (
-        <div style={{ padding: isMobile ? '16px 8px' : '40px', maxWidth: '1600px', margin: '0 auto', background: '#F8FAFC', minHeight: '100vh', width: '100%', overflowX: 'hidden' }}>
+        <div style={{ padding: isMobile ? '16px 8px' : '40px', maxWidth: '1600px', margin: '0 auto', background: 'transparent', minHeight: '100vh', width: '100%', overflowX: 'hidden' }}>
 
             {/* Notification Toast */}
             {msg && (

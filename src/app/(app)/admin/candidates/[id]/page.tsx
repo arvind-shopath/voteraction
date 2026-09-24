@@ -113,8 +113,8 @@ export default function CandidateDetailPage() {
         }
     };
 
-    if (loading) return <div style={{ padding: '100px', textAlign: 'center', fontWeight: '800' }}>डेटा लोड हो रहा है...</div>;
-    if (!assembly) return <div style={{ padding: '100px', textAlign: 'center' }}>कैंडिडेट नहीं मिला।</div>;
+    if (loading && !assembly) return <div style={{ padding: '100px', textAlign: 'center', fontWeight: '800', color: '#64748B' }}>डेटा लोड हो रहा है...</div>;
+    if (!assembly) return <div style={{ padding: '100px', textAlign: 'center', color: '#64748B' }}>कैंडिडेट नहीं मिला।</div>;
 
     const assemblyUsers = users.filter(u => u.assemblyId === assembly.id && u.status !== 'Pending');
     const candidateUser = assemblyUsers.find(u => u.role === 'CANDIDATE');

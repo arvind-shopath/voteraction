@@ -48,6 +48,18 @@ export default function AiHelperWidget({ currentUser }: { currentUser?: any }) {
 
     // Demo 1-Question Limit tracking
     const [demoQuestionsAsked, setDemoQuestionsAsked] = useState<number>(0);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+
+    useEffect(() => {
+        if (typeof document === 'undefined') return;
+        const check = () => {
+            setIsModalOpen(document.body.classList.contains('has-modal-open'));
+        };
+        check();
+        const observer = new MutationObserver(check);
+        observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        return () => observer.disconnect();
+    }, []);
 
     useEffect(() => {
         if (typeof window !== 'undefined') {
@@ -421,8 +433,10 @@ export default function AiHelperWidget({ currentUser }: { currentUser?: any }) {
         }
     };
 
+    if (isModalOpen && !isOpen) return null;
+
     return (
-        <div style={{ position: 'fixed', bottom: '24px', right: '24px', zIndex: 9999 }}>
+        <div className="ai-helper-widget" data-floating-action="true" style={{ position: 'fixed', bottom: '24px', right: '24px', zIndex: 9999 }}>
             {/* Floating Open Button */}
             {!isOpen && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

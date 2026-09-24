@@ -456,7 +456,7 @@ export default function AdminVotersPage() {
     const assembly = assemblies.find(a => a.id === selectedAssembly);
 
     return (
-        <div style={{ paddingBottom: '100px', background: '#F1F5F9', minHeight: '100vh', width: '100%', overflowX: 'hidden' }}>
+        <div style={{ paddingBottom: '100px', background: 'transparent', minHeight: '100vh', width: '100%', overflowX: 'hidden' }}>
             {/* Header section (Party Theme Gradient) */}
             <div style={{
                 background: 'linear-gradient(135deg, var(--primary-bg, #0D9488) 0%, rgba(0,0,0,0.2) 100%), var(--primary-bg, #0D9488)',
@@ -697,15 +697,16 @@ export default function AdminVotersPage() {
 
                 {/* 2. OVERLAPPING FILTERS */}
                 <div style={{
-                    background: 'white',
+                    background: 'rgba(255, 255, 255, 0.85)',
+                    backdropFilter: 'blur(12px)',
                     borderRadius: '24px',
                     padding: '20px 24px',
-                    boxShadow: '0 12px 35px -5px rgba(0,0,0,0.1)',
+                    boxShadow: '0 12px 35px -5px rgba(0,0,0,0.06)',
                     marginTop: '-26px',
                     marginBottom: '20px',
                     position: 'relative',
                     zIndex: 20,
-                    border: '1px solid #F1F5F9'
+                    border: '1.5px solid rgba(255, 255, 255, 0.9)'
                 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: isFilterExpanded ? '16px' : 0 }}>
                         <div onClick={() => setIsFilterExpanded(!isFilterExpanded)} style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
@@ -1141,9 +1142,9 @@ export default function AdminVotersPage() {
 
                         {/* Pagination */}
                         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '16px', marginTop: '32px' }}>
-                            <button onClick={() => setFilters(prev => ({ ...prev, page: Math.max(1, prev.page - 1) }))} disabled={pagination.currentPage === 1} style={{ padding: '10px 20px', borderRadius: '12px', background: 'white', border: '1px solid #E2E8F0', cursor: 'pointer' }}>Previous</button>
-                            <span style={{ fontWeight: '600', color: '#475569' }}>Page {pagination.currentPage} of {pagination.totalPages}</span>
-                            <button onClick={() => setFilters(prev => ({ ...prev, page: Math.min(pagination.totalPages, prev.page + 1) }))} disabled={pagination.currentPage >= pagination.totalPages} style={{ padding: '10px 20px', borderRadius: '12px', background: 'white', border: '1px solid #E2E8F0', cursor: 'pointer' }}>Next</button>
+                            <button onClick={() => setFilters(prev => ({ ...prev, page: Math.max(1, prev.page - 1) }))} disabled={pagination.currentPage === 1} style={{ padding: '10px 20px', borderRadius: '12px', background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(8px)', border: '1.5px solid rgba(255, 255, 255, 0.9)', cursor: 'pointer', fontWeight: '700' }}>Previous</button>
+                            <span style={{ fontWeight: '700', color: '#1E293B' }}>Page {pagination.currentPage} of {pagination.totalPages}</span>
+                            <button onClick={() => setFilters(prev => ({ ...prev, page: Math.min(pagination.totalPages, prev.page + 1) }))} disabled={pagination.currentPage >= pagination.totalPages} style={{ padding: '10px 20px', borderRadius: '12px', background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(8px)', border: '1.5px solid rgba(255, 255, 255, 0.9)', cursor: 'pointer', fontWeight: '700' }}>Next</button>
                         </div>
                     </div>
                 )}

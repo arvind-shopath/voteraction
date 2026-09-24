@@ -263,7 +263,7 @@ export default function DataLogsClient({ initialData, userRole, assemblyId }: Da
             </div>
 
             {/* Filter Bar */}
-            <div className="card" style={{ padding: '18px 20px', borderRadius: '18px', background: 'white', border: '1px solid #E2E8F0', marginBottom: '20px', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.02)' }}>
+            <div className="card" style={{ padding: '18px 20px', borderRadius: '18px', background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', border: '1.5px solid rgba(255, 255, 255, 0.9)', marginBottom: '20px', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}>
                 {/* Date Quick Presets */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '16px', paddingBottom: '14px', borderBottom: '1px solid #F1F5F9' }}>
                     <span style={{ fontSize: '12px', fontWeight: '800', color: '#475569', display: 'flex', alignItems: 'center', gap: '5px' }}>
@@ -434,7 +434,7 @@ export default function DataLogsClient({ initialData, userRole, assemblyId }: Da
             </div>
 
             {/* Logs Table Card */}
-            <div className="card" style={{ padding: '0', borderRadius: '18px', overflow: 'hidden', background: 'white', border: '1px solid #E2E8F0', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.03)' }}>
+            <div className="card" style={{ padding: '0', borderRadius: '18px', overflow: 'hidden', background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', border: '1.5px solid rgba(255, 255, 255, 0.9)', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.03)' }}>
                 <div style={{ overflowX: 'auto' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '900px' }}>
                         <thead>

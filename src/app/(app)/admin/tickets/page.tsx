@@ -158,12 +158,13 @@ export default function AdminTicketsPage() {
                 <div 
                     onClick={() => setFilterStatus('ALL')}
                     style={{
-                        background: filterStatus === 'ALL' ? '#EFF6FF' : '#FFFFFF',
-                        border: `1.5px solid ${filterStatus === 'ALL' ? '#3B82F6' : '#E2E8F0'}`,
-                        borderRadius: '16px',
+                        background: filterStatus === 'ALL' ? '#EFF6FF' : 'rgba(255, 255, 255, 0.85)',
+                        backdropFilter: 'blur(12px)',
+                        border: `1.5px solid ${filterStatus === 'ALL' ? '#3B82F6' : 'rgba(255, 255, 255, 0.9)'}`,
+                        borderRadius: '18px',
                         padding: '18px 20px',
                         cursor: 'pointer',
-                        boxShadow: '0 2px 4px rgba(0,0,0,0.02)'
+                        boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)'
                     }}
                 >
                     <div style={{ fontSize: '13px', fontWeight: '700', color: '#64748B' }}>कुल दर्ज टिकट्स</div>
@@ -173,12 +174,13 @@ export default function AdminTicketsPage() {
                 <div 
                     onClick={() => setFilterStatus('Open')}
                     style={{
-                        background: filterStatus === 'Open' ? '#FEF2F2' : '#FFFFFF',
-                        border: `1.5px solid ${filterStatus === 'Open' ? '#EF4444' : '#E2E8F0'}`,
-                        borderRadius: '16px',
+                        background: filterStatus === 'Open' ? '#FEF2F2' : 'rgba(255, 255, 255, 0.85)',
+                        backdropFilter: 'blur(12px)',
+                        border: `1.5px solid ${filterStatus === 'Open' ? '#EF4444' : 'rgba(255, 255, 255, 0.9)'}`,
+                        borderRadius: '18px',
                         padding: '18px 20px',
                         cursor: 'pointer',
-                        boxShadow: '0 2px 4px rgba(0,0,0,0.02)'
+                        boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)'
                     }}
                 >
                     <div style={{ fontSize: '13px', fontWeight: '700', color: '#DC2626' }}>अनसुलझे (Open)</div>
@@ -188,12 +190,13 @@ export default function AdminTicketsPage() {
                 <div 
                     onClick={() => setFilterStatus('In-Progress')}
                     style={{
-                        background: filterStatus === 'In-Progress' ? '#FFFBEB' : '#FFFFFF',
-                        border: `1.5px solid ${filterStatus === 'In-Progress' ? '#F59E0B' : '#E2E8F0'}`,
-                        borderRadius: '16px',
+                        background: filterStatus === 'In-Progress' ? '#FFFBEB' : 'rgba(255, 255, 255, 0.85)',
+                        backdropFilter: 'blur(12px)',
+                        border: `1.5px solid ${filterStatus === 'In-Progress' ? '#F59E0B' : 'rgba(255, 255, 255, 0.9)'}`,
+                        borderRadius: '18px',
                         padding: '18px 20px',
                         cursor: 'pointer',
-                        boxShadow: '0 2px 4px rgba(0,0,0,0.02)'
+                        boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)'
                     }}
                 >
                     <div style={{ fontSize: '13px', fontWeight: '700', color: '#D97706' }}>प्रगति पर (In-Progress)</div>
@@ -203,12 +206,13 @@ export default function AdminTicketsPage() {
                 <div 
                     onClick={() => setFilterStatus('Resolved')}
                     style={{
-                        background: filterStatus === 'Resolved' ? '#F0FDF4' : '#FFFFFF',
-                        border: `1.5px solid ${filterStatus === 'Resolved' ? '#10B981' : '#E2E8F0'}`,
-                        borderRadius: '16px',
+                        background: filterStatus === 'Resolved' ? '#F0FDF4' : 'rgba(255, 255, 255, 0.85)',
+                        backdropFilter: 'blur(12px)',
+                        border: `1.5px solid ${filterStatus === 'Resolved' ? '#10B981' : 'rgba(255, 255, 255, 0.9)'}`,
+                        borderRadius: '18px',
                         padding: '18px 20px',
                         cursor: 'pointer',
-                        boxShadow: '0 2px 4px rgba(0,0,0,0.02)'
+                        boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)'
                     }}
                 >
                     <div style={{ fontSize: '13px', fontWeight: '700', color: '#15803D' }}>समाधान हो चुके (Resolved)</div>
@@ -218,10 +222,12 @@ export default function AdminTicketsPage() {
 
             {/* Filter & Search Bar */}
             <div style={{
-                background: '#FFFFFF',
-                borderRadius: '16px',
+                background: 'rgba(255, 255, 255, 0.85)',
+                backdropFilter: 'blur(12px)',
+                borderRadius: '20px',
                 padding: '16px 20px',
-                border: '1px solid #E2E8F0',
+                border: '1.5px solid rgba(255, 255, 255, 0.9)',
+                boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)',
                 display: 'flex',
                 gap: '12px',
                 alignItems: 'center',
@@ -309,12 +315,12 @@ export default function AdminTicketsPage() {
 
             {/* Tickets Table / Card Feed */}
             {loading ? (
-                <div style={{ textAlign: 'center', padding: '60px 20px', background: 'white', borderRadius: '16px', border: '1px solid #E2E8F0' }}>
+                <div style={{ textAlign: 'center', padding: '60px 20px', background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', borderRadius: '20px', border: '1.5px solid rgba(255, 255, 255, 0.9)', boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.04)' }}>
                     <Loader2 size={32} className="animate-spin" color="#2563EB" style={{ margin: '0 auto 12px' }} />
                     <p style={{ color: '#64748B', fontWeight: '700', fontSize: '14px' }}>टिकट्स लोड हो रहे हैं...</p>
                 </div>
             ) : tickets.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '60px 20px', background: 'white', borderRadius: '16px', border: '1px solid #E2E8F0' }}>
+                <div style={{ textAlign: 'center', padding: '60px 20px', background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', borderRadius: '20px', border: '1.5px solid rgba(255, 255, 255, 0.9)', boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.04)' }}>
                     <CheckCircle2 size={48} color="#10B981" style={{ margin: '0 auto 12px' }} />
                     <h3 style={{ fontSize: '18px', fontWeight: '900', color: '#1E293B', marginBottom: '6px' }}>कोई टिकट नहीं मिला</h3>
                     <p style={{ color: '#64748B', fontSize: '13px' }}>इस फ़िल्टर में वर्तमान में कोई सपोर्ट टिकट दर्ज नहीं है।</p>
@@ -325,11 +331,12 @@ export default function AdminTicketsPage() {
                         <div
                             key={t.id}
                             style={{
-                                background: '#FFFFFF',
-                                borderRadius: '16px',
-                                border: '1px solid #E2E8F0',
+                                background: 'rgba(255, 255, 255, 0.85)',
+                                backdropFilter: 'blur(12px)',
+                                borderRadius: '20px',
+                                border: '1.5px solid rgba(255, 255, 255, 0.9)',
                                 padding: '20px 24px',
-                                boxShadow: '0 2px 6px rgba(0,0,0,0.02)',
+                                boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.04)',
                                 transition: 'all 0.15s'
                             }}
                         >

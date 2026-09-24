@@ -10,8 +10,21 @@ import { clearDashboardCache } from '@/app/actions/dashboard';
 
 const prisma = prismaClient as any;
 
+// In-memory cache for getAssemblies (25s TTL for ultra-fast instant page switching)
+let assembliesCache: { data: any; timestamp: number } | null = null;
+const ASSEMBLIES_CACHE_TTL_MS = 25000;
+
+export async function invalidateAssembliesCache() {
+    assembliesCache = null;
+}
+
 // Assembly Actions
-export async function getAssemblies() {
+export async function getAssemblies(forceFresh = false) {
+    const now = Date.now();
+    if (!forceFresh && assembliesCache && (now - assembliesCache.timestamp < ASSEMBLIES_CACHE_TTL_MS)) {
+        return assembliesCache.data;
+    }
+
     const [assemblies, rawForm20Counts] = await Promise.all([
         prisma.assembly.findMany({
             orderBy: { number: 'asc' },
@@ -21,10 +34,10 @@ export async function getAssemblies() {
                 },
                 electionHistory: true,
                 importJobs: {
-                    select: { id: true, status: true, progress: true, totalVoters: true, addedAt: true, fileName: true, boothNumber: true, boothName: true, errorMessage: true, completedAt: true }
+                    select: { id: true, status: true, progress: true, totalVoters: true }
                 },
                 campaigns: {
-                    include: { assembly: true }
+                    select: { id: true, name: true, party: true, accessToSocialSena: true, allowMasterMobileAccess: true }
                 },
                 users: {
                     select: {
@@ -34,20 +47,6 @@ export async function getAssemblies() {
                         name: true,
                         image: true,
                         mobile: true
-                    }
-                },
-                sharedAssignments: {
-                    include: {
-                        user: {
-                            select: {
-                                id: true,
-                                role: true,
-                                status: true,
-                                name: true,
-                                image: true,
-                                mobile: true
-                            }
-                        }
                     }
                 }
             }
@@ -67,7 +66,7 @@ export async function getAssemblies() {
         }
     }
 
-    return assemblies.map((asm: any) => ({
+    const result = assemblies.map((asm: any) => ({
         ...asm,
         _count: {
             ...asm._count,
@@ -75,6 +74,9 @@ export async function getAssemblies() {
         },
         form20BoothsCount: form20Map[asm.id] || 0
     }));
+
+    assembliesCache = { data: result, timestamp: now };
+    return result;
 }
 async function ensureColumnsExist() {
     const assemblyCols = [
@@ -195,6 +197,7 @@ export async function createAssembly(data: {
         processImportQueue().catch(e => console.error("Import queue trigger error:", e));
 
         await clearDashboardCache(assembly.id);
+        invalidateAssembliesCache();
         revalidatePath('/admin/assemblies');
         return { success: true, assembly };
     } catch (error: any) {
@@ -318,6 +321,7 @@ export async function updateAssembly(idRaw: any, data: {
         }
 
         await clearDashboardCache(id);
+        invalidateAssembliesCache();
         revalidatePath('/admin/assemblies');
         revalidatePath('/dashboard');
         return { success: true, assembly };
@@ -380,6 +384,7 @@ export async function deleteAssembly(id: number) {
             return { success: true, message, preserved: preserveData };
         });
 
+        invalidateAssembliesCache();
         revalidatePath('/admin');
         return result;
     } catch (error: any) {

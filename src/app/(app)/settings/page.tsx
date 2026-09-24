@@ -1,13 +1,17 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { getAssemblySettings, updateAssemblySettings, calibrateAssemblyDemographicsAction } from '@/app/actions/settings';
-import { getParties, getAssemblies } from '@/app/actions/admin';
+import dynamic from 'next/dynamic';
+import { getAssemblySettings, updateAssemblySettings, calibrateAssemblyDemographicsAction, getAssembliesLight } from '@/app/actions/settings';
 import { useSession } from '@/hooks/useSafeSession';
+import { UP_PARTIES } from '@/constants/parties';
 import { Palette, User, Flag, Save, Check, Image as ImageIcon, TrendingUp, Upload, Shield, ChevronDown, List, PieChart, Languages, Plus, Trash2, Facebook, Instagram, Twitter, Calculator, Sparkles, Loader2 } from 'lucide-react';
 
 import TagInput from '@/components/TagInput';
-import VoiceAppealManager from '@/components/voice-appeal/VoiceAppealManager';
+const VoiceAppealManager = dynamic(() => import('@/components/voice-appeal/VoiceAppealManager'), {
+    ssr: false,
+    loading: () => <div style={{ padding: '20px', color: '#94A3B8', fontSize: '13px' }}>वॉयस अपील मॉड्यूल लोड हो रहा है...</div>
+});
 
 export default function SettingsPage() {
     const [settings, setSettings] = useState<any>(null);
@@ -29,7 +33,7 @@ export default function SettingsPage() {
     const [userRole, setUserRole] = useState('CANDIDATE');
     const [assemblies, setAssemblies] = useState<any[]>([]);
     const [selectedAssemblyId, setSelectedAssemblyId] = useState<number | null>(null);
-    const [dbParties, setDbParties] = useState<any[]>([]);
+    const [dbParties, setDbParties] = useState<any[]>(UP_PARTIES);
 
     // Language
     const [lang, setLang] = useState<'hi' | 'en'>('hi');
@@ -74,7 +78,7 @@ export default function SettingsPage() {
 
             if (role === 'ADMIN' || role === 'SUPERADMIN') {
                 try {
-                    const list = await getAssemblies();
+                    const list = await getAssembliesLight();
                     setAssemblies(list);
 
                     const savedId = localStorage.getItem('admin_selected_assembly');
@@ -104,28 +108,15 @@ export default function SettingsPage() {
     const loadSettings = async (id: number) => {
         setLoading(true);
         try {
-            const data = await getAssemblySettings(id);
+            const res: any = await getAssemblySettings(id);
+            const data = res?.settings || res;
+            const partyList = res?.parties || UP_PARTIES;
+            setDbParties(partyList);
+
             if (data) {
                 // Important: Synced date fields
                 const displayDate = data.electionDate || data.nextElectionDate;
                 setSettings({ ...data, electionDate: displayDate });
-
-                // Fetch parties for this assembly's state with complete fallbacks
-                try {
-                    let partyList = await getParties(data.state || 'All');
-                    if (!partyList || partyList.length === 0) {
-                        partyList = await getParties('All');
-                    }
-                    if (!partyList || partyList.length === 0) {
-                        const { UP_PARTIES } = await import('@/constants/parties');
-                        partyList = UP_PARTIES;
-                    }
-                    setDbParties(partyList || []);
-                } catch (e) {
-                    console.error('Failed to load parties:', e);
-                    const { UP_PARTIES } = await import('@/constants/parties');
-                    setDbParties(UP_PARTIES);
-                }
 
 
                 // Load Campaign Info
@@ -221,13 +212,23 @@ export default function SettingsPage() {
     };
 
     const handlePartySelect = (party: any) => {
-        setSettings({
-            ...settings,
+        const isNoParty = !party || party.name === 'Independent' || party.name.includes('निर्दलीय');
+        const chosenColor = isNoParty ? '#0F172A' : (party.color || '#0F172A');
+
+        setSettings((prev: any) => ({
+            ...prev,
             party: party.name,
-            themeColor: party.color,
+            themeColor: chosenColor,
             logoUrl: party.logo
-        });
+        }));
         setSaved(false);
+
+        // Immediate live update across the app & sidebar!
+        if (typeof window !== 'undefined') {
+            document.documentElement.style.setProperty('--sidebar-active-bg', chosenColor);
+            document.documentElement.style.setProperty('--primary-bg', chosenColor);
+            window.dispatchEvent(new CustomEvent('party-theme-change', { detail: { color: chosenColor, party: party.name } }));
+        }
     };
 
     const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -373,10 +374,23 @@ export default function SettingsPage() {
         }
     };
 
-    if (loading) return (
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '400px', flexDirection: 'column', gap: '16px' }}>
-            <div className="spinner"></div>
-            <div style={{ fontWeight: '600', color: '#6B7280' }}>सेटिंग्स लोड हो रही हैं...</div>
+    if (loading && !settings) return (
+        <div style={{ maxWidth: '1000px', margin: '0 auto', paddingBottom: '100px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '32px' }}>
+                <div>
+                    <h1 style={{ fontSize: '28px', fontWeight: '800', color: '#111827' }}>ब्रांडिंग और सेटिंग्स</h1>
+                    <p style={{ color: '#6B7280', fontSize: '16px' }}>अपनी विधानसभा, थीम, और फोटो का प्रबंधन करें</p>
+                </div>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))', gap: '20px' }}>
+                {[1, 2, 3].map(i => (
+                    <div key={i} style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', borderRadius: '16px', padding: '24px', minHeight: '220px', border: '1.5px solid rgba(255,255,255,0.9)' }}>
+                        <div style={{ width: '120px', height: '18px', background: '#E2E8F0', borderRadius: '4px', marginBottom: '16px' }} />
+                        <div style={{ width: '100%', height: '44px', background: '#F8FAFC', borderRadius: '10px', marginBottom: '12px' }} />
+                        <div style={{ width: '100%', height: '44px', background: '#F8FAFC', borderRadius: '10px' }} />
+                    </div>
+                ))}
+            </div>
         </div>
     );
 
@@ -577,7 +591,7 @@ export default function SettingsPage() {
                             </div>
 
                             {/* 📊 CONSTITUENCY CASTE DEMOGRAPHICS & BENCHMARK CARD */}
-                            <div className="card" style={{ padding: '32px', borderRadius: '24px', border: '1.5px solid #E2E8F0', background: 'white', boxShadow: '0 4px 20px rgba(0,0,0,0.04)' }}>
+                            <div className="card" style={{ padding: '32px', borderRadius: '24px', border: '1.5px solid rgba(255, 255, 255, 0.95)', boxShadow: '0 4px 20px rgba(0,0,0,0.04)' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
                                     <div>
                                         <h3 style={{ fontSize: '18px', fontWeight: '900', display: 'flex', alignItems: 'center', gap: '10px', color: '#1E293B', margin: 0 }}>
@@ -892,7 +906,7 @@ export default function SettingsPage() {
                     />
                     */}
 
-            <div className="fixed-action-bar" style={{ position: 'fixed', bottom: '0', left: '260px', right: '0', background: 'white', padding: '20px 40px', borderTop: '1px solid #E5E7EB', display: 'flex', justifyContent: 'flex-end', zIndex: 10 }}>
+            <div className="fixed-action-bar" style={{ position: 'fixed', bottom: '0', left: '260px', right: '0', background: 'rgba(255, 255, 255, 0.92)', backdropFilter: 'blur(16px)', padding: '16px 40px', borderTop: '1px solid rgba(207, 214, 196, 0.7)', display: 'flex', justifyContent: 'flex-end', zIndex: 10, boxShadow: '0 -4px 20px rgba(0,0,0,0.04)' }}>
                 <button
                     onClick={handleSave}
                     disabled={saving}

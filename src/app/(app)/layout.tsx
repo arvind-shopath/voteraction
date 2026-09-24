@@ -71,15 +71,15 @@ export default async function AppLayout({
     const isWorker = effectiveRole === 'WORKER' || userRole === 'WORKER';
 
     let branding = {
-        themeColor: '#1E3A8A',
+        themeColor: '#0F172A',
         candidateName: simulatedPersona?.name || realUserName || 'उम्मीदवार',
         candidateImageUrl: simulatedPersona?.image || realUserImage || null,
         logoUrl: null
     };
 
     try {
-        // If it's a global view for Admin/SuperAdmin, don't fetch a default assembly branding
-        const shouldFetchBranding = assemblyId || !isGlobalView;
+        // If it's a global view for Admin/SuperAdmin (and not simulating), never use party branding
+        const shouldFetchBranding = !isGlobalView;
 
         const assembly = shouldFetchBranding
             ? (assemblyId
@@ -90,13 +90,13 @@ export default async function AppLayout({
                 }) || await prisma.assembly.findUnique({ where: { id: 21 } }))
             : null;
 
-        if (assembly) {
+        if (assembly && !isGlobalView) {
             let logoUrl = assembly.logoUrl;
             let themeColor = assembly.themeColor;
             let candidateParty = assembly.party;
 
             // Fetch party color & logo from database or constants
-            if (candidateParty) {
+            if (candidateParty && candidateParty !== 'Independent' && !candidateParty.includes('निर्दलीय')) {
                 try {
                     const party = await prisma.party.findFirst({
                         where: {
@@ -110,7 +110,7 @@ export default async function AppLayout({
                     if (party) {
                         if (!logoUrl && party.logo) logoUrl = party.logo;
                         // Auto-activate party default color if themeColor is not customized by candidate
-                        if ((!themeColor || themeColor === '#1E3A8A' || themeColor === '') && party.color) {
+                        if ((!themeColor || themeColor === '#1E3A8A' || themeColor === '#0F172A' || themeColor === '') && party.color) {
                             themeColor = party.color;
                         }
                     }
@@ -119,11 +119,11 @@ export default async function AppLayout({
                 }
 
                 // Fallback to static PARTY_CONFIG if themeColor or logoUrl still default
-                if (!themeColor || themeColor === '#1E3A8A' || themeColor === '' || !logoUrl) {
+                if (!themeColor || themeColor === '#1E3A8A' || themeColor === '#0F172A' || themeColor === '' || !logoUrl) {
                     const partyKey = candidateParty.trim();
                     const cfg = (PARTY_CONFIG as any)[partyKey] || Object.entries(PARTY_CONFIG).find(([k]) => partyKey.includes(k) || k.includes(partyKey))?.[1];
                     if (cfg) {
-                        if ((!themeColor || themeColor === '#1E3A8A' || themeColor === '') && cfg.color) {
+                        if ((!themeColor || themeColor === '#1E3A8A' || themeColor === '#0F172A' || themeColor === '') && cfg.color) {
                             themeColor = cfg.color;
                         }
                         if (!logoUrl && cfg.logo) {
@@ -131,6 +131,8 @@ export default async function AppLayout({
                         }
                     }
                 }
+            } else {
+                themeColor = '#0F172A';
             }
 
             // Always prioritize the real candidate's user name and photo
@@ -142,7 +144,7 @@ export default async function AppLayout({
                 : (simulatedPersona?.image || realUserImage || assembly.candidateImageUrl);
 
             branding = {
-                themeColor: themeColor || '#1E3A8A',
+                themeColor: themeColor || '#0F172A',
                 candidateName: nameToUse,
                 candidateImageUrl: imgToUse,
                 logoUrl: logoUrl

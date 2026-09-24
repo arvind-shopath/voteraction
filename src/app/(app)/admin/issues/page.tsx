@@ -12,7 +12,7 @@ export default async function GlobalIssuesPage() {
                 <p style={{ color: '#64748B', marginTop: '4px', fontSize: '13px' }}>सभी विधानसभाओं से प्राप्त शिकायतों और समस्याओं का रियल-टाइम ट्रैक</p>
             </div>
 
-            <div className="card responsive-table-wrapper" style={{ padding: 0, overflowX: 'auto', borderRadius: '18px' }}>
+            <div className="card responsive-table-wrapper" style={{ padding: 0, overflowX: 'auto', borderRadius: '18px', background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', border: '1.5px solid rgba(255, 255, 255, 0.9)', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}>
                 <table style={{ width: '100%', minWidth: '650px', borderCollapse: 'collapse' }}>
                     <thead>
                         <tr style={{ background: '#F8FAFC', textAlign: 'left', borderBottom: '1px solid #E2E8F0' }}>

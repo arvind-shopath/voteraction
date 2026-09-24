@@ -260,7 +260,7 @@ export default function AdminLoginsPage() {
             {/* ── KPI Summary Cards ── */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', marginBottom: '22px' }}>
                 {/* 1. Online Now */}
-                <div style={{ background: '#FFFFFF', padding: '16px 18px', borderRadius: '16px', border: '1.5px solid #BBF7D0', boxShadow: '0 2px 8px rgba(34,197,94,0.06)', display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <div style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', padding: '16px 18px', borderRadius: '18px', border: '1.5px solid #BBF7D0', boxShadow: '0 8px 32px -4px rgba(34,197,94,0.08)', display: 'flex', alignItems: 'center', gap: '14px' }}>
                     <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: '#DCFCE7', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#15803D', flexShrink: 0 }}>
                         <Zap size={24} />
                     </div>
@@ -278,7 +278,7 @@ export default function AdminLoginsPage() {
                 </div>
 
                 {/* 2. Mobile App Users */}
-                <div style={{ background: '#FFFFFF', padding: '16px 18px', borderRadius: '16px', border: '1.5px solid #E2E8F0', boxShadow: '0 2px 8px rgba(0,0,0,0.03)', display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <div style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', padding: '16px 18px', borderRadius: '18px', border: '1.5px solid rgba(255, 255, 255, 0.9)', boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)', display: 'flex', alignItems: 'center', gap: '14px' }}>
                     <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#2563EB', flexShrink: 0 }}>
                         <Smartphone size={24} />
                     </div>
@@ -296,7 +296,7 @@ export default function AdminLoginsPage() {
                 </div>
 
                 {/* 3. Web Users */}
-                <div style={{ background: '#FFFFFF', padding: '16px 18px', borderRadius: '16px', border: '1.5px solid #E2E8F0', boxShadow: '0 2px 8px rgba(0,0,0,0.03)', display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <div style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', padding: '16px 18px', borderRadius: '18px', border: '1.5px solid rgba(255, 255, 255, 0.9)', boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)', display: 'flex', alignItems: 'center', gap: '14px' }}>
                     <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: '#F8FAFC', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#475569', flexShrink: 0 }}>
                         <Laptop size={24} />
                     </div>
@@ -314,7 +314,7 @@ export default function AdminLoginsPage() {
                 </div>
 
                 {/* 4. Active Teams */}
-                <div style={{ background: '#FFFFFF', padding: '16px 18px', borderRadius: '16px', border: '1.5px solid #E2E8F0', boxShadow: '0 2px 8px rgba(0,0,0,0.03)', display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <div style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', padding: '16px 18px', borderRadius: '18px', border: '1.5px solid rgba(255, 255, 255, 0.9)', boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)', display: 'flex', alignItems: 'center', gap: '14px' }}>
                     <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: '#FAF5FF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9333EA', flexShrink: 0 }}>
                         <Users size={24} />
                     </div>
@@ -333,7 +333,7 @@ export default function AdminLoginsPage() {
             </div>
 
             {/* ── Search & Filter Bar ── */}
-            <div style={{ background: '#FFFFFF', padding: '14px 18px', borderRadius: '16px', border: '1px solid #E2E8F0', boxShadow: '0 2px 6px rgba(0,0,0,0.03)', marginBottom: '18px' }}>
+            <div style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', padding: '16px 20px', borderRadius: '20px', border: '1.5px solid rgba(255, 255, 255, 0.9)', boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)', marginBottom: '18px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
                     {/* Search Input */}
                     <div style={{ flex: '1 1 240px', position: 'relative' }}>
@@ -475,7 +475,7 @@ export default function AdminLoginsPage() {
 
             {/* ── Loading Skeleton ── */}
             {loading && (
-                <div style={{ textAlign: 'center', padding: '50px 20px', background: 'white', borderRadius: '16px', border: '1px solid #E2E8F0' }}>
+                <div style={{ textAlign: 'center', padding: '50px 20px', background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', borderRadius: '20px', border: '1.5px solid rgba(255, 255, 255, 0.9)', boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.04)' }}>
                     <RefreshCw size={28} className="animate-spin" color="#2563EB" style={{ margin: '0 auto 12px' }} />
                     <div style={{ fontSize: '15px', fontWeight: '800', color: '#0F172A' }}>लॉगइन डेटा लोड हो रहा है...</div>
                     <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>कृपया प्रतीक्षा करें</div>
@@ -494,9 +494,10 @@ export default function AdminLoginsPage() {
                             <div 
                                 key={group.candidateId} 
                                 style={{ 
-                                    background: '#FFFFFF', 
+                                    background: 'rgba(255, 255, 255, 0.88)', 
+                                    backdropFilter: 'blur(12px)',
                                     borderRadius: '16px', 
-                                    border: hasOnline ? '1.5px solid #86EFAC' : '1px solid #E2E8F0', 
+                                    border: hasOnline ? '1.5px solid #86EFAC' : '1px solid rgba(255, 255, 255, 0.9)', 
                                     boxShadow: hasOnline ? '0 4px 12px rgba(34,197,94,0.08)' : '0 2px 6px rgba(0,0,0,0.02)',
                                     overflow: 'hidden',
                                     transition: 'all 0.2s ease'
@@ -764,10 +765,10 @@ export default function AdminLoginsPage() {
 
                     {/* Unassigned / Central Admin Group */}
                     {data?.unassignedGroup && data.unassignedGroup.members.length > 0 && (
-                        <div style={{ background: '#FFFFFF', borderRadius: '16px', border: '1px solid #E2E8F0', boxShadow: '0 2px 6px rgba(0,0,0,0.02)', overflow: 'hidden' }}>
+                        <div style={{ background: 'rgba(255, 255, 255, 0.88)', backdropFilter: 'blur(12px)', borderRadius: '16px', border: '1px solid rgba(255, 255, 255, 0.9)', boxShadow: '0 2px 6px rgba(0,0,0,0.02)', overflow: 'hidden' }}>
                             <div 
                                 onClick={() => setUnassignedOpen(!unassignedOpen)}
-                                style={{ padding: '16px 20px', cursor: 'pointer', background: unassignedOpen ? '#F8FAFC' : '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
+                                style={{ padding: '16px 20px', cursor: 'pointer', background: unassignedOpen ? '#F8FAFC' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
                             >
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                                     <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#F1F5F9', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#475569' }}>
@@ -821,7 +822,7 @@ export default function AdminLoginsPage() {
                     )}
 
                     {filteredGroups.length === 0 && (
-                        <div style={{ textAlign: 'center', padding: '60px 20px', background: 'white', borderRadius: '16px', border: '1px solid #E2E8F0' }}>
+                        <div style={{ textAlign: 'center', padding: '60px 20px', background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', borderRadius: '20px', border: '1.5px solid rgba(255, 255, 255, 0.9)', boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.04)' }}>
                             <Search size={36} color="#CBD5E1" style={{ margin: '0 auto 12px' }} />
                             <div style={{ fontSize: '16px', fontWeight: '800', color: '#0F172A' }}>कोई प्रत्याशी या लॉगइन डेटा नहीं मिला</div>
                             <div style={{ fontSize: '13px', color: '#64748B', marginTop: '4px' }}>कृपया अपना सर्च या फिल्टर बदलकर देखें।</div>

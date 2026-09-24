@@ -2005,23 +2005,7 @@ export default function EventsPage() {
                         {(() => {
                           const query = responsibleSearchQuery.trim().toLowerCase();
                           if (!query) {
-                            return (
-                              <div
-                                style={{
-                                  marginTop: '6px',
-                                  padding: '10px 12px',
-                                  textAlign: 'center',
-                                  color: '#64748B',
-                                  fontSize: '11.5px',
-                                  fontWeight: 700,
-                                  background: '#F8FAFC',
-                                  borderRadius: '8px',
-                                  border: '1px dashed #CBD5E1',
-                                }}
-                              >
-                                💡 कार्यकर्ता का नाम या मोबाइल नंबर लिखकर सर्च करें (पूरी लिस्ट लोड नहीं होगी)
-                              </div>
-                            );
+                            return null;
                           }
 
                           const matches = workers
@@ -2206,28 +2190,36 @@ export default function EventsPage() {
                         { id: 'All', label: '🌐 सबको जानकारी', desc: 'पूरी विधानसभा' },
                         { id: 'Role', label: '🎖️ पद अनुसार', desc: 'बूथ / पन्ना आदि' },
                         { id: 'Selected', label: '🎯 विशिष्ट कार्यकर्ता', desc: 'सर्च करके चुनें' },
-                      ].map((tab) => (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          onClick={() => setForm((p) => ({ ...p, targetType: tab.id }))}
-                          style={{
-                            padding: '8px 10px',
-                            borderRadius: '10px',
-                            border: form.targetType === tab.id ? '2px solid #2563EB' : '1px solid #CBD5E1',
-                            background: form.targetType === tab.id ? '#EFF6FF' : 'white',
-                            color: form.targetType === tab.id ? '#1D4ED8' : '#475569',
-                            textAlign: 'left',
-                            cursor: 'pointer',
-                            transition: 'all 0.15s ease',
-                          }}
-                        >
-                          <div style={{ fontSize: '12px', fontWeight: 900 }}>{tab.label}</div>
-                          <div style={{ fontSize: '10px', color: form.targetType === tab.id ? '#3B82F6' : '#94A3B8', fontWeight: 700 }}>
-                            {tab.desc}
-                          </div>
-                        </button>
-                      ))}
+                      ].map((tab) => {
+                        const isCurrent = form.targetType === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => setForm((p) => ({ ...p, targetType: tab.id }))}
+                            style={{
+                              padding: '10px 12px',
+                              borderRadius: '13px',
+                              border: isCurrent ? '1.5px solid #2563EB' : '1.5px solid rgba(207, 214, 196, 0.75)',
+                              background: isCurrent
+                                ? 'linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)'
+                                : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFC 100%)',
+                              color: isCurrent ? '#FFFFFF' : '#334155',
+                              textAlign: 'left',
+                              cursor: 'pointer',
+                              boxShadow: isCurrent
+                                ? '0 5px 12px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255,255,255,0.3)'
+                                : '0 2px 6px rgba(90, 75, 60, 0.08), inset 0 1px 0 #FFFFFF',
+                              transition: 'all 0.15s ease',
+                            }}
+                          >
+                            <div style={{ fontSize: '12.5px', fontWeight: 950 }}>{tab.label}</div>
+                            <div style={{ fontSize: '10.5px', color: isCurrent ? '#DBEAFE' : '#64748B', fontWeight: 700, marginTop: '2px' }}>
+                              {tab.desc}
+                            </div>
+                          </button>
+                        );
+                      })}
                     </div>
 
                     {/* OPTION 1: ALL */}
@@ -2327,22 +2319,7 @@ export default function EventsPage() {
                         {(() => {
                           const query = wardSearchQuery.trim().toLowerCase();
                           if (!query) {
-                            return (
-                              <div
-                                style={{
-                                  padding: '14px 16px',
-                                  textAlign: 'center',
-                                  color: '#64748B',
-                                  fontSize: '12px',
-                                  fontWeight: 700,
-                                  background: '#F8FAFC',
-                                  borderRadius: '10px',
-                                  border: '1px dashed #CBD5E1',
-                                }}
-                              >
-                                🔍 वार्ड का नंबर या गांव का नाम लिखकर सर्च करें (सर्च करने पर ही लिस्ट दिखेगी, एक से ज्यादा चुन सकते हैं)
-                              </div>
-                            );
+                            return null;
                           }
 
                           const matches = allAvailableWards

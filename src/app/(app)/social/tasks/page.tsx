@@ -18,7 +18,7 @@ export default function SocialMediaTasksPage() {
     const [tasks, setTasks] = useState<any[]>([]);
     const [workers, setWorkers] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
-    const [showCreateModal, setShowCreateModal] = useState(false);
+    const [showCreateModal, setShowCreateModal] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [selectedTaskView, setSelectedTaskView] = useState<any>(null);
 

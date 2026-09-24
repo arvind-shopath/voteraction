@@ -1,5 +1,5 @@
 'use client';
-
+import React, { useState, useEffect } from 'react';
 import { useView } from '@/context/ViewContext';
 import { Zap } from 'lucide-react';
 import Link from 'next/link';
@@ -8,12 +8,24 @@ import { usePathname } from 'next/navigation';
 export default function WorkerFAB() {
     const { effectiveRole } = useView();
     const pathname = usePathname();
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
-    // Don't show if already on war room page
-    if (pathname === '/poll-day') return null;
+    useEffect(() => {
+        if (typeof document === 'undefined') return;
+        const check = () => {
+            setIsModalOpen(document.body.classList.contains('has-modal-open'));
+        };
+        check();
+        const observer = new MutationObserver(check);
+        observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        return () => observer.disconnect();
+    }, []);
+
+    // Don't show if already on war room page or modal is open
+    if (pathname === '/poll-day' || isModalOpen) return null;
 
     return (
-        <div style={{ position: 'fixed', bottom: '96px', right: '24px', zIndex: 9999 }}>
+        <div className="worker-fab" data-floating-action="true" style={{ position: 'fixed', bottom: '96px', right: '24px', zIndex: 9999 }}>
             <Link
                 href="/poll-day"
                 title="मतदान वाररूम - LIVE (Poll Day War Room)"

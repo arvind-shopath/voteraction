@@ -15,6 +15,7 @@ import { useView } from '@/context/ViewContext';
 import { isFeatureEnabled } from '@/lib/features';
 import { Search, Filter, Users, MapPin, Phone, MessageSquare, Save, X, ChevronDown, ChevronUp, Edit2, User, Home, Eye, UserPlus, Trash, UserMinus, Loader2, Printer, Activity, Flag, Tent, FileBox, ShieldCheck, Star, Vote, LayoutDashboard, Share2, Handshake, Settings, Megaphone, BarChart3, ListTodo, AlertTriangle, BookOpen, Shield, Zap, ChevronLeft, ChevronRight, Calendar, Compass, TrendingUp, Wallet, Coins, Bot, Ticket, UploadCloud, HardDrive } from 'lucide-react';
 import { useLayout } from '@/context/LayoutContext';
+import { getAppMenuItems } from '@/lib/navigation';
 
 interface SidebarProps {
     candidateName?: string;
@@ -33,6 +34,7 @@ const Sidebar = ({ candidateName, candidateImageUrl, partyLogoUrl, partyThemeCol
 
     const [lang, setLang] = useState('hi');
     const [mounted, setMounted] = useState(false);
+    const [liveThemeColor, setLiveThemeColor] = useState<string | null>(partyThemeColor || null);
 
     useEffect(() => {
         setMounted(true);
@@ -40,6 +42,22 @@ const Sidebar = ({ candidateName, candidateImageUrl, partyLogoUrl, partyThemeCol
             const stored = localStorage.getItem('app_lang');
             if (stored) setLang(stored);
         }
+    }, []);
+
+    useEffect(() => {
+        if (partyThemeColor) {
+            setLiveThemeColor(partyThemeColor);
+        }
+    }, [partyThemeColor]);
+
+    useEffect(() => {
+        const handlePartyThemeChange = (e: any) => {
+            if (e.detail?.color) {
+                setLiveThemeColor(e.detail.color);
+            }
+        };
+        window.addEventListener('party-theme-change', handlePartyThemeChange);
+        return () => window.removeEventListener('party-theme-change', handlePartyThemeChange);
     }, []);
 
     const realRole = session?.user?.role || 'CANDIDATE';
@@ -61,6 +79,15 @@ const Sidebar = ({ candidateName, candidateImageUrl, partyLogoUrl, partyThemeCol
         : (simulationPersona?.image || (isWorker ? realUserImage : (candidateImageUrl || realUserImage)) || session?.user?.image);
 
     const getMenuItems = (): { name: string; path: string; icon: any; section?: string }[] => {
+        return getAppMenuItems({
+            role,
+            realRole,
+            workerType,
+            isSimulatingActive,
+            isGlobal,
+            rawFeatures: session?.user?.enabledFeatures,
+            lang
+        });
         // Sections for Admin
         const secAdminData = lang === 'hi' ? 'चुनाव व मतदाता डेटा' : 'Electoral & Master Data';
         const secAdminUsers = lang === 'hi' ? 'प्रत्याशी व यूजर मैनेजमेंट' : 'Clients & Users';
@@ -80,33 +107,33 @@ const Sidebar = ({ candidateName, candidateImageUrl, partyLogoUrl, partyThemeCol
         if (role === 'SUPERADMIN' || role === 'ADMIN') {
             return [
                 // स्वतंत्र शीर्ष डैशबोर्ड (Standalone Top Item)
-                { name: lang === 'hi' ? 'कंट्रोल हाउस' : 'Control House', path: '/admin', icon: Activity },
+                { name: lang === 'hi' ? 'कंट्रोल' : 'Control', path: '/admin', icon: Activity },
 
                 // चुनाव व मतदाता डेटा (Electoral & Master Data)
-                { section: secAdminData, name: lang === 'hi' ? 'विधानसभा प्रबंधन' : 'Assembly Management', path: '/admin/assemblies', icon: Tent },
-                { section: secAdminData, name: lang === 'hi' ? 'मतदाता मास्टर डेटा' : 'Voter Master Data', path: '/admin/voters', icon: Vote },
-                { section: secAdminData, name: lang === 'hi' ? 'क्लाउड फाइलें (Drive)' : 'Cloud Files (Drive)', path: '/admin/cloud-files', icon: HardDrive },
-                { section: secAdminData, name: lang === 'hi' ? 'पार्टी प्रबंधन' : 'Party Management', path: '/admin/parties', icon: Flag },
+                { section: secAdminData, name: lang === 'hi' ? 'विधानसभा' : 'Assemblies', path: '/admin/assemblies', icon: Tent },
+                { section: secAdminData, name: lang === 'hi' ? 'मतदाता' : 'Voters', path: '/admin/voters', icon: Vote },
+                { section: secAdminData, name: lang === 'hi' ? 'फाइलें' : 'Files', path: '/admin/cloud-files', icon: HardDrive },
+                { section: secAdminData, name: lang === 'hi' ? 'पार्टी' : 'Parties', path: '/admin/parties', icon: Flag },
 
                 // 3. प्रत्याशी व यूजर मैनेजमेंट (Clients & Users)
-                { section: secAdminUsers, name: lang === 'hi' ? 'प्रत्याशी और टीमें' : 'Candidates & Teams', path: '/admin/candidates', icon: Star },
-                { section: secAdminUsers, name: lang === 'hi' ? 'यूजर मास्टर' : 'User Master', path: '/admin/users', icon: Users },
+                { section: secAdminUsers, name: lang === 'hi' ? 'प्रत्याशी' : 'Candidates', path: '/admin/candidates', icon: Star },
+                { section: secAdminUsers, name: lang === 'hi' ? 'यूजर्स' : 'Users', path: '/admin/users', icon: Users },
                 { section: secAdminUsers, name: lang === 'hi' ? 'लॉगइन डेटा' : 'Login Data', path: '/admin/logins', icon: ShieldCheck },
 
                 // 4. चुनावी टूल्स व वॉर रूम (Campaign Tools & War Room)
                 { section: secAdminTools, name: lang === 'hi' ? 'जनमत सर्वे' : 'Janmat Survey', path: '/surveys', icon: BarChart3 },
-                { section: secAdminTools, name: lang === 'hi' ? 'ईवीएम सिमुलेशन' : 'EVM Mock Voting', path: '/evm', icon: Vote },
-                { section: secAdminTools, name: lang === 'hi' ? 'मतदान वॉर रूम' : 'War Room (LIVE)', path: '/poll-day', icon: Zap },
+                { section: secAdminTools, name: lang === 'hi' ? 'ईवीएम' : 'EVM', path: '/evm', icon: Vote },
+                { section: secAdminTools, name: lang === 'hi' ? 'वॉर रूम' : 'War Room', path: '/poll-day', icon: Zap },
 
                 // 5. बिजनेस, लीड्स व सपोर्ट (Business & Support)
-                { section: secAdminBiz, name: lang === 'hi' ? 'वेबसाइट लीड्स' : 'Website Leads', path: '/admin/leads', icon: MessageSquare },
-                { section: secAdminBiz, name: lang === 'hi' ? 'टिकट (सपोर्ट)' : 'Tickets', path: '/admin/tickets', icon: Ticket },
-                { section: secAdminBiz, name: lang === 'hi' ? 'एआई चैट मॉनिटरिंग' : 'AI Live Chats', path: '/admin/ai-chats', icon: Bot },
-                { section: secAdminBiz, name: lang === 'hi' ? 'फाइनेंस व एकाउंट्स' : 'Finance & Accounts', path: '/admin/finance', icon: Coins },
+                { section: secAdminBiz, name: lang === 'hi' ? 'लीड्स' : 'Leads', path: '/admin/leads', icon: MessageSquare },
+                { section: secAdminBiz, name: lang === 'hi' ? 'टिकट' : 'Tickets', path: '/admin/tickets', icon: Ticket },
+                { section: secAdminBiz, name: lang === 'hi' ? 'AI चैट' : 'AI Chats', path: '/admin/ai-chats', icon: Bot },
+                { section: secAdminBiz, name: lang === 'hi' ? 'अकाउंट्स' : 'Accounts', path: '/admin/finance', icon: Coins },
 
                 // 6. सिस्टम व सेटिंग्स (System & Settings)
                 ...(realRole === 'SUPERADMIN' && !isSimulatingActive ? [{ section: secAdminSystem, name: lang === 'hi' ? 'डेटा लॉग्स' : 'Data Logs', path: '/admin/logs', icon: Activity }] : []),
-                { section: secAdminSystem, name: lang === 'hi' ? 'प्रोफाइल सेटिंग' : 'Profile Settings', path: '/profile', icon: Settings },
+                { section: secAdminSystem, name: lang === 'hi' ? 'सेटिंग' : 'Settings', path: '/profile', icon: Settings },
             ];
         }
 
@@ -351,6 +378,12 @@ const Sidebar = ({ candidateName, candidateImageUrl, partyLogoUrl, partyThemeCol
     }, []);
 
     const isSidebarCollapsed = isMobile ? !isSidebarOpen : layoutCollapsed;
+    // SuperAdmin and Admin in global view (or anyone without a selected party) strictly use #0F172A (Black)
+    const isSuperAdminOrAdmin = isGlobal || (!isSimulatingActive && (role === 'SUPERADMIN' || role === 'ADMIN'));
+    const activePartyColor = isSuperAdminOrAdmin 
+        ? '#0F172A' 
+        : (liveThemeColor || partyThemeColor || '#0F172A');
+    const hasPartyColor = !isSuperAdminOrAdmin && Boolean(liveThemeColor || partyThemeColor);
 
     return (
         <>
@@ -413,12 +446,12 @@ const Sidebar = ({ candidateName, candidateImageUrl, partyLogoUrl, partyThemeCol
                             width: '42px',
                             height: '42px',
                             borderRadius: '12px',
-                            background: '#FEF2F2',
-                            border: `1.5px solid ${partyThemeColor || '#FCA5A5'}`,
+                            background: hasPartyColor ? `${activePartyColor}15` : '#F1F5F9',
+                            border: `1.5px solid ${hasPartyColor ? `${activePartyColor}35` : '#E2E8F0'}`,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            boxShadow: `0 4px 10px ${(partyThemeColor || '#DC2626')}26`
+                            boxShadow: hasPartyColor ? `0 4px 10px ${activePartyColor}25` : '0 2px 6px rgba(15, 23, 42, 0.06)'
                         }}>
                             {userImage ? (
                                 <img
@@ -432,20 +465,21 @@ const Sidebar = ({ candidateName, candidateImageUrl, partyLogoUrl, partyThemeCol
                                     }}
                                 />
                             ) : (
-                                <User size={22} color={partyThemeColor || '#EF4444'} strokeWidth={2} />
+                                <User size={22} color={hasPartyColor ? activePartyColor : '#475569'} strokeWidth={2} />
                             )}
-                            {/* SP Green Dot */}
-                            <div style={{
-                                position: 'absolute',
-                                bottom: '-2px',
-                                right: '-2px',
-                                width: '10px',
-                                height: '10px',
-                                borderRadius: '50%',
-                                background: '#16A34A',
-                                border: '2px solid white',
-                                boxShadow: '0 1px 3px rgba(0,0,0,0.2)'
-                            }} />
+                            {hasPartyColor && (
+                                <div style={{
+                                    position: 'absolute',
+                                    bottom: '-2px',
+                                    right: '-2px',
+                                    width: '10px',
+                                    height: '10px',
+                                    borderRadius: '50%',
+                                    background: activePartyColor,
+                                    border: '2px solid white',
+                                    boxShadow: '0 1px 3px rgba(0,0,0,0.2)'
+                                }} />
+                            )}
                         </div>
                     </div>
                 ) : (
@@ -463,13 +497,13 @@ const Sidebar = ({ candidateName, candidateImageUrl, partyLogoUrl, partyThemeCol
                                 width: '42px',
                                 height: '42px',
                                 borderRadius: '12px',
-                                background: '#FEF2F2',
-                                border: `1.5px solid ${partyThemeColor || '#FCA5A5'}`,
+                                background: hasPartyColor ? `${activePartyColor}15` : '#F1F5F9',
+                                border: `1.5px solid ${hasPartyColor ? `${activePartyColor}35` : '#E2E8F0'}`,
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 flexShrink: 0,
-                                boxShadow: `0 4px 10px ${(partyThemeColor || '#DC2626')}26`
+                                boxShadow: hasPartyColor ? `0 4px 10px ${activePartyColor}25` : '0 2px 6px rgba(15, 23, 42, 0.06)'
                             }}>
                                 {userImage ? (
                                     <img
@@ -483,20 +517,21 @@ const Sidebar = ({ candidateName, candidateImageUrl, partyLogoUrl, partyThemeCol
                                         }}
                                     />
                                 ) : (
-                                    <User size={22} color={partyThemeColor || '#EF4444'} strokeWidth={2} />
+                                    <User size={22} color={hasPartyColor ? activePartyColor : '#475569'} strokeWidth={2} />
                                 )}
-                                {/* SP Green Dot */}
-                                <div style={{
-                                    position: 'absolute',
-                                    bottom: '-2px',
-                                    right: '-2px',
-                                    width: '10px',
-                                    height: '10px',
-                                    borderRadius: '50%',
-                                    background: '#16A34A',
-                                    border: '2px solid white',
-                                    boxShadow: '0 1px 3px rgba(0,0,0,0.2)'
-                                }} />
+                                {hasPartyColor && (
+                                    <div style={{
+                                        position: 'absolute',
+                                        bottom: '-2px',
+                                        right: '-2px',
+                                        width: '10px',
+                                        height: '10px',
+                                        borderRadius: '50%',
+                                        background: activePartyColor,
+                                        border: '2px solid white',
+                                        boxShadow: '0 1px 3px rgba(0,0,0,0.2)'
+                                    }} />
+                                )}
                             </div>
                             <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                                 <span style={{
@@ -514,7 +549,7 @@ const Sidebar = ({ candidateName, candidateImageUrl, partyLogoUrl, partyThemeCol
                                 <span style={{
                                     fontSize: '11px',
                                     fontWeight: '700',
-                                    color: partyThemeColor || '#EF4444',
+                                    color: hasPartyColor ? activePartyColor : '#64748B',
                                     marginTop: '2px',
                                     whiteSpace: 'nowrap',
                                     overflow: 'hidden',
@@ -573,8 +608,6 @@ const Sidebar = ({ candidateName, candidateImageUrl, partyLogoUrl, partyThemeCol
                             }
                         }
 
-                        const activePartyColor = partyThemeColor || '#EF4444';
-
                         return (
                             <React.Fragment key={`${item.path}-${item.name}`}>
                                 {isNewSection && (
@@ -611,6 +644,7 @@ const Sidebar = ({ candidateName, candidateImageUrl, partyLogoUrl, partyThemeCol
                                 )}
                                 <Link
                                     href={item.path}
+                                    prefetch={true}
                                     className={`menu-item ${isActive ? 'active' : ''}`}
                                     title={isSidebarCollapsed ? item.name : ''}
                                     onClick={() => {
@@ -642,7 +676,7 @@ const Sidebar = ({ candidateName, candidateImageUrl, partyLogoUrl, partyThemeCol
                                                 justifyContent: 'center',
                                                 background: isActive ? activePartyColor : 'transparent',
                                                 color: isActive ? '#FFFFFF' : '#64748B',
-                                                boxShadow: isActive ? '0 0 0 2.5px #16A34A, 0 4px 12px rgba(220, 38, 38, 0.4)' : 'none',
+                                                boxShadow: isActive ? `0 0 0 2.5px #16A34A, 0 4px 12px ${activePartyColor}50` : 'none',
                                                 transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
                                             }}
                                         >

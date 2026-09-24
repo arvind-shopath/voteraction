@@ -15,11 +15,25 @@ export default function UsersPage() {
     const { data: session } = useSession();
     const currentUser = session?.user as any;
 
-    const [users, setUsers] = useState<any[]>([]);
-    const [assemblies, setAssemblies] = useState<any[]>([]);
+    const [users, setUsers] = useState<any[]>(() => {
+        if (typeof window === 'undefined') return [];
+        try {
+            const cached = localStorage.getItem('va_cached_admin_users');
+            if (cached) return JSON.parse(cached);
+        } catch {}
+        return [];
+    });
+    const [assemblies, setAssemblies] = useState<any[]>(() => {
+        if (typeof window === 'undefined') return [];
+        try {
+            const cached = localStorage.getItem('va_cached_assemblies_admin') || localStorage.getItem('va_cached_assemblies');
+            if (cached) return JSON.parse(cached);
+        } catch {}
+        return [];
+    });
     const [campaigns, setCampaigns] = useState<any[]>([]);
     const [parties, setParties] = useState<any[]>([]);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
     const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
         'pending': true,
         'admins': true,
@@ -62,13 +76,20 @@ export default function UsersPage() {
     }, []);
 
     async function fetchData() {
-        setLoading(true);
-        const [userData, assemblyData, campaignData, partyData] = await Promise.all([getUsers(), getAssemblies(), getCampaigns(), getParties()]);
-        setUsers(userData);
-        setAssemblies(assemblyData);
-        setCampaigns(campaignData);
-        setParties(partyData || []);
-        setLoading(false);
+        try {
+            const [userData, assemblyData, campaignData, partyData] = await Promise.all([getUsers(), getAssemblies(), getCampaigns(), getParties()]);
+            if (userData) {
+                setUsers(userData);
+                try { localStorage.setItem('va_cached_admin_users', JSON.stringify(userData)); } catch {}
+            }
+            if (assemblyData) setAssemblies(assemblyData);
+            if (campaignData) setCampaigns(campaignData);
+            if (partyData) setParties(partyData);
+        } catch (e) {
+            console.error('Error fetching admin users:', e);
+        } finally {
+            setLoading(false);
+        }
     }
 
     const showFeedback = (title: string, message: string, type: string = 'success') => {
@@ -311,14 +332,6 @@ export default function UsersPage() {
 
     const campaignGroups = Object.values(campaignGroupsMap);
 
-    if (loading) return (
-        <div style={{ padding: '80px', textAlign: 'center' }}>
-            <div style={{ width: '40px', height: '40px', border: '4px solid #E2E8F0', borderTopColor: '#2563EB', borderRadius: '50%', animation: 'spin 1s linear infinite', margin: '0 auto 16px' }}></div>
-            <p style={{ color: '#64748B', fontWeight: '800' }}>लोड हो रहा है...</p>
-            <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-        </div>
-    );
-
     return (
         <div style={{ paddingBottom: '40px', width: '100%', overflowX: 'hidden' }}>
             <div style={{ marginBottom: '24px', display: 'flex', flexDirection: isMobile ? 'column' : 'row', justifyContent: 'space-between', alignItems: isMobile ? 'stretch' : 'center', gap: '16px' }}>
@@ -357,7 +370,7 @@ export default function UsersPage() {
                         placeholder="नाम, मोबाइल या रोल से खोजें..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        style={{ width: '100%', padding: '16px 16px 16px 52px', borderRadius: '20px', border: '1px solid #E2E8F0', outline: 'none', fontSize: '15px', fontWeight: '600', background: 'white', boxShadow: '0 2px 4px rgba(0,0,0,0.02)' }}
+                        style={{ width: '100%', padding: '16px 16px 16px 52px', borderRadius: '20px', border: '1.5px solid rgba(255, 255, 255, 0.9)', outline: 'none', fontSize: '15px', fontWeight: '600', background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', boxShadow: '0 4px 15px rgba(0,0,0,0.02)' }}
                     />
                 </div>
                 <select
@@ -367,8 +380,10 @@ export default function UsersPage() {
                         width: isMobile ? '100%' : 'auto',
                         padding: '16px 24px',
                         borderRadius: '20px',
-                        border: '1px solid #E2E8F0',
-                        background: 'white',
+                        border: '1.5px solid rgba(255, 255, 255, 0.9)',
+                        background: 'rgba(255, 255, 255, 0.85)',
+                        backdropFilter: 'blur(12px)',
+                        boxShadow: '0 4px 15px rgba(0,0,0,0.02)',
                         outline: 'none',
                         fontWeight: '700',
                         color: '#475569',
@@ -383,6 +398,13 @@ export default function UsersPage() {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                {loading && users.length === 0 && (
+                    <div style={{ padding: '60px 20px', textAlign: 'center' }}>
+                        <div style={{ width: '36px', height: '36px', border: '3px solid #E2E8F0', borderTopColor: '#2563EB', borderRadius: '50%', animation: 'spin 0.8s linear infinite', margin: '0 auto 12px' }}></div>
+                        <p style={{ color: '#64748B', fontWeight: '700', fontSize: '14px' }}>यूजर डेटा लोड हो रहा है...</p>
+                        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+                    </div>
+                )}
                 {/* Pending Approval Section */}
                 <UserGroupSection
                     title="पेंडिंग अप्रूवल"
@@ -664,11 +686,11 @@ function CampaignTeamSection({ id, title, candidate, workers, expanded, onToggle
     };
 
     return (
-        <div style={{ background: 'white', borderRadius: '24px', border: '1px solid #E2E8F0', overflow: 'hidden', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.02)' }}>
+        <div style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', borderRadius: '24px', border: '1.5px solid rgba(255, 255, 255, 0.9)', overflow: 'hidden', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}>
             {/* Group Header Button */}
             <button
                 onClick={() => onToggle(id)}
-                style={{ width: '100%', padding: '20px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: expanded ? '#F8FAFC' : 'white', border: 'none', cursor: 'pointer', transition: 'all 0.2s' }}
+                style={{ width: '100%', padding: '20px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: expanded ? 'rgba(248, 250, 252, 0.5)' : 'transparent', border: 'none', cursor: 'pointer', transition: 'all 0.2s' }}
             >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                     <div style={{ width: '42px', height: '42px', background: 'linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%)', border: '1px solid #FCD34D', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -887,10 +909,10 @@ function CampaignTeamSection({ id, title, candidate, workers, expanded, onToggle
 function UserGroupSection({ title, icon, users, id, expanded, onToggle, onUpdateStatus, onUpdateRole, onAssignAssembly, onEditName, onDelete, onChangePassword, isAdminSection }: any) {
     if (users.length === 0) return null;
     return (
-        <div style={{ background: 'white', borderRadius: '24px', border: '1px solid #E2E8F0', overflow: 'hidden', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.02)' }}>
+        <div style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', borderRadius: '24px', border: '1.5px solid rgba(255, 255, 255, 0.9)', overflow: 'hidden', boxShadow: '0 4px 15px rgba(0,0,0,0.03)' }}>
             <button
                 onClick={() => onToggle(id)}
-                style={{ width: '100%', padding: '20px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: expanded ? '#F8FAFC' : 'white', border: 'none', cursor: 'pointer', transition: 'all 0.2s' }}
+                style={{ width: '100%', padding: '20px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: expanded ? 'rgba(248, 250, 252, 0.5)' : 'transparent', border: 'none', cursor: 'pointer', transition: 'all 0.2s' }}
             >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                     <div style={{ width: '40px', height: '40px', background: 'white', border: '1px solid #E2E8F0', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{icon}</div>

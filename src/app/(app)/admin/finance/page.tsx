@@ -216,11 +216,12 @@ export default function AdminFinancePage() {
             }}>
                 {/* 1. Inflow / Revenue */}
                 <div style={{
-                    background: 'white',
+                    background: 'rgba(255, 255, 255, 0.85)',
+                    backdropFilter: 'blur(12px)',
                     borderRadius: '20px',
                     padding: '20px',
-                    border: '1px solid #E2E8F0',
-                    boxShadow: '0 2px 6px rgba(0,0,0,0.02)'
+                    border: '1.5px solid rgba(255, 255, 255, 0.9)',
+                    boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)'
                 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                         <span style={{ fontSize: '13px', fontWeight: '700', color: '#64748B' }}>कुल प्राप्त राशि (Inflow)</span>
@@ -242,11 +243,12 @@ export default function AdminFinancePage() {
 
                 {/* 2. Balance Due */}
                 <div style={{
-                    background: 'white',
+                    background: 'rgba(255, 255, 255, 0.85)',
+                    backdropFilter: 'blur(12px)',
                     borderRadius: '20px',
                     padding: '20px',
-                    border: '1px solid #E2E8F0',
-                    boxShadow: '0 2px 6px rgba(0,0,0,0.02)'
+                    border: '1.5px solid rgba(255, 255, 255, 0.9)',
+                    boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)'
                 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                         <span style={{ fontSize: '13px', fontWeight: '700', color: '#64748B' }}>लंबित बकाया (Receivables)</span>
@@ -264,11 +266,12 @@ export default function AdminFinancePage() {
 
                 {/* 3. Outflow / Admin Expenses */}
                 <div style={{
-                    background: 'white',
+                    background: 'rgba(255, 255, 255, 0.85)',
+                    backdropFilter: 'blur(12px)',
                     borderRadius: '20px',
                     padding: '20px',
-                    border: '1px solid #E2E8F0',
-                    boxShadow: '0 2px 6px rgba(0,0,0,0.02)'
+                    border: '1.5px solid rgba(255, 255, 255, 0.9)',
+                    boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)'
                 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                         <span style={{ fontSize: '13px', fontWeight: '700', color: '#64748B' }}>कुल एडमिन खर्च (Outflow)</span>
@@ -286,11 +289,12 @@ export default function AdminFinancePage() {
 
                 {/* 4. Net Profit / Balance */}
                 <div style={{
-                    background: summary.netBalance >= 0 ? '#F0FDF4' : '#FEF2F2',
+                    background: summary.netBalance >= 0 ? 'rgba(240, 253, 244, 0.9)' : 'rgba(254, 242, 242, 0.9)',
+                    backdropFilter: 'blur(12px)',
                     borderRadius: '20px',
                     padding: '20px',
-                    border: `1px solid ${summary.netBalance >= 0 ? '#BBF7D0' : '#FECACA'}`,
-                    boxShadow: '0 2px 6px rgba(0,0,0,0.02)'
+                    border: `1.5px solid ${summary.netBalance >= 0 ? '#BBF7D0' : '#FECACA'}`,
+                    boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)'
                 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                         <span style={{ fontSize: '13px', fontWeight: '700', color: summary.netBalance >= 0 ? '#15803D' : '#B91C1C' }}>
@@ -362,7 +366,7 @@ export default function AdminFinancePage() {
             {activeTab === 'overview' && (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 450px), 1fr))', gap: '24px' }}>
                     {/* Category Expense Breakdown */}
-                    <div style={{ background: 'white', borderRadius: '20px', padding: '24px', border: '1px solid #E2E8F0' }}>
+                    <div style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', borderRadius: '24px', padding: '24px', border: '1.5px solid rgba(255, 255, 255, 0.9)', boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)' }}>
                         <h3 style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', marginBottom: '18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                             <Filter size={18} color="#2563EB" />
                             एडमिन व्यय वर्गीकरण (Expense Categories)
@@ -400,7 +404,7 @@ export default function AdminFinancePage() {
                     </div>
 
                     {/* Top Inflow Highlights */}
-                    <div style={{ background: 'white', borderRadius: '20px', padding: '24px', border: '1px solid #E2E8F0' }}>
+                    <div style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', borderRadius: '24px', padding: '24px', border: '1.5px solid rgba(255, 255, 255, 0.9)', boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)' }}>
                         <h3 style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', marginBottom: '18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                             <Building size={18} color="#10B981" />
                             प्रमुख प्रत्याशी कलेक्शन स्थिति
@@ -442,7 +446,7 @@ export default function AdminFinancePage() {
 
             {/* TAB 2: CANDIDATE REVENUE & LEDGERS */}
             {activeTab === 'candidates' && (
-                <div style={{ background: 'white', borderRadius: '20px', padding: '24px', border: '1px solid #E2E8F0' }}>
+                <div style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', borderRadius: '24px', padding: '24px', border: '1.5px solid rgba(255, 255, 255, 0.9)', boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
                         <h3 style={{ fontSize: '17px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
                             प्रत्याशीवार अनुबंध व भुगतान लेज़र ({filteredCandidates.length})
@@ -574,7 +578,7 @@ export default function AdminFinancePage() {
 
             {/* TAB 3: ADMIN EXPENSE TRACKER */}
             {activeTab === 'expenses' && (
-                <div style={{ background: 'white', borderRadius: '20px', padding: '24px', border: '1px solid #E2E8F0' }}>
+                <div style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', borderRadius: '24px', padding: '24px', border: '1.5px solid rgba(255, 255, 255, 0.9)', boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)' }}>
                     {/* Category Filter Pills & Search */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
                         <div style={{ display: 'flex', gap: '6px', overflowX: 'auto', paddingBottom: '4px' }}>

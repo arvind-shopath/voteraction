@@ -128,13 +128,13 @@ export default function AdminLeadsPage() {
 
             {/* KPI Cards */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', marginBottom: '24px' }}>
-                <div style={{ background: 'white', padding: '18px', borderRadius: '16px', border: '1px solid #E2E8F0', boxShadow: '0 2px 4px rgba(0,0,0,0.02)' }}>
+                <div style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', padding: '18px', borderRadius: '18px', border: '1.5px solid rgba(255, 255, 255, 0.9)', boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)' }}>
                     <div style={{ fontSize: '12px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase' }}>कुल पूछताछ (Total Leads)</div>
                     <div style={{ fontSize: '28px', fontWeight: '950', color: '#0F172A', marginTop: '4px' }}>{leads.length}</div>
                     <div style={{ fontSize: '12px', color: '#94A3B8', marginTop: '4px' }}>लैंडिंग पेज व वेबसाइट से</div>
                 </div>
 
-                <div style={{ background: 'white', padding: '18px', borderRadius: '16px', border: '1.5px solid #FDE68A', boxShadow: '0 2px 4px rgba(0,0,0,0.02)' }}>
+                <div style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', padding: '18px', borderRadius: '18px', border: '1.5px solid #FDE68A', boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)' }}>
                     <div style={{ fontSize: '12px', fontWeight: '800', color: '#D97706', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <Clock size={14} /> नई पेंडिंग लीड्स (New)
                     </div>
@@ -142,7 +142,7 @@ export default function AdminLeadsPage() {
                     <div style={{ fontSize: '12px', color: '#D97706', marginTop: '4px' }}>तत्काल संपर्क आवश्यक</div>
                 </div>
 
-                <div style={{ background: 'white', padding: '18px', borderRadius: '16px', border: '1px solid #BBF7D0', boxShadow: '0 2px 4px rgba(0,0,0,0.02)' }}>
+                <div style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', padding: '18px', borderRadius: '18px', border: '1.5px solid #BBF7D0', boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)' }}>
                     <div style={{ fontSize: '12px', fontWeight: '800', color: '#16A34A', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <Phone size={14} /> संपर्क किया गया (Contacted)
                     </div>
@@ -150,7 +150,7 @@ export default function AdminLeadsPage() {
                     <div style={{ fontSize: '12px', color: '#16A34A', marginTop: '4px' }}>डेमो व बातचीत जारी</div>
                 </div>
 
-                <div style={{ background: 'white', padding: '18px', borderRadius: '16px', border: '1px solid #E2E8F0', boxShadow: '0 2px 4px rgba(0,0,0,0.02)' }}>
+                <div style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', padding: '18px', borderRadius: '18px', border: '1.5px solid rgba(255, 255, 255, 0.9)', boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)' }}>
                     <div style={{ fontSize: '12px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <CheckCircle size={14} /> क्लोज्ड / कनवर्टेड
                     </div>
@@ -160,7 +160,7 @@ export default function AdminLeadsPage() {
             </div>
 
             {/* Filter Bar */}
-            <div style={{ background: 'white', padding: '16px', borderRadius: '16px', border: '1px solid #E2E8F0', marginBottom: '20px', display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', padding: '16px', borderRadius: '20px', border: '1.5px solid rgba(255, 255, 255, 0.9)', boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.05)', marginBottom: '20px', display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: '1 1 300px' }}>
                     <div style={{ position: 'relative', width: '100%' }}>
                         <Search size={16} color="#94A3B8" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
@@ -210,12 +210,12 @@ export default function AdminLeadsPage() {
 
             {/* Leads Table / Cards */}
             {loading ? (
-                <div style={{ textAlign: 'center', padding: '60px 20px', background: 'white', borderRadius: '16px', border: '1px solid #E2E8F0' }}>
+                <div style={{ textAlign: 'center', padding: '60px 20px', background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', borderRadius: '20px', border: '1.5px solid rgba(255, 255, 255, 0.9)', boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.04)' }}>
                     <RefreshCw size={28} className="animate-spin" color="#2563EB" style={{ margin: '0 auto 12px' }} />
                     <div style={{ fontWeight: '800', color: '#475569' }}>लीड्स डेटा लोड हो रहा है...</div>
                 </div>
             ) : filteredLeads.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '60px 20px', background: 'white', borderRadius: '16px', border: '1px solid #E2E8F0' }}>
+                <div style={{ textAlign: 'center', padding: '60px 20px', background: 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', borderRadius: '20px', border: '1.5px solid rgba(255, 255, 255, 0.9)', boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.04)' }}>
                     <div style={{ width: '56px', height: '56px', borderRadius: '28px', background: '#F1F5F9', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px', color: '#94A3B8' }}>
                         <Users size={28} />
                     </div>
@@ -238,14 +238,15 @@ export default function AdminLeadsPage() {
                             <div
                                 key={lead.id}
                                 style={{
-                                    background: 'white',
-                                    borderRadius: '18px',
-                                    border: isPending ? '1.5px solid #FCD34D' : '1px solid #E2E8F0',
+                                    background: 'rgba(255, 255, 255, 0.85)',
+                                    backdropFilter: 'blur(12px)',
+                                    borderRadius: '20px',
+                                    border: isPending ? '1.5px solid #FCD34D' : '1.5px solid rgba(255, 255, 255, 0.9)',
                                     padding: '20px',
                                     display: 'flex',
                                     flexDirection: 'column',
                                     justifyContent: 'space-between',
-                                    boxShadow: isPending ? '0 4px 12px rgba(245, 158, 11, 0.1)' : '0 2px 4px rgba(0,0,0,0.02)',
+                                    boxShadow: isPending ? '0 4px 12px rgba(245, 158, 11, 0.1)' : '0 8px 24px -4px rgba(0, 0, 0, 0.04)',
                                     position: 'relative'
                                 }}
                             >

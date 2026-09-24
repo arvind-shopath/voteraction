@@ -581,8 +581,8 @@ export default function TaskManagementPage() {
                                                 </span>
                                             </div>
 
-                                            {/* Role Category Pills */}
-                                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px', marginBottom: '12px' }}>
+                                            {/* Role Category Pills - 3D Tactile Theme */}
+                                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', marginBottom: '14px' }}>
                                                 {[
                                                     { id: 'All', label: '👥 सभी को' },
                                                     { id: 'PollingStationIncharges', label: '🏫 स्टेशन इंचार्ज' },
@@ -603,17 +603,19 @@ export default function TaskManagementPage() {
                                                                 }
                                                             }}
                                                             style={{
-                                                                padding: '8px 4px',
-                                                                borderRadius: '10px',
-                                                                border: isCurrent ? '1.5px solid #DC2626' : '1px solid rgba(207, 214, 196, 0.7)',
+                                                                padding: '10px 6px',
+                                                                borderRadius: '13px',
+                                                                border: isCurrent ? '1.5px solid #DC2626' : '1.5px solid rgba(207, 214, 196, 0.75)',
                                                                 background: isCurrent
                                                                     ? 'linear-gradient(135deg, #EF4444 0%, #DC2626 100%)'
                                                                     : 'linear-gradient(145deg, #FFFFFF 0%, #F8FAFC 100%)',
-                                                                color: isCurrent ? '#FFFFFF' : '#475569',
-                                                                fontSize: '11.5px',
-                                                                fontWeight: '800',
+                                                                color: isCurrent ? '#FFFFFF' : '#334155',
+                                                                fontSize: '12px',
+                                                                fontWeight: '900',
                                                                 cursor: 'pointer',
-                                                                boxShadow: isCurrent ? '0 3px 8px rgba(239, 68, 68, 0.28)' : '0 1px 3px rgba(0,0,0,0.04)',
+                                                                boxShadow: isCurrent
+                                                                    ? '0 5px 12px rgba(220, 38, 38, 0.35), inset 0 1px 0 rgba(255,255,255,0.3)'
+                                                                    : '0 2px 6px rgba(90, 75, 60, 0.08), inset 0 1px 0 #FFFFFF',
                                                                 textAlign: 'center',
                                                                 whiteSpace: 'nowrap',
                                                                 overflow: 'hidden',
@@ -767,24 +769,7 @@ export default function TaskManagementPage() {
                                                 )}
 
                                                 {/* Search Results Area - ONLY APPEARS WHEN SEARCHING! */}
-                                                {searchQuery.trim().length === 0 ? (
-                                                    <div style={{
-                                                        padding: '20px 14px',
-                                                        textAlign: 'center',
-                                                        background: '#FFFFFF',
-                                                        borderRadius: '12px',
-                                                        border: '1.5px dashed rgba(207, 214, 196, 0.8)',
-                                                        color: '#64748B'
-                                                    }}>
-                                                        <Search size={22} style={{ margin: '0 auto 6px auto', opacity: 0.5, color: '#3B82F6' }} />
-                                                        <div style={{ fontSize: '13px', fontWeight: '800', color: '#334155' }}>
-                                                            कार्यकर्ता खोजने के लिए ऊपर टाइप करें
-                                                        </div>
-                                                        <div style={{ fontSize: '11.5px', color: '#94A3B8', marginTop: '2px' }}>
-                                                            नाम या मोबाइल नंबर लिखते ही कार्यकर्ता यहाँ दिखाई देंगे
-                                                        </div>
-                                                    </div>
-                                                ) : (
+                                                {searchQuery.trim().length === 0 ? null : (
                                                     <div style={{
                                                         maxHeight: '180px',
                                                         overflowY: 'auto',
