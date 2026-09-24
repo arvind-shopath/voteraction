@@ -1614,6 +1614,30 @@ export default function CandidateVotersView() {
                         <span>मतदाता</span>
                     </button>
 
+                    <button
+                        onClick={() => setActiveTab('swipe')}
+                        style={{
+                            padding: isMobile ? '8px 2px' : '10px 16px',
+                            borderRadius: isMobile ? '10px' : '12px',
+                            border: activeTab === 'swipe' ? 'none' : '1px solid rgba(255,255,255,0.12)',
+                            background: activeTab === 'swipe' ? 'white' : 'rgba(255,255,255,0.08)',
+                            color: activeTab === 'swipe' ? 'var(--primary-bg, #0F766E)' : 'white',
+                            fontWeight: '800',
+                            fontSize: isMobile ? '11px' : '14px',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '5px',
+                            boxShadow: activeTab === 'swipe' ? '0 4px 12px rgba(0,0,0,0.2)' : 'none',
+                            transition: 'all 0.2s',
+                            whiteSpace: 'nowrap'
+                        }}
+                    >
+                        <Sparkles size={isMobile ? 13 : 16} />
+                        <span>स्वाइप कार्ड्स</span>
+                    </button>
+
                     {canHouseholds && (
                         <button
                             onClick={() => setActiveTab('households')}
@@ -1665,30 +1689,6 @@ export default function CandidateVotersView() {
                             <span>लाइव नक्शा</span>
                         </button>
                     )}
-
-                    <button
-                        onClick={() => setActiveTab('swipe')}
-                        style={{
-                            padding: isMobile ? '8px 2px' : '10px 16px',
-                            borderRadius: isMobile ? '10px' : '12px',
-                            border: activeTab === 'swipe' ? 'none' : '1px solid rgba(255,255,255,0.12)',
-                            background: activeTab === 'swipe' ? 'white' : 'rgba(255,255,255,0.08)',
-                            color: activeTab === 'swipe' ? 'var(--primary-bg, #0F766E)' : 'white',
-                            fontWeight: '800',
-                            fontSize: isMobile ? '11px' : '14px',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '5px',
-                            boxShadow: activeTab === 'swipe' ? '0 4px 12px rgba(0,0,0,0.2)' : 'none',
-                            transition: 'all 0.2s',
-                            whiteSpace: 'nowrap'
-                        }}
-                    >
-                        <Sparkles size={isMobile ? 13 : 16} />
-                        <span>स्वाइप कार्ड्स</span>
-                    </button>
                 </div>
             </div>
 

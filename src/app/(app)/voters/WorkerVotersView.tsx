@@ -1070,6 +1070,30 @@ export default function WorkerVotersView() {
                     </button>
 
                     <button
+                        onClick={() => setActiveTab('swipe')}
+                        style={{
+                            padding: isMobile ? '8px 4px' : '10px 16px',
+                            borderRadius: isMobile ? '10px' : '12px',
+                            border: activeTab === 'swipe' ? 'none' : '1px solid rgba(255,255,255,0.12)',
+                            background: activeTab === 'swipe' ? 'white' : 'rgba(255,255,255,0.08)',
+                            color: activeTab === 'swipe' ? '#4F46E5' : 'white',
+                            fontWeight: '800',
+                            fontSize: isMobile ? '11px' : '14px',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '6px',
+                            boxShadow: activeTab === 'swipe' ? '0 4px 12px rgba(0,0,0,0.2)' : 'none',
+                            transition: 'all 0.2s',
+                            whiteSpace: 'nowrap'
+                        }}
+                    >
+                        <Layers size={isMobile ? 13 : 16} />
+                        <span>स्वाइप कार्ड्स</span>
+                    </button>
+
+                    <button
                         onClick={() => setActiveTab('households')}
                         style={{
                             padding: isMobile ? '8px 4px' : '10px 16px',
@@ -1115,30 +1139,6 @@ export default function WorkerVotersView() {
                     >
                         <MapPin size={isMobile ? 13 : 16} />
                         <span>नक्शा</span>
-                    </button>
-
-                    <button
-                        onClick={() => setActiveTab('swipe')}
-                        style={{
-                            padding: isMobile ? '8px 4px' : '10px 16px',
-                            borderRadius: isMobile ? '10px' : '12px',
-                            border: activeTab === 'swipe' ? 'none' : '1px solid rgba(255,255,255,0.12)',
-                            background: activeTab === 'swipe' ? 'white' : 'rgba(255,255,255,0.08)',
-                            color: activeTab === 'swipe' ? '#4F46E5' : 'white',
-                            fontWeight: '800',
-                            fontSize: isMobile ? '11px' : '14px',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '6px',
-                            boxShadow: activeTab === 'swipe' ? '0 4px 12px rgba(0,0,0,0.2)' : 'none',
-                            transition: 'all 0.2s',
-                            whiteSpace: 'nowrap'
-                        }}
-                    >
-                        <Layers size={isMobile ? 13 : 16} />
-                        <span>स्वाइप कार्ड्स</span>
                     </button>
                 </div>
             </div>
