@@ -42,6 +42,7 @@ jobs:
           rsync -az --delete \
             --exclude='.env' \
             --exclude='public/uploads' \
+            --exclude='public/apps' \
             .next package.json package-lock.json next.config.* prisma public \
             ubuntu@137.23.48.77:/home/ubuntu/voteraction/
           ssh ubuntu@137.23.48.77 << 'EOF'
