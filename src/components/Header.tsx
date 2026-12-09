@@ -289,7 +289,10 @@ const Header = ({ candidateName, candidateImageUrl, realUserName, realUserImage,
                                 }
                             }
                         } catch (e) {}
-                        await signOut({ redirect: false });
+                        await Promise.race([
+                            signOut({ redirect: false }).catch(() => {}),
+                            new Promise(resolve => setTimeout(resolve, 1200))
+                        ]);
                         window.location.href = '/login';
                     }}
                     style={{
