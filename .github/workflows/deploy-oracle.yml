@@ -29,7 +29,7 @@ jobs:
           DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/voteraction_db?schema=public"
           NEXTAUTH_SECRET: "voteraction-secret-local-key"
           AUTH_SECRET: "voteraction-secret-local-key"
-        run: NODE_OPTIONS="--max-old-space-size=4096" npm run build:fast
+        run: NODE_OPTIONS="--max-old-space-size=4096" npm run build
 
       - name: Deploy build to Oracle VM (137.23.48.77)
         env:
