@@ -80,8 +80,19 @@ const Header = ({ candidateName, candidateImageUrl, realUserName, realUserImage,
     }, []);
 
     return (
-        <header className="header" style={{ padding: isMobile ? '12px 16px' : '12px 32px', background: 'white', borderBottom: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div className="header-left" style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '10px' : '20px' }}>
+        <header className="header" style={{
+            padding: isMobile ? '10px 12px' : '12px 32px',
+            background: 'white',
+            borderBottom: '1px solid #E2E8F0',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            width: '100%',
+            maxWidth: '100vw',
+            boxSizing: 'border-box',
+            overflow: 'hidden'
+        }}>
+            <div className="header-left" style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '8px' : '20px', minWidth: 0, flex: 1, overflow: 'hidden' }}>
                 {isMobile && (
                     <button
                         type="button"
@@ -94,8 +105,8 @@ const Header = ({ candidateName, candidateImageUrl, realUserName, realUserImage,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            width: '38px',
-                            height: '38px',
+                            width: '36px',
+                            height: '36px',
                             color: '#1E293B',
                             cursor: 'pointer',
                             flexShrink: 0
@@ -106,11 +117,11 @@ const Header = ({ candidateName, candidateImageUrl, realUserName, realUserImage,
                 )}
 
                 {isMobile && (
-                    <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
-                        <span style={{ fontSize: '14px', fontWeight: '800', color: '#0F172A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '180px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2, minWidth: 0, overflow: 'hidden' }}>
+                        <span style={{ fontSize: '13.5px', fontWeight: '800', color: '#0F172A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '140px' }}>
                             {displayName}
                         </span>
-                        <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748B' }}>
+                        <span style={{ fontSize: '10.5px', fontWeight: '600', color: '#64748B', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '140px' }}>
                             {displaySub}
                         </span>
                     </div>
@@ -128,7 +139,7 @@ const Header = ({ candidateName, candidateImageUrl, realUserName, realUserImage,
                 )}
             </div>
 
-            <div className="header-right" style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '10px' : '18px' }}>
+            <div className="header-right" style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '6px' : '18px', flexShrink: 0 }}>
                 <button
                     onClick={() => {
                         window.location.reload();
@@ -145,6 +156,7 @@ const Header = ({ candidateName, candidateImageUrl, realUserName, realUserImage,
                         color: '#64748B',
                         cursor: 'pointer',
                         transition: 'all 0.2s',
+                        flexShrink: 0
                     }}
                     title="डेटा रिफ्रेश करें"
                 >
@@ -283,14 +295,15 @@ const Header = ({ candidateName, candidateImageUrl, realUserName, realUserImage,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        width: '40px',
-                        height: '40px',
+                        width: isMobile ? '34px' : '40px',
+                        height: isMobile ? '34px' : '40px',
+                        flexShrink: 0,
                         color: '#64748B',
                         transition: 'all 0.2s'
                     }}
                     title="लॉग आउट करें"
                 >
-                    <LogOut size={20} />
+                    <LogOut size={isMobile ? 18 : 20} />
                 </button>
             </div>
         </header>

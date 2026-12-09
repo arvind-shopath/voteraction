@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useView } from '@/context/ViewContext';
 import { useSession } from '@/hooks/useSafeSession';
 import { Activity, ArrowLeft } from 'lucide-react';
@@ -9,6 +10,7 @@ import WorkerWarRoom from './WorkerWarRoom';
 import CandidateSelector from './CandidateSelector';
 
 export default function PollDayPage() {
+    const router = useRouter();
     const { effectiveRole, effectiveWorkerType } = useView();
     const { data: session }: any = useSession();
     const [candidateName, setCandidateName] = useState('');
@@ -18,6 +20,16 @@ export default function PollDayPage() {
     const [candidatesList, setCandidatesList] = useState<any[]>([]);
 
     const realRole = (session?.user as any)?.role;
+    const realWorkerType = (session?.user as any)?.workerType;
+    const userMobile = (session?.user as any)?.mobile;
+    const isTransportIncharge = effectiveWorkerType === 'TRANSPORT_INCHARGE' || realWorkerType === 'TRANSPORT_INCHARGE' || userMobile === '0000000007';
+
+    useEffect(() => {
+        if (isTransportIncharge) {
+            router.replace('/dashboard');
+        }
+    }, [isTransportIncharge, router]);
+
     const isAdmin = effectiveRole === 'ADMIN' || effectiveRole === 'SUPERADMIN' || realRole === 'ADMIN' || realRole === 'SUPERADMIN';
 
     // If candidate or worker, default to user's assigned assembly
@@ -180,6 +192,7 @@ export default function PollDayPage() {
 
             {/* Route to appropriate War Room */}
             {(() => {
+                if (isTransportIncharge) return null;
                 const currentRole = effectiveRole || (session?.user as any)?.role;
                 const currentWorkerType = effectiveWorkerType || (session?.user as any)?.workerType;
                 const isWorker = (currentRole === 'WORKER' || currentRole === 'BOOTH_MANAGER' || currentRole === 'PANNA_PRAMUKH' || currentRole === 'VOLUNTEER')

@@ -25,14 +25,35 @@ export default auth((req) => {
         pathname.endsWith('.js') ||
         pathname.endsWith('.css') ||
         pathname.endsWith('.json') ||
+        pathname.endsWith('.xml') ||
+        pathname.endsWith('.txt') ||
         pathname.endsWith('.exe') ||
         pathname.endsWith('.apk') ||
+        pathname === '/sitemap.xml' ||
+        pathname === '/robots.txt' ||
+        pathname === '/llms.txt' ||
+        pathname === '/llms-full.txt' ||
+        pathname === '/evm' ||
+        pathname.startsWith('/evm') ||
+        pathname === '/deck' ||
+        pathname.startsWith('/deck') ||
+        pathname === '/presentation' ||
+        pathname.startsWith('/presentation') ||
         pathname.startsWith('/icons/') ||
         pathname === '/apps' ||
         pathname.startsWith('/apps/') ||
         pathname.startsWith('/apps') ||
+        pathname === '/pricing' ||
+        pathname.startsWith('/pricing') ||
+        pathname === '/contact' ||
+        pathname.startsWith('/contact') ||
+        pathname === '/demo' ||
+        pathname.startsWith('/demo') ||
+        pathname === '/blog' ||
+        pathname.startsWith('/blog/') ||
         pathname.startsWith('/uploads/') ||
         pathname === '/' ||
+        pathname.startsWith('/newhome') ||
         pathname === '/login' ||
         pathname === '/offline' ||
         pathname.startsWith('/listen') ||

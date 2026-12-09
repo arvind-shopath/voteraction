@@ -3,9 +3,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { getBooths, createBooth, updateBooth, deleteBooth } from '@/app/actions/booth';
 import { getWorkersInAssembly } from '@/app/actions/worker';
-import { LayoutGrid, List, MapPin, User, CheckCircle2, TrendingUp, Plus, Search, Users, AlertCircle, Edit2, Trash2, X, Phone, Vote, ChevronDown, Award, Target, ShieldAlert } from 'lucide-react';
+import { LayoutGrid, List, MapPin, User, CheckCircle2, TrendingUp, Plus, Search, Users, AlertCircle, Edit2, Trash2, X, Phone, Vote, ChevronDown, Award, Target, ShieldAlert, Building2, Tent, ArrowRight, MessageSquare } from 'lucide-react';
 import ClayFilterCard from '@/components/common/ClayFilterCard';
+import BoothTransportCard from '@/components/BoothTransportCard';
 import { useSession } from '@/hooks/useSafeSession';
+import { useView } from '@/context/ViewContext';
 
 export default function BoothsPage() {
     const { data: session, status: sessionStatus }: any = useSession();
@@ -45,9 +47,13 @@ export default function BoothsPage() {
 
     const userAsm = session?.user?.assemblyId;
     const assemblyId = userAsm ? parseInt(userAsm.toString(), 10) : 1;
-    const userRole = (session?.user as any)?.role;
-    const isWorker = userRole === 'WORKER';
-    const canAddBooth = ['CANDIDATE', 'ADMIN', 'SUPERADMIN', 'ELECTION_MANAGER'].includes(userRole);
+    const { effectiveRole, effectiveWorkerType } = useView();
+    const activeRole = effectiveRole || (session?.user as any)?.role;
+    const activeWorkerType = effectiveWorkerType || (session?.user as any)?.workerType;
+    const isWorker = activeRole === 'WORKER';
+    const isStationIncharge = isWorker && (activeWorkerType === 'POLLING_STATION_INCHARGE' || (session?.user as any)?.mobile === '0000000005');
+    const [stationViewMode, setStationViewMode] = useState<'station' | 'booth'>('station');
+    const canAddBooth = ['CANDIDATE', 'ADMIN', 'SUPERADMIN', 'ELECTION_MANAGER'].includes(activeRole);
     const [visibleLimit, setVisibleLimit] = useState(24);
     const observerTarget = React.useRef<HTMLDivElement>(null);
 
@@ -409,16 +415,16 @@ export default function BoothsPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
                 <div>
                     <h1 style={{ fontSize: '26px', fontWeight: '900', color: '#0F172A', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        🏛️ बूथ प्रबंधन व चुनावी विश्लेषण
+                        {isStationIncharge ? '🏢 पोलिंग स्टेशन प्रबंधन' : '🏛️ बूथ प्रबंधन व चुनावी विश्लेषण'}
                     </h1>
                     <p style={{ fontSize: '13.5px', color: '#64748B', fontWeight: '600', marginTop: '2px' }}>
-                        {loading && booths.length === 0 ? 'डेटा लोड हो रहा है...' : `कुल ${filteredBooths.length} बूथ ${filteredBooths.length > visibleLimit ? `(स्क्रीन पर ${Math.min(visibleLimit, filteredBooths.length)} लोड हैं)` : ''}`}
+                        {isStationIncharge 
+                            ? `संबद्ध केंद्र: ${(session?.user as any)?.pollingStationName || 'प्राथमिक विद्यालय सीतापुर'} (${filteredBooths.length} सम्बद्ध बूथ)`
+                            : (loading && booths.length === 0 ? 'डेटा लोड हो रहा है...' : `कुल ${filteredBooths.length} बूथ ${filteredBooths.length > visibleLimit ? `(स्क्रीन पर ${Math.min(visibleLimit, filteredBooths.length)} लोड हैं)` : ''}`)}
                     </p>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-
-
                     <div style={{ display: 'flex', background: '#F1F5F9', padding: '4px', borderRadius: '12px' }}>
                         <button
                             onClick={() => setView('grid')}
@@ -451,6 +457,278 @@ export default function BoothsPage() {
                     </div>
                 </div>
             </div>
+
+            {/* 🚗 Transport & Driver Card for Workers */}
+            {isWorker && (
+                <BoothTransportCard
+                    assemblyId={assemblyId}
+                    boothNumber={(session?.user as any)?.boothNumber || booths[0]?.number}
+                />
+            )}
+
+            {/* 🏢 Polling Station View Mode Switcher */}
+            {isStationIncharge && (
+                <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    background: '#F1F5F9',
+                    padding: '6px',
+                    borderRadius: '16px',
+                    marginBottom: '24px',
+                    border: '1.5px solid #E2E8F0'
+                }}>
+                    <button
+                        onClick={() => setStationViewMode('station')}
+                        style={{
+                            flex: 1,
+                            padding: '11px 18px',
+                            borderRadius: '12px',
+                            border: 'none',
+                            background: stationViewMode === 'station' ? 'linear-gradient(145deg, #2563EB 0%, #1D4ED8 100%)' : 'transparent',
+                            color: stationViewMode === 'station' ? 'white' : '#475569',
+                            fontWeight: '900',
+                            fontSize: '14px',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '8px',
+                            boxShadow: stationViewMode === 'station' ? '0 6px 16px rgba(37, 99, 235, 0.35)' : 'none',
+                            transition: 'all 0.15s ease'
+                        }}
+                    >
+                        <Building2 size={18} />
+                        <span>🏢 पोलिंग स्टेशन दृश्य</span>
+                    </button>
+                    <button
+                        onClick={() => setStationViewMode('booth')}
+                        style={{
+                            flex: 1,
+                            padding: '11px 18px',
+                            borderRadius: '12px',
+                            border: 'none',
+                            background: stationViewMode === 'booth' ? 'linear-gradient(145deg, #2563EB 0%, #1D4ED8 100%)' : 'transparent',
+                            color: stationViewMode === 'booth' ? 'white' : '#475569',
+                            fontWeight: '900',
+                            fontSize: '14px',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '8px',
+                            boxShadow: stationViewMode === 'booth' ? '0 6px 16px rgba(37, 99, 235, 0.35)' : 'none',
+                            transition: 'all 0.15s ease'
+                        }}
+                    >
+                        <Tent size={18} />
+                        <span>🎪 संबद्ध बूथ दृश्य ({filteredBooths.length})</span>
+                    </button>
+                </div>
+            )}
+
+            {/* 🏢 Polling Station Overview Content (when in station view mode) */}
+            {isStationIncharge && stationViewMode === 'station' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '22px', marginBottom: '28px' }}>
+                    {/* Main Station Clay Card */}
+                    <div style={{
+                        background: 'linear-gradient(145deg, #EFF6FF 0%, #DBEAFE 100%)',
+                        border: '2px solid #BFDBFE',
+                        borderRadius: '24px',
+                        padding: '24px',
+                        boxShadow: '0 12px 28px -6px rgba(37, 99, 235, 0.18), inset 0 2px 2px #FFFFFF'
+                    }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                                <div style={{
+                                    width: '56px',
+                                    height: '56px',
+                                    borderRadius: '18px',
+                                    background: 'linear-gradient(145deg, #2563EB 0%, #1D4ED8 100%)',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    color: 'white',
+                                    boxShadow: '0 8px 16px rgba(37, 99, 235, 0.35)'
+                                }}>
+                                    <Building2 size={28} />
+                                </div>
+                                <div>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <span style={{ background: '#2563EB', color: 'white', padding: '2px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: '900' }}>
+                                            पोलिंग स्टेशन केंद्र
+                                        </span>
+                                        <span style={{ fontSize: '13px', color: '#1E40AF', fontWeight: '800' }}>
+                                            कुल {booths.length} सम्बद्ध बूथ
+                                        </span>
+                                    </div>
+                                    <h2 style={{ fontSize: '22px', fontWeight: '950', color: '#1E293B', margin: '4px 0 2px 0' }}>
+                                        {(session?.user as any)?.pollingStationName || booths[0]?.name?.replace(/\s*[\(\[].*?[\)\]]/g, '').trim() || 'प्राथमिक विद्यालय सीतापुर'}
+                                    </h2>
+                                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '6px' }}>
+                                        {booths.map(b => (
+                                            <span key={b.id || b.number} style={{
+                                                background: '#FFFFFF',
+                                                color: '#1E3A8A',
+                                                padding: '3px 10px',
+                                                borderRadius: '8px',
+                                                fontSize: '12px',
+                                                fontWeight: '900',
+                                                border: '1px solid #93C5FD'
+                                            }}>
+                                                बूथ #{b.number} ({b.totalVoters || 0} मतदाता)
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button
+                                onClick={() => setStationViewMode('booth')}
+                                style={{
+                                    background: 'linear-gradient(145deg, #2563EB 0%, #1D4ED8 100%)',
+                                    color: 'white',
+                                    padding: '10px 18px',
+                                    borderRadius: '12px',
+                                    border: 'none',
+                                    fontSize: '13.5px',
+                                    fontWeight: '900',
+                                    cursor: 'pointer',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '6px',
+                                    boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)'
+                                }}
+                            >
+                                <span>संबद्ध बूथों का दृश्य ➔</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Station Booths Cards Grid */}
+                    <div>
+                        <h3 style={{ fontSize: '17px', fontWeight: '950', color: '#0F172A', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <span>🎪 सम्बद्ध बूथ एवं बूथ अध्यक्ष सूची</span>
+                            <span style={{ fontSize: '12px', background: '#E2E8F0', padding: '2px 8px', borderRadius: '12px', color: '#475569' }}>
+                                {booths.length} बूथ
+                            </span>
+                        </h3>
+
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '14px' }}>
+                            {booths.map(b => (
+                                <div
+                                    key={b.id || b.number}
+                                    style={{
+                                        background: '#FFFFFF',
+                                        border: '1.5px solid #E2E8F0',
+                                        borderRadius: '18px',
+                                        padding: '16px',
+                                        boxShadow: '0 8px 18px -4px rgba(0,0,0,0.05)',
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        justifyContent: 'space-between',
+                                        gap: '12px'
+                                    }}
+                                >
+                                    <div>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                                            <span style={{
+                                                background: 'linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)',
+                                                color: '#1D4ED8',
+                                                padding: '4px 10px',
+                                                borderRadius: '8px',
+                                                fontSize: '13px',
+                                                fontWeight: '950',
+                                                border: '1px solid #BFDBFE'
+                                            }}>
+                                                बूथ #{b.number}
+                                            </span>
+                                            <span style={{ fontSize: '12px', fontWeight: '800', color: '#64748B' }}>
+                                                👥 {b.totalVoters || 0} मतदाता
+                                            </span>
+                                        </div>
+                                        <div style={{ fontSize: '14.5px', fontWeight: '900', color: '#1E293B', marginBottom: '4px' }}>
+                                            {b.name || `बूथ संख्या ${b.number}`}
+                                        </div>
+                                        {b.villageNameHi && (
+                                            <div style={{ fontSize: '12px', color: '#64748B', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                                <MapPin size={12} color="#94A3B8" />
+                                                <span>गांव: {b.villageNameHi}</span>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Booth Incharge Row */}
+                                    <div style={{
+                                        background: '#F8FAFC',
+                                        border: '1px solid #E2E8F0',
+                                        borderRadius: '12px',
+                                        padding: '10px 12px',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'space-between'
+                                    }}>
+                                        <div>
+                                            <div style={{ fontSize: '10px', color: '#64748B', fontWeight: '800', textTransform: 'uppercase' }}>
+                                                बूथ अध्यक्ष / मैनेजर
+                                            </div>
+                                            <div style={{ fontSize: '13.5px', fontWeight: '950', color: '#0F172A' }}>
+                                                {b.boothManagerName || 'नियुक्त नहीं'}
+                                            </div>
+                                        </div>
+                                        {b.boothManagerMobile ? (
+                                            <div style={{ display: 'flex', gap: '6px' }}>
+                                                <a
+                                                    href={`tel:${b.boothManagerMobile}`}
+                                                    style={{
+                                                        width: '32px',
+                                                        height: '32px',
+                                                        borderRadius: '8px',
+                                                        background: '#16A34A',
+                                                        color: 'white',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        textDecoration: 'none'
+                                                    }}
+                                                    title="कॉल करें"
+                                                >
+                                                    <Phone size={15} />
+                                                </a>
+                                                <a
+                                                    href={`https://wa.me/91${b.boothManagerMobile.replace(/[^0-9]/g, '').slice(-10)}`}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    style={{
+                                                        width: '32px',
+                                                        height: '32px',
+                                                        borderRadius: '8px',
+                                                        background: '#25D366',
+                                                        color: 'white',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        textDecoration: 'none'
+                                                    }}
+                                                    title="व्हाट्सएप"
+                                                >
+                                                    <MessageSquare size={15} />
+                                                </a>
+                                            </div>
+                                        ) : (
+                                            <span style={{ fontSize: '11px', color: '#EF4444', fontWeight: '800' }}>फोन नहीं</span>
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Filter & Search Bar and Booth Grid (shown if not in station view mode) */}
+            {(!isStationIncharge || stationViewMode === 'booth') && (
+            <>
 
             {/* Filter & Search Bar */}
             <div style={{ background: 'white', padding: '16px 20px', borderRadius: '20px', border: '1px solid #E2E8F0', boxShadow: '0 4px 12px rgba(0,0,0,0.03)', marginBottom: '24px' }}>
@@ -916,6 +1194,8 @@ export default function BoothsPage() {
                         </span>
                     </button>
                 </div>
+            )}
+            </>
             )}
 
             {/* Edit / Add Modal */}

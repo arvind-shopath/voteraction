@@ -434,6 +434,7 @@ export default function WorkerVotersView() {
                 }
             }
             await updateVoter(viewVoter.id, finalEditData);
+            setVoters(prev => prev.map(p => p.id === viewVoter.id ? { ...p, ...finalEditData } : p));
             alert('जानकारी सफलतापूर्वक सुरक्षित कर दी गई है!');
             setViewVoter(null);
             setIsEditing(false);

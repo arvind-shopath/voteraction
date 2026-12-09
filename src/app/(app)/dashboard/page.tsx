@@ -21,6 +21,12 @@ const CandidateDashboardView = dynamic(() => import('./CandidateDashboardView'),
 const SocialDashboardView = dynamic(() => import('./SocialDashboardView'), {
   loading: () => <AppLoadingScreen text="डैशबोर्ड लोड हो रहा है..." />
 });
+const StationDashboardView = dynamic(() => import('./StationDashboardView'), {
+  loading: () => <AppLoadingScreen text="डैशबोर्ड लोड हो रहा है..." />
+});
+const TransportDashboardView = dynamic(() => import('./TransportDashboardView'), {
+  loading: () => <AppLoadingScreen text="ट्रांसपोर्ट डैशबोर्ड लोड हो रहा है..." />
+});
 
 // ─── Helper: Get assemblyId from every possible source ───
 function resolveAssemblyId(currentUser: any): number | null {
@@ -180,6 +186,7 @@ export default function Dashboard() {
   const isBoothIncharge = activeRole === 'WORKER' && workerType === 'BOOTH_MANAGER';
   const isPP = activeRole === 'WORKER' && workerType === 'PANNA_PRAMUKH';
   const isSocialMedia = activeRole === 'WORKER' && (workerType === 'SOCIAL_MEDIA_INCHARGE' || workerType === 'SOCIAL_MEDIA');
+  const isStationIncharge = activeRole === 'WORKER' && workerType === 'POLLING_STATION_INCHARGE';
 
   // Build a synthetic "cached assembly" for offline heading display
   const resolvedAssemblyInfo = resolveAssemblyName(currentUser, selectedAssemblyId);
@@ -191,6 +198,18 @@ export default function Dashboard() {
   const assembliesForView = cachedAssemblyForHeading && assemblies.every(a => a.id !== cachedAssemblyForHeading.id)
     ? [...assemblies, cachedAssemblyForHeading]
     : assemblies;
+
+  if (isStationIncharge) {
+    return (
+      <StationDashboardView
+        currentUser={currentUser}
+        assemblyId={selectedAssemblyId}
+        assemblyName={assembliesForView.find(a => a.id === selectedAssemblyId)?.nameHindi || assembliesForView.find(a => a.id === selectedAssemblyId)?.name}
+        isMobile={isMobile}
+        lang={lang}
+      />
+    );
+  }
 
   if (isSocialMedia) {
     return (
@@ -224,6 +243,19 @@ export default function Dashboard() {
         assemblyId={selectedAssemblyId}
         isMobile={isMobile}
         assemblyName={assembliesForView.find(a => a.id === selectedAssemblyId)?.nameHindi || assembliesForView.find(a => a.id === selectedAssemblyId)?.name}
+      />
+    );
+  }
+
+  const isTransportIncharge = activeRole === 'WORKER' && workerType === 'TRANSPORT_INCHARGE';
+  if (isTransportIncharge) {
+    return (
+      <TransportDashboardView
+        currentUser={session?.user}
+        assemblyId={selectedAssemblyId}
+        assemblyName={assembliesForView.find(a => a.id === selectedAssemblyId)?.nameHindi || assembliesForView.find(a => a.id === selectedAssemblyId)?.name}
+        isMobile={isMobile}
+        lang={lang}
       />
     );
   }

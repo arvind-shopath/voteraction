@@ -18,7 +18,7 @@ import {
 import { getBoothsWithAssignment, getBoothCoverageStats } from '@/app/actions/booth';
 import { getUnassignedVoters, updateVoterFeedback } from '@/app/actions/voters';
 import { getAssemblyInfo, updateElectionDate } from '@/app/actions/admin';
-import { isFeatureEnabled } from '@/lib/features';
+import { isFeatureEnabled, WORKER_ROLE_OPTIONS } from '@/lib/features';
 import {
     UserPlus, Plus, Phone, Users, Share2, X, ShieldCheck,
     LayoutList, Filter, Search, CheckCircle, ChevronRight,
@@ -122,6 +122,29 @@ export default function WorkersPage() {
 
     const userAsmId = (session?.user as any)?.assemblyId;
     const assemblyId = userAsmId ? parseInt(userAsmId.toString(), 10) : 1;
+
+    // 🛡️ User Role Creation Permissions (Filtered by plan or Super Admin)
+    const rawFeatures = (session?.user as any)?.enabledFeatures;
+    const allowedRoleOptions = useMemo(() => {
+        if (isAdmin) return WORKER_ROLE_OPTIONS;
+        if (!rawFeatures) return WORKER_ROLE_OPTIONS;
+        try {
+            const parsed = typeof rawFeatures === 'string' ? JSON.parse(rawFeatures) : rawFeatures;
+            if (Array.isArray(parsed) && parsed.some((k: string) => k.startsWith('role_'))) {
+                const filtered = WORKER_ROLE_OPTIONS.filter(opt => parsed.includes(opt.featureKey));
+                return filtered.length > 0 ? filtered : [WORKER_ROLE_OPTIONS[0]];
+            }
+            return WORKER_ROLE_OPTIONS;
+        } catch {
+            return WORKER_ROLE_OPTIONS;
+        }
+    }, [isAdmin, rawFeatures]);
+
+    useEffect(() => {
+        if (allowedRoleOptions.length > 0 && !allowedRoleOptions.some(opt => opt.value === formData.type)) {
+            setFormData(prev => ({ ...prev, type: allowedRoleOptions[0].value }));
+        }
+    }, [allowedRoleOptions, formData.type]);
 
     // 🚀 Instant SWR Hydration: Render cached workers & booths in 0ms!
     useEffect(() => {
@@ -558,6 +581,7 @@ export default function WorkersPage() {
         .filter(w => {
             if (filterType === 'ALL') return true;
             if (filterType === 'ELECTION_MANAGER') return w.type === 'ELECTION_MANAGER';
+            if (filterType === 'TRANSPORT_INCHARGE' || filterType === 'TRANSPORT') return ['TRANSPORT_INCHARGE', 'TRANSPORT_MANAGER', 'TRANSPORT'].includes(w.type);
             if (filterType === 'FIELD' || filterType === 'GROUND') return ['FIELD', 'GROUND'].includes(w.type);
             if (filterType === 'BOOTH_MANAGER' || filterType === 'BOOTH') return ['BOOTH_MANAGER', 'BOOTH'].includes(w.type);
             if (filterType === 'PANNA_PRAMUKH' || filterType === 'PANNA') return ['PANNA_PRAMUKH', 'PANNA'].includes(w.type);
@@ -658,6 +682,7 @@ export default function WorkersPage() {
                                 isActive={filterType !== 'ALL'}
                                 activeLabel={
                                     filterType === 'ELECTION_MANAGER' ? 'इलेक्शन मैनेजर' :
+                                    filterType === 'TRANSPORT_INCHARGE' ? 'ट्रांसपोर्ट मैनेजर' :
                                     filterType === 'POLLING_STATION_INCHARGE' ? 'पोलिंग स्टेशन इंचार्ज' :
                                     filterType === 'SOCIAL_MEDIA_INCHARGE' ? 'सोशल मीडिया' :
                                     filterType === 'BOOTH_MANAGER' ? 'बूथ मैनेजर' :
@@ -669,6 +694,7 @@ export default function WorkersPage() {
                                     { label: 'सभी वालंटियर्स', value: 'ALL' },
                                     ...(!isBoothManager ? [
                                         { label: 'इलेक्शन मैनेजर', value: 'ELECTION_MANAGER', color: '#7C3AED' },
+                                        { label: 'ट्रांसपोर्ट मैनेजर', value: 'TRANSPORT_INCHARGE', color: '#059669' },
                                         { label: 'पोलिंग स्टेशन इंचार्ज', value: 'POLLING_STATION_INCHARGE', color: '#4F46E5' },
                                         { label: 'बूथ मैनेजर', value: 'BOOTH_MANAGER', color: '#0284C7' },
                                         { label: 'पन्ना प्रमुख', value: 'PANNA_PRAMUKH', color: '#D97706' },
@@ -745,11 +771,11 @@ export default function WorkersPage() {
                                         <div style={{ fontWeight: '800', fontSize: '18px' }}>{worker.name}</div>
                                         <div style={{
                                             marginTop: '6px', fontSize: '11px', fontWeight: '800',
-                                            color: worker.type === 'ELECTION_MANAGER' ? '#7C3AED' : worker.type === 'SOCIAL_MEDIA_INCHARGE' ? '#EA580C' : worker.type === 'POLLING_STATION_INCHARGE' ? '#4F46E5' : '#2563EB',
-                                            background: worker.type === 'ELECTION_MANAGER' ? '#F5F3FF' : worker.type === 'SOCIAL_MEDIA_INCHARGE' ? '#FFF7ED' : worker.type === 'POLLING_STATION_INCHARGE' ? '#EEF2FF' : '#EFF6FF',
+                                            color: worker.type === 'ELECTION_MANAGER' ? '#7C3AED' : worker.type === 'TRANSPORT_INCHARGE' ? '#059669' : worker.type === 'SOCIAL_MEDIA_INCHARGE' ? '#EA580C' : worker.type === 'POLLING_STATION_INCHARGE' ? '#4F46E5' : '#2563EB',
+                                            background: worker.type === 'ELECTION_MANAGER' ? '#F5F3FF' : worker.type === 'TRANSPORT_INCHARGE' ? '#ECFDF5' : worker.type === 'SOCIAL_MEDIA_INCHARGE' ? '#FFF7ED' : worker.type === 'POLLING_STATION_INCHARGE' ? '#EEF2FF' : '#EFF6FF',
                                             padding: '2px 8px', borderRadius: '6px', display: 'inline-block'
                                         }}>
-                                            {worker.type === 'ELECTION_MANAGER' ? '🗄️ इलेक्शन मैनेजर' : worker.type === 'SOCIAL_MEDIA_INCHARGE' ? '📱 सोशल मीडिया इंचार्ज' : worker.type === 'POLLING_STATION_INCHARGE' ? '🏫 पोलिंग स्टेशन इंचार्ज' : ['BOOTH_MANAGER', 'BOOTH'].includes(worker.type) ? '🏢 बूथ मैनेजर' : ['PANNA_PRAMUKH', 'PANNA'].includes(worker.type) ? '📄 पन्ना प्रमुख' : '🚶‍♂️ ग्राउंड वालंटियर'}
+                                            {worker.type === 'ELECTION_MANAGER' ? '🗄️ इलेक्शन मैनेजर' : worker.type === 'TRANSPORT_INCHARGE' ? '🚗 ट्रांसपोर्ट मैनेजर' : worker.type === 'SOCIAL_MEDIA_INCHARGE' ? '📱 सोशल मीडिया इंचार्ज' : worker.type === 'POLLING_STATION_INCHARGE' ? '🏫 पोलिंग स्टेशन इंचार्ज' : ['BOOTH_MANAGER', 'BOOTH'].includes(worker.type) ? '🏢 बूथ मैनेजर' : ['PANNA_PRAMUKH', 'PANNA'].includes(worker.type) ? '📄 पन्ना प्रमुख' : '🚶‍♂️ ग्राउंड वालंटियर'}
                                         </div>
                                     </div>
                                 </div>
@@ -1084,14 +1110,35 @@ export default function WorkersPage() {
                                     }}
                                     style={tactileInputStyle}
                                 >
-                                    <option value="ELECTION_MANAGER">🗄️ इलेक्शन मैनेजर (Election Manager)</option>
-                                    <option value="POLLING_STATION_INCHARGE">🏫 पोलिंग स्टेशन इंचार्ज (Polling Station Incharge)</option>
-                                    <option value="BOOTH_MANAGER">🏢 बूथ मैनेजर (Booth Manager)</option>
-                                    <option value="PANNA_PRAMUKH">📄 पन्ना प्रमुख (Panna Pramukh)</option>
-                                    <option value="SOCIAL_MEDIA_INCHARGE">📱 सोशल मीडिया इंचार्ज (Social Media Incharge)</option>
-                                    <option value="FIELD">🚶‍♂️ ग्राउंड वालंटियर (Ground Volunteer)</option>
+                                    {allowedRoleOptions.map(opt => (
+                                        <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                    ))}
                                 </select>
                             </div>
+
+                            {/* Transport Manager: Info Card */}
+                            {formData.type === 'TRANSPORT_INCHARGE' && (
+                                <div style={{
+                                    background: 'linear-gradient(150deg, #ECFDF5 0%, #D1FAE5 100%)',
+                                    padding: '16px',
+                                    borderRadius: '16px',
+                                    border: '1.5px solid #A7F3D0',
+                                    boxShadow: 'inset 0 1px 2px #FFFFFF',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '12px'
+                                }}>
+                                    <div style={{ fontSize: '28px' }}>🚗</div>
+                                    <div>
+                                        <div style={{ fontSize: '13.5px', fontWeight: '900', color: '#065F46' }}>
+                                            ट्रांसपोर्ट मैनेजर (Transport Incharge)
+                                        </div>
+                                        <div style={{ fontSize: '12px', color: '#047857', marginTop: '2px', lineHeight: '1.4' }}>
+                                            यह यूजर पोलिंग स्टेशन वाहनों, बोलेरो/रिक्शा फ्लीट और ड्राइवरों का आवागमन प्रबंधित करेंगे।
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
 
                             {/* Polling Station Incharge: Polling Station Picker */}
                             {formData.type === 'POLLING_STATION_INCHARGE' && (
@@ -1705,14 +1752,40 @@ export default function WorkersPage() {
                                     }}
                                     style={{ ...tactileInputStyle, background: '#FFFFFF' }}
                                 >
-                                    <option value="ELECTION_MANAGER">🗄️ इलेक्शन मैनेजर (Election Manager)</option>
-                                    <option value="POLLING_STATION_INCHARGE">🏫 पोलिंग स्टेशन इंचार्ज (Polling Station Incharge)</option>
-                                    <option value="BOOTH_MANAGER">🏢 बूथ मैनेजर (Booth Manager)</option>
-                                    <option value="PANNA_PRAMUKH">📄 पन्ना प्रमुख (Panna Pramukh)</option>
-                                    <option value="SOCIAL_MEDIA_INCHARGE">📱 सोशल मीडिया इंचार्ज (Social Media Incharge)</option>
-                                    <option value="FIELD">🚶‍♂️ ग्राउंड वालंटियर (Ground Volunteer)</option>
+                                    {!allowedRoleOptions.some(opt => opt.value === editData.type) && (
+                                        <option value={editData.type}>
+                                            {WORKER_ROLE_OPTIONS.find(o => o.value === editData.type)?.label || editData.type}
+                                        </option>
+                                    )}
+                                    {allowedRoleOptions.map(opt => (
+                                        <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                    ))}
                                 </select>
                             </div>
+
+                            {/* Transport Manager: Info Card in Edit Modal */}
+                            {editData.type === 'TRANSPORT_INCHARGE' && (
+                                <div style={{
+                                    background: 'linear-gradient(150deg, #ECFDF5 0%, #D1FAE5 100%)',
+                                    padding: '16px',
+                                    borderRadius: '16px',
+                                    border: '1.5px solid #A7F3D0',
+                                    boxShadow: 'inset 0 1px 2px #FFFFFF',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '12px'
+                                }}>
+                                    <div style={{ fontSize: '28px' }}>🚗</div>
+                                    <div>
+                                        <div style={{ fontSize: '13.5px', fontWeight: '900', color: '#065F46' }}>
+                                            ट्रांसपोर्ट मैनेजर (Transport Incharge)
+                                        </div>
+                                        <div style={{ fontSize: '12px', color: '#047857', marginTop: '2px', lineHeight: '1.4' }}>
+                                            यह यूजर पोलिंग स्टेशन वाहनों, बोलेरो/रिक्शा फ्लीट और ड्राइवरों का आवागमन प्रबंधित करेंगे।
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
 
                             {/* Polling Station Incharge: Station Selector & Search */}
                             {editData.type === 'POLLING_STATION_INCHARGE' && (

@@ -8,6 +8,7 @@ import { getWorkerPointsSum } from '@/app/actions/worker';
 import { useSession } from '@/hooks/useSafeSession';
 import AppLoadingScreen from '@/components/AppLoadingScreen';
 import DigitalIdCard from '@/components/DigitalIdCard';
+import BoothTransportCard from '@/components/BoothTransportCard';
 
 interface PannaDashboardViewProps {
     userId: number;
@@ -214,6 +215,13 @@ export default function PannaDashboardView({ userId, lang, assemblyId, isMobile,
                     </p>
                 </div>
             </div>
+
+            {/* ── 3.5 BOOTH TRANSPORT ALLOCATION CARD ── */}
+            <BoothTransportCard
+                assemblyId={assemblyId || safeData.assembly?.id}
+                boothNumber={boothNumber}
+                isMobile={isMobile}
+            />
 
             {/* ── 4. KPI STATS ── */}
             <div className="kpi-grid" style={{ gap: '16px', marginBottom: '24px' }}>

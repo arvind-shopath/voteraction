@@ -1,0 +1,55 @@
+name: Build and Deploy to Oracle VM
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps || npm install --legacy-peer-deps
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: Build Next.js App
+        env:
+          DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/voteraction_db?schema=public"
+          NEXTAUTH_SECRET: "voteraction-secret-local-key"
+          AUTH_SECRET: "voteraction-secret-local-key"
+        run: NODE_OPTIONS="--max-old-space-size=4096" npm run build:fast
+
+      - name: Deploy build to Oracle VM (137.23.48.77)
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.ORACLE_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H 137.23.48.77 >> ~/.ssh/known_hosts
+          rsync -az --delete \
+            --exclude='.env' \
+            --exclude='public/uploads' \
+            .next package.json package-lock.json next.config.* prisma public \
+            ubuntu@137.23.48.77:/home/ubuntu/voteraction/
+          ssh ubuntu@137.23.48.77 << 'EOF'
+            cd /home/ubuntu/voteraction
+            if [ ! -d node_modules ]; then
+              npm ci --omit=dev --legacy-peer-deps || npm install --omit=dev --legacy-peer-deps
+            fi
+            npx prisma generate
+            pm2 describe voteraction >/dev/null 2>&1 && pm2 restart voteraction || pm2 start npm --name "voteraction" -- start
+            pm2 save
+          EOF

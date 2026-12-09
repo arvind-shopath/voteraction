@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoterAction — ऑफलाइन मोड</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 50%, #1E40AF 100%);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #FFFFFF;
+    overflow: hidden;
+  }
+  .card {
+    background: rgba(255, 255, 255, 0.98);
+    color: #0F172A;
+    border-radius: 24px;
+    padding: 36px 32px;
+    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+    text-align: center;
+    max-width: 440px;
+    width: 90%;
+  }
+  .spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid #DBEAFE;
+    border-top: 4px solid #2563EB;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 18px;
+  }
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  h2 { font-size: 20px; font-weight: 900; margin-bottom: 8px; color: #0F172A; }
+  p { color: #64748B; font-size: 13.5px; line-height: 1.5; margin-bottom: 22px; font-weight: 600; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 24px; border-radius: 12px; border: none; cursor: pointer;
+    font-size: 14px; font-weight: 800; transition: all 0.2s; width: 100%;
+    background: #2563EB; color: white;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  }
+  .btn:hover { background: #1D4ED8; }
+  .status {
+    margin-top: 16px; font-size: 12px; color: #64748B; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .pulse {
+    width: 8px; height: 8px; background: #10B981;
+    border-radius: 50%; animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.3; transform: scale(0.8); }
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="spinner"></div>
+    <h2>सर्वर कनेक्ट हो रहा है...</h2>
+    <p>सर्वर अपडेट या नेटवर्क बदलाव के कारण पुनः संपर्क साधा जा रहा है।<br>कृपया प्रतीक्षा करें, ऐप स्वतः चालू हो जाएगी।</p>
+    <button class="btn" onclick="retry()">🔄 अभी पुनः प्रयास करें</button>
+    <div class="status">
+      <span class="pulse"></span>
+      <span id="countdown">ऑटो-रीकनेक्ट सक्रिय है...</span>
+    </div>
+  </div>
+
+  <script>
+    const VPS_URL = "https://voteraction.thefreelance.in";
+    function retry() {
+      window.location.href = VPS_URL;
+    }
+
+    // Auto-ping server every 2 seconds
+    let attempts = 0;
+    const interval = setInterval(async () => {
+      attempts++;
+      document.getElementById("countdown").textContent = "प्रयास #" + attempts + " (स्वतः रीकनेक्ट हो रहा है...)";
+      try {
+        const res = await fetch(VPS_URL + "/api/ping", { method: 'HEAD', cache: 'no-store' });
+        if (res.ok) {
+          clearInterval(interval);
+          document.getElementById("countdown").textContent = "सफल! ऐप खुल रही है...";
+          setTimeout(() => {
+            window.location.href = VPS_URL;
+          }, 300);
+        }
+      } catch (e) {
+        // Still connecting
+      }
+    }, 2000);
+  </script>
+</body>
+</html>

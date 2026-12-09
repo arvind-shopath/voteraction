@@ -13,6 +13,8 @@ export const DEMO_USERS = [
     { role: 'पन्ना प्रमुख (Panna Pramukh)', mobile: '0000000003', password: 'demo123', badge: 'Panna' },
     { role: 'ग्राउंड वर्कर (Field Worker)', mobile: '0000000004', password: 'demo123', badge: 'Worker' },
     { role: 'पोलिंग स्टेशन इंचार्ज (Station Incharge)', mobile: '0000000005', password: 'demo123', badge: 'Station' },
+    { role: 'सोशल मीडिया इंचार्ज (Social Media)', mobile: '0000000006', password: 'demo123', badge: 'Social Media' },
+    { role: 'ट्रांसपोर्ट इंचार्ज (Transport Incharge)', mobile: '0000000007', password: 'demo123', badge: 'Transport' },
 ];
 
 /**

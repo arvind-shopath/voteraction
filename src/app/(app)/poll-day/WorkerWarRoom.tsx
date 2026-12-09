@@ -6,9 +6,10 @@
 
 import React, { useState, useEffect } from 'react';
 import { useSession } from '@/hooks/useSafeSession';
-import { Search, Loader2, CheckCircle2, AlertOctagon, User, Phone, MapPin, TrendingUp, ChevronDown, RefreshCw } from 'lucide-react';
+import { Search, Loader2, CheckCircle2, AlertOctagon, User, Phone, MapPin, TrendingUp, ChevronDown, RefreshCw, Truck, MessageSquare, X } from 'lucide-react';
 import { getVoters, updateVoterVotedStatus, reportVigilanceAlert } from '@/app/actions/voters';
 import { reportBoothIncident, updateBoothPollingData, getAllBooths, getMyReportedIssues } from '@/app/actions/dashboard';
+import { getBoothTransports } from '@/app/actions/transport';
 import { useView } from '@/context/ViewContext';
 
 export default function WorkerWarRoom({ boothNumber, assemblyId }: { boothNumber: number, assemblyId: number }) {
@@ -30,14 +31,32 @@ export default function WorkerWarRoom({ boothNumber, assemblyId }: { boothNumber
     const [myReports, setMyReports] = useState<any[]>([]);
     const [votedPartyModal, setVotedPartyModal] = useState<{ voterId: number, name: string } | null>(null);
     const [selectedPartyId, setSelectedPartyId] = useState<number | null>(null);
+    const [showModal, setShowModal] = useState(false);
+    const [incidentDesc, setIncidentDesc] = useState('');
+    const [attachment, setAttachment] = useState<File | null>(null);
+    const [stationTransports, setStationTransports] = useState<any[]>([]);
+    const [transportIncharge, setTransportIncharge] = useState<{ name: string; mobile: string } | null>(null);
+    const [showTransportModal, setShowTransportModal] = useState(false);
 
     // Load Booth List & Parties
     useEffect(() => {
         if (isFieldWorker) {
             getAllBooths(assemblyId).then(setBoothList);
         }
-        import('@/app/actions/admin').then(m => m.getParties().then(setParties));
+        import('@/app/actions/admin').then(m => m.getParties(assemblyId).then(setParties));
     }, [isFieldWorker, assemblyId]);
+
+    // Load Polling Station Transports for this booth
+    useEffect(() => {
+        if (currentBooth) {
+            getBoothTransports(assemblyId, currentBooth).then(res => {
+                if (res.success && Array.isArray(res.data)) {
+                    setStationTransports(res.data);
+                    setTransportIncharge(res.transportIncharge || null);
+                }
+            }).catch(() => {});
+        }
+    }, [currentBooth, assemblyId]);
 
     const loadVoters = async (search = '') => {
         setLoading(true);
@@ -103,15 +122,12 @@ export default function WorkerWarRoom({ boothNumber, assemblyId }: { boothNumber
 
     // Calculate Party Stats for Header
     const partyStats = voters.reduce((acc: any, v: any) => {
-        if (v.isVoted && v.votedPartyId) {
-            acc[v.votedPartyId] = (acc[v.votedPartyId] || 0) + 1;
+        if (v.isVoted) {
+            const key = v.votedPartyId || 20; // Default to 'पता नहीं' (ID: 20) if unspecified
+            acc[key] = (acc[key] || 0) + 1;
         }
         return acc;
     }, {});
-
-    const [showModal, setShowModal] = useState(false);
-    const [incidentDesc, setIncidentDesc] = useState('');
-    const [attachment, setAttachment] = useState<File | null>(null);
 
     const openAlertModal = () => {
         setIncidentDesc('');
@@ -183,13 +199,38 @@ export default function WorkerWarRoom({ boothNumber, assemblyId }: { boothNumber
                             {isPanna ? 'पन्ना प्रमुख मोड (Assigned Voters Only)' : (isFieldWorker ? 'ग्राउंड वर्कर मोड (Multi-Booth Access)' : 'बूथ मैनेजर मोड (Live Polling)')}
                         </p>
                     </div>
-                    <button
-                        onClick={openAlertModal}
-                        disabled={reporting}
-                        style={{ background: '#EF4444', color: 'white', padding: '10px 16px', borderRadius: '16px', border: 'none', fontWeight: '800', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', boxShadow: '0 4px 12px rgba(239, 68, 68, 0.4)' }}
-                    >
-                        <AlertOctagon size={18} /> अलर्ट भेजें
-                    </button>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <button
+                            onClick={() => setShowTransportModal(true)}
+                            style={{
+                                background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)',
+                                color: 'white',
+                                padding: '10px 16px',
+                                borderRadius: '16px',
+                                border: 'none',
+                                fontWeight: '800',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '8px',
+                                boxShadow: '0 4px 14px rgba(245, 158, 11, 0.4)',
+                                transition: 'all 0.2s ease'
+                            }}
+                            title="इस पोलिंग स्टेशन के ड्राइवर व वाहन देखें"
+                        >
+                            <Truck size={18} />
+                            <span>🚗 स्टेशन ड्राइवर {stationTransports.length > 0 ? `(${stationTransports.length})` : ''}</span>
+                        </button>
+
+                        <button
+                            onClick={openAlertModal}
+                            disabled={reporting}
+                            style={{ background: '#EF4444', color: 'white', padding: '10px 16px', borderRadius: '16px', border: 'none', fontWeight: '800', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', boxShadow: '0 4px 12px rgba(239, 68, 68, 0.4)' }}
+                        >
+                            <AlertOctagon size={18} /> अलर्ट भेजें
+                        </button>
+                    </div>
                 </div>
 
                 {/* Voter Stats */}
@@ -419,73 +460,305 @@ export default function WorkerWarRoom({ boothNumber, assemblyId }: { boothNumber
 
             {/* 4. VOTED PARTY SELECTION MODAL */}
             {votedPartyModal && (
-                <div style={{
-                    position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
-                    background: 'rgba(15, 23, 42, 0.4)', backdropFilter: 'blur(4px)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 10000,
-                    padding: '20px'
-                }}>
-                    <div style={{
-                        background: 'white', width: '100%', maxWidth: '400px',
-                        borderRadius: '24px', padding: '32px',
-                        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-                        animation: 'slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
-                    }}>
-                        <div style={{ textAlign: 'center', marginBottom: '24px' }}>
-                            <div style={{ background: '#F0F9FF', padding: '16px', borderRadius: '50%', width: 'fit-content', margin: '0 auto 16px' }}>
-                                <CheckCircle2 size={32} color="#0EA5E9" />
+                <div
+                    onClick={() => setVotedPartyModal(null)}
+                    style={{
+                        position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
+                        background: 'rgba(15, 23, 42, 0.65)', backdropFilter: 'blur(6px)',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 10000,
+                        padding: '16px'
+                    }}
+                >
+                    <div
+                        onClick={(e) => e.stopPropagation()}
+                        style={{
+                            background: 'white', width: '100%', maxWidth: '440px',
+                            maxHeight: '88vh',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            borderRadius: '24px', padding: '24px 20px',
+                            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+                            animation: 'slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+                            position: 'relative'
+                        }}
+                    >
+                        {/* Close button X */}
+                        <button
+                            type="button"
+                            onClick={() => setVotedPartyModal(null)}
+                            style={{
+                                position: 'absolute',
+                                top: '16px',
+                                right: '16px',
+                                background: '#F1F5F9',
+                                border: 'none',
+                                borderRadius: '50%',
+                                width: '32px',
+                                height: '32px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                cursor: 'pointer',
+                                zIndex: 10
+                            }}
+                            title="बंद करें"
+                        >
+                            <X size={18} color="#64748B" />
+                        </button>
+
+                        <div style={{ textAlign: 'center', marginBottom: '14px', flexShrink: 0, paddingRight: '24px', paddingLeft: '24px' }}>
+                            <div style={{ background: '#F0F9FF', padding: '10px', borderRadius: '50%', width: 'fit-content', margin: '0 auto 8px' }}>
+                                <CheckCircle2 size={26} color="#0EA5E9" />
                             </div>
-                            <h3 style={{ fontSize: '20px', fontWeight: '950', color: '#0F172A' }}>{votedPartyModal.name}</h3>
-                            <p style={{ color: '#64748B', fontSize: '14px', fontWeight: '600', marginTop: '4px' }}>वोट किस पार्टी को दिया गया?</p>
+                            <h3 style={{ fontSize: '18px', fontWeight: '950', color: '#0F172A', margin: 0 }}>{votedPartyModal.name}</h3>
+                            <p style={{ color: '#64748B', fontSize: '13px', fontWeight: '600', marginTop: '4px', margin: 0 }}>वोट किस पार्टी को दिया गया?</p>
                         </div>
 
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '24px' }}>
-                            {parties.map(p => (
-                                <button
-                                    key={p.id}
-                                    onClick={() => setSelectedPartyId(p.id)}
-                                    style={{
-                                        padding: '16px 12px', borderRadius: '16px',
-                                        border: selectedPartyId === p.id ? `2px solid ${p.color}` : `1px solid ${p.color}22`,
-                                        background: selectedPartyId === p.id ? `${p.color}15` : `${p.color}08`,
-                                        color: '#0F172A', fontWeight: '800', fontSize: '14px',
-                                        cursor: 'pointer', transition: 'all 0.2s', textAlign: 'center',
-                                        display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px',
-                                        boxShadow: selectedPartyId === p.id ? `0 4px 12px ${p.color}33` : 'none',
-                                        transform: selectedPartyId === p.id ? 'scale(1.02)' : 'scale(1)'
-                                    }}
-                                >
-                                    {p.logo ? (
-                                        <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', border: '1px solid #E2E8F0' }}>
-                                            <img src={p.logo} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-                                        </div>
-                                    ) : (
-                                        <div style={{ width: '8px', height: '8px', background: p.color, borderRadius: '50%' }}></div>
-                                    )}
-                                    {p.name}
-                                </button>
-                            ))}
+                        {/* Scrollable Party Grid */}
+                        <div style={{
+                            display: 'grid',
+                            gridTemplateColumns: '1fr 1fr',
+                            gap: '10px',
+                            marginBottom: '16px',
+                            overflowY: 'auto',
+                            flex: 1,
+                            padding: '4px'
+                        }}>
+                            {(() => {
+                                const partyList = [...parties];
+                                if (!partyList.some(p => p.name.includes('पता नहीं'))) {
+                                    partyList.unshift({
+                                        id: 20,
+                                        name: 'पता नहीं',
+                                        color: '#64748B',
+                                        logo: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"%3E%3Ccircle cx="50" cy="50" r="48" fill="%2364748B"/%3E%3Ctext x="50" y="68" text-anchor="middle" fill="white" font-size="54" font-family="sans-serif" font-weight="900"%3E%3F%3C/text%3E%3C/svg%3E',
+                                        sortOrder: 0
+                                    });
+                                }
+                                partyList.sort((a, b) => {
+                                    if (a.name.includes('पता नहीं')) return -1;
+                                    if (b.name.includes('पता नहीं')) return 1;
+                                    return (a.sortOrder || 0) - (b.sortOrder || 0);
+                                });
+
+                                return partyList.map(p => {
+                                    const isUnknown = p.name.includes('पता नहीं') || p.id === 20;
+                                    return (
+                                        <button
+                                            key={p.id}
+                                            type="button"
+                                            onClick={() => setSelectedPartyId(p.id)}
+                                            style={{
+                                                gridColumn: isUnknown ? 'span 2' : 'span 1',
+                                                padding: isUnknown ? '13px 14px' : '12px 10px',
+                                                borderRadius: '14px',
+                                                border: selectedPartyId === p.id ? `2.5px solid ${p.color || '#2563EB'}` : `1.5px solid ${(p.color || '#64748B')}25`,
+                                                background: selectedPartyId === p.id ? `${p.color || '#2563EB'}15` : isUnknown ? '#F8FAFC' : `${p.color || '#64748B'}08`,
+                                                color: '#0F172A', fontWeight: '800', fontSize: isUnknown ? '14px' : '13px',
+                                                cursor: 'pointer', transition: 'all 0.15s', textAlign: 'center',
+                                                display: 'flex', flexDirection: isUnknown ? 'row' : 'column', alignItems: 'center', justifyContent: 'center', gap: isUnknown ? '10px' : '6px',
+                                                boxShadow: selectedPartyId === p.id ? `0 4px 12px ${p.color || '#2563EB'}33` : 'none',
+                                                transform: selectedPartyId === p.id ? 'scale(1.02)' : 'scale(1)'
+                                            }}
+                                        >
+                                            {p.logo ? (
+                                                <div style={{ width: isUnknown ? '28px' : '32px', height: isUnknown ? '28px' : '32px', borderRadius: '50%', background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', border: '1px solid #E2E8F0', flexShrink: 0 }}>
+                                                    <img src={p.logo} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                                                </div>
+                                            ) : (
+                                                <div style={{ width: '10px', height: '10px', background: p.color || '#64748B', borderRadius: '50%' }}></div>
+                                            )}
+                                            <span style={{ lineHeight: 1.2 }}>{isUnknown ? '❓ पता नहीं' : p.name}</span>
+                                        </button>
+                                    );
+                                });
+                            })()}
                         </div>
 
-                        <div style={{ display: 'flex', gap: '12px' }}>
+                        {/* Pinned Footer */}
+                        <div style={{ display: 'flex', gap: '10px', flexShrink: 0, borderTop: '1px solid #F1F5F9', paddingTop: '12px' }}>
                             <button
+                                type="button"
                                 onClick={() => setVotedPartyModal(null)}
-                                style={{ flex: 1, padding: '14px', borderRadius: '16px', border: 'none', background: '#F1F5F9', color: '#64748B', fontWeight: '800', cursor: 'pointer' }}
+                                style={{ flex: 1, padding: '12px', borderRadius: '12px', border: '1px solid #E2E8F0', background: '#F8FAFC', color: '#64748B', fontWeight: '800', cursor: 'pointer', fontSize: '13.5px' }}
                             >
                                 रद्द करें
                             </button>
                             <button
+                                type="button"
                                 onClick={confirmVotedWithParty}
                                 disabled={!selectedPartyId}
                                 style={{
-                                    flex: 1, padding: '14px', borderRadius: '16px', border: 'none',
+                                    flex: 1.4, padding: '12px', borderRadius: '12px', border: 'none',
                                     background: selectedPartyId ? '#4338CA' : '#E2E8F0',
                                     color: selectedPartyId ? 'white' : '#94A3B8',
-                                    fontWeight: '800', cursor: selectedPartyId ? 'pointer' : 'not-allowed'
+                                    fontWeight: '800', cursor: selectedPartyId ? 'pointer' : 'not-allowed',
+                                    fontSize: '13.5px'
                                 }}
                             >
                                 सुरक्षित करें (OK)
                             </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* 🛺 POLLING STATION DRIVERS MODAL */}
+            {showTransportModal && (
+                <div style={{
+                    position: 'fixed',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    background: 'rgba(15, 23, 42, 0.7)',
+                    backdropFilter: 'blur(4px)',
+                    zIndex: 9999,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '16px'
+                }}>
+                    <div style={{
+                        background: '#FFFFFF',
+                        borderRadius: '24px',
+                        maxWidth: '520px',
+                        width: '100%',
+                        maxHeight: '90vh',
+                        overflowY: 'auto',
+                        padding: '24px',
+                        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+                        border: '1.5px solid #E2E8F0'
+                    }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', borderBottom: '1px solid #F1F5F9', paddingBottom: '12px' }}>
+                            <div>
+                                <h3 style={{ fontSize: '18px', fontWeight: '950', color: '#0F172A', margin: 0 }}>
+                                    🏢 पोलिंग स्टेशन वाहन व ड्राइवर सूची
+                                </h3>
+                                <p style={{ fontSize: '12px', color: '#64748B', fontWeight: '700', margin: '3px 0 0 0' }}>
+                                    {stationTransports[0]?.pollingStationName || `बूथ #${currentBooth}`} · मतदाताओं के आवागमन हेतु
+                                </p>
+                            </div>
+                            <button
+                                onClick={() => setShowTransportModal(false)}
+                                style={{ width: '32px', height: '32px', borderRadius: '10px', border: 'none', background: '#F1F5F9', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontWeight: '900' }}
+                            >
+                                ✕
+                            </button>
+                        </div>
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                            {stationTransports.length === 0 ? (
+                                <div style={{ textAlign: 'center', padding: '36px 16px', background: '#F8FAFC', borderRadius: '18px', border: '1.5px dashed #CBD5E1' }}>
+                                    <div style={{ fontSize: '38px', marginBottom: '8px' }}>🚗</div>
+                                    <h4 style={{ fontSize: '16px', fontWeight: '950', color: '#0F172A', margin: '0 0 6px 0' }}>
+                                        इस पोलिंग स्टेशन पर अभी कोई वाहन नियुक्त नहीं है
+                                    </h4>
+                                    {transportIncharge?.mobile ? (
+                                        <>
+                                            <p style={{ fontSize: '12.5px', color: '#64748B', margin: '0 0 16px 0' }}>
+                                                मतदाता आवागमन अथवा वाहन सहायता के लिए ट्रांसपोर्ट इंचार्ज से संपर्क करें।
+                                            </p>
+                                            <a
+                                                href={`tel:${transportIncharge.mobile}`}
+                                                style={{
+                                                    display: 'inline-flex',
+                                                    alignItems: 'center',
+                                                    gap: '8px',
+                                                    background: '#16A34A',
+                                                    color: 'white',
+                                                    padding: '10px 20px',
+                                                    borderRadius: '12px',
+                                                    fontWeight: '900',
+                                                    fontSize: '13px',
+                                                    textDecoration: 'none',
+                                                    boxShadow: '0 4px 12px rgba(22, 163, 74, 0.3)'
+                                                }}
+                                            >
+                                                <Phone size={15} />
+                                                <span>ट्रांसपोर्ट इंचार्ज को कॉल करें ({transportIncharge.name ? `${transportIncharge.name} - ` : ''}{transportIncharge.mobile})</span>
+                                            </a>
+                                        </>
+                                    ) : (
+                                        <p style={{ fontSize: '12.5px', color: '#64748B', margin: '0' }}>
+                                            इस पोलिंग स्टेशन पर अभी कोई वाहन उपलब्ध नहीं है। कृपया अपने बूथ अध्यक्ष या वॉर रूम से संपर्क करें।
+                                        </p>
+                                    )}
+                                </div>
+                            ) : (
+                                stationTransports.map((t: any) => {
+                                const cleanMobile = (t.driverMobile || '').replace(/[^0-9]/g, '').slice(-10);
+                                return (
+                                    <div key={t.id} style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '16px', padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                            <div>
+                                                <div style={{ fontSize: '14.5px', fontWeight: '950', color: '#0F172A' }}>
+                                                    {t.vehicleType} {t.vehicleNumber && `· ${t.vehicleNumber}`}
+                                                </div>
+                                                <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '700', marginTop: '2px' }}>
+                                                    चालक: <strong style={{ color: '#0F172A' }}>{t.driverName}</strong> (क्षमता: {t.capacity || 4} सीट्स)
+                                                </div>
+                                            </div>
+                                            <span style={{ background: '#DCFCE7', color: '#166534', padding: '3px 8px', borderRadius: '8px', fontSize: '11px', fontWeight: '800' }}>
+                                                सक्रिय तैनात
+                                            </span>
+                                        </div>
+
+                                        {t.notes && (
+                                            <div style={{ fontSize: '11.5px', color: '#475569', background: '#FFFFFF', padding: '6px 10px', borderRadius: '8px', border: '1px solid #E2E8F0' }}>
+                                                📝 {t.notes}
+                                            </div>
+                                        )}
+
+                                        <div style={{ display: 'flex', gap: '10px' }}>
+                                            <a
+                                                href={`tel:${cleanMobile}`}
+                                                style={{
+                                                    flex: 1,
+                                                    background: '#2563EB',
+                                                    color: 'white',
+                                                    padding: '9px',
+                                                    borderRadius: '12px',
+                                                    fontSize: '13px',
+                                                    fontWeight: '800',
+                                                    textDecoration: 'none',
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    gap: '6px',
+                                                    boxShadow: '0 3px 8px rgba(37, 99, 235, 0.25)'
+                                                }}
+                                            >
+                                                <Phone size={15} />
+                                                <span>कॉल करें ({cleanMobile})</span>
+                                            </a>
+                                            <a
+                                                href={`https://wa.me/91${cleanMobile}?text=${encodeURIComponent(`नमस्कार ${t.driverName} जी, पोलिंग स्टेशन ${t.pollingStationName || ''} (बूथ #${currentBooth}) से वोटर सहायता के संबंध में।`)}`}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                style={{
+                                                    background: '#25D366',
+                                                    color: 'white',
+                                                    padding: '9px 16px',
+                                                    borderRadius: '12px',
+                                                    fontSize: '13px',
+                                                    fontWeight: '800',
+                                                    textDecoration: 'none',
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    gap: '6px',
+                                                    boxShadow: '0 3px 8px rgba(37, 211, 102, 0.25)'
+                                                }}
+                                            >
+                                                <MessageSquare size={15} />
+                                                <span>व्हाट्सएप</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                );
+                                })
+                            )}
                         </div>
                     </div>
                 </div>
@@ -563,7 +836,7 @@ function VoterCard({ v, handleMarkVoted, parties }: { v: any, handleMarkVoted: (
                 }}
             >
                 {v.isVoted ? <CheckCircle2 size={16} /> : <div style={{ width: 16, height: 16, border: '2px solid #4F46E5', borderRadius: '50%' }}></div>}
-                <span style={{ fontSize: '10px' }}>{v.isVoted ? (parties.find(p => p.id === v.votedPartyId)?.name || 'Voted') : 'Vote?'}</span>
+                <span style={{ fontSize: '10px' }}>{v.isVoted ? (parties.find(p => p.id === v.votedPartyId)?.name || 'वोट दिया') : 'वोट दिया?'}</span>
             </button>
         </div>
     );

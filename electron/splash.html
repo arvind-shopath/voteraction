@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Voteraction</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 50%, #2563EB 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 100vh; font-family: 'Segoe UI', -apple-system, sans-serif; color: white;
+    border-radius: 16px; overflow: hidden; user-select: none;
+  }
+  .logo-img { width: 84px; height: 84px; margin-bottom: 16px; border-radius: 20px; animation: pulse 2s infinite; object-fit: contain; }
+  h1 { font-size: 28px; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .sub { font-size: 14px; opacity: 0.85; margin-bottom: 28px; }
+  .loader { width: 240px; height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; overflow: hidden; }
+  .loader-bar { height: 100%; background: #FBBF24; border-radius: 2px; animation: loading 3s ease-in-out forwards; }
+  .status { margin-top: 12px; font-size: 12px; opacity: 0.8; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+  @keyframes loading { 0%{width:5%} 40%{width:60%} 80%{width:85%} 100%{width:100%} }
+</style>
+</head>
+<body>
+  <img src="icon.png" class="logo-img" alt="VoterAction" />
+  <h1>VoterAction</h1>
+  <div class="sub">Election Campaign Management</div>
+  <div class="loader"><div class="loader-bar"></div></div>
+  <div class="status" id="status">ऐप तैयार हो रही है...</div>
+  <script>
+    const msgs = ["डेटाबेस कनेक्ट हो रहा है...", "सर्वर शुरू हो रहा है...", "मतदाता डेटा लोड हो रहा है...", "लगभग तैयार..."];
+    let i = 0;
+    setInterval(() => { if(i < msgs.length) document.getElementById("status").textContent = msgs[i++]; }, 700);
+  </script>
+</body>
+</html>

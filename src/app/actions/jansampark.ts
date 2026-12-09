@@ -267,6 +267,18 @@ export async function updateJansamparkVisit(visitId: number, data: { atmosphere?
 
 export async function getVillageCoverageData(assemblyIdRaw?: any, boothNumber?: number | number[]) {
     const assemblyId = await resolveAssemblyId(assemblyIdRaw);
+
+    // Auto-detect boothNumber for BOOTH_MANAGER if not provided
+    if (boothNumber === undefined || boothNumber === null) {
+        try {
+            const session = await auth();
+            const user_s = session?.user as any;
+            if (user_s?.role === 'WORKER' && user_s?.workerType === 'BOOTH_MANAGER' && user_s?.boothNumber) {
+                boothNumber = Number(user_s.boothNumber);
+            }
+        } catch {}
+    }
+
     let boothFilterSql = '';
     let cacheBoothKey = 'all';
     if (Array.isArray(boothNumber) && boothNumber.length > 0) {
@@ -287,8 +299,15 @@ export async function getVillageCoverageData(assemblyIdRaw?: any, boothNumber?: 
 
     // 2. Fetch Booth historical election results (Form 20) for this assembly
     const boothStats: Record<number, { support: number, against: number, neutral: number, total: number }> = {};
+    const boothWhere: any = { assemblyId };
+    if (Array.isArray(boothNumber) && boothNumber.length > 0) {
+        boothWhere.number = { in: boothNumber };
+    } else if (typeof boothNumber === 'number' && boothNumber > 0) {
+        boothWhere.number = boothNumber;
+    }
+
     const booths = await prisma.booth.findMany({
-        where: { assemblyId },
+        where: boothWhere,
         select: {
             number: true,
             totalVoters: true,

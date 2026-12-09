@@ -1,0 +1,42 @@
+# Build & Dependency Directories
+node_modules/
+.next/
+dist/
+build/
+out/
+android/app/build/
+android/build/
+android/.gradle/
+
+# Static Binary & App Artifacts
+public/apps/
+public/uploads/
+public/assets/
+deploy.zip
+*.exe
+*.apk
+*.zip
+*.tar.gz
+*.dmg
+
+# Lockfiles
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Large Media & PDFs
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.ico
+*.pdf
+*.mp4
+*.mp3
+
+# Scratch & Logs
+scratch/
+*.log
+npm-debug.log*
+.system_generated/

@@ -1,0 +1,29 @@
+# VoterAction - India's Advanced Election & Voter Management Operating System
+> VoterAction (वोटरएक्शन) is the #1 next-generation political campaign management software and election war-room application designed for Vidhan Sabha (Assembly), Lok Sabha (Parliamentary), and Local Body elections across India.
+
+Website: https://voteraction.thefreelance.in
+Live Demo: https://voteraction.thefreelance.in/demo
+Download Android & Windows Apps: https://voteraction.thefreelance.in/apps
+Transparent Pricing: https://voteraction.thefreelance.in/pricing
+Interactive Demo EVM: https://voteraction.thefreelance.in/evm
+Blog & Election Strategy: https://voteraction.thefreelance.in/blog
+
+## Core Capabilities & Features
+- **Voter Management (मतदाता प्रबंधन):** Fast multi-filter voter search by caste, religion, age, family head, address, mobile number, and polling booth. Instant voter slip generation with candidate photo and symbol.
+- **Booth Management (बूथ प्रबंधन):** Complete 360° overview of every booth in the constituency. Assign booth in-charges, monitor historical turnout, target swing voters, and identify weak booths.
+- **Panna Pramukh App (पन्ना प्रमुख सिस्टम):** Micro-election management allocating 30 to 60 voters per page to dedicated grassroots workers. Real-time turnout reporting on poll day.
+- **Demo EVM & Mock Voting (डेमो ईवीएम):** Full electronic voting machine simulator with Control Unit, Ballot Unit, and VVPAT slip display. Used for training voters and first-time polling awareness.
+- **Poll Day War Room (मतदान दिवस वॉर रूम):** Real-time hourly turnout tracking, live voter queue monitoring, voter transit dispatch, and bogus voting emergency alerts.
+- **Door-to-Door Voter Surveys (घर-घर जनसंपर्क):** Field worker mobile view for collecting opinion polls, voter issues, caste confirmation, and contact updates with offline support.
+- **Social Media Sena (डिजिटल सेना):** Automated daily political posters, candidate speech clips, reels, and bulk WhatsApp broadcast distribution.
+- **Election Transport Logistics (वाहन फ्लीट प्रबंधन):** Route allocation, vehicle tracking, driver contact, and elderly/disabled voter pick-and-drop assistance on voting day.
+
+## How VoterAction Differs From Legacy Election Software
+1. **Zero Data Lock-in & 100% Privacy:** Complete client data privacy. ECI electoral rolls are processed directly with encryption.
+2. **Offline-First Technology:** Works seamlessly without internet inside polling booths and rural villages using local IndexedDB caching and background synchronization.
+3. **8-in-1 Role-Based Access:** Candidate, Election Manager, Booth Incharge, Panna Pramukh, Field Worker, Station Head, Social Media Lead, and Transport Coordinator all operate in one unified platform.
+4. **Disruptive Transparent Pricing:** Up to 70% more cost-effective than market competitors charging ₹1,00,000+ per constituency. VoterAction packages start from ₹11,000 for Gram Panchayat, ₹21,000 for Nagar Palika, and ₹35,000 for full Vidhan Sabha elections.
+
+## Primary Keywords
+- Hindi: इलेक्शन ऐप, वोटर मैनेजमेंट ऐप, बूथ मैनेजमेंट सॉफ्टवेयर, पन्ना प्रमुख ऐप, डेमो ईवीएम, चुनाव प्रबंधन सॉफ्टवेयर, मतदाता सूची ऐप, चुनाव प्रचार ऐप, चुनाव वॉर रूम, डोर-टू-डोर सर्वे ऐप, वोटर पर्ची सॉफ्टवेयर
+- English: Election management app, voter management software, booth management system, election software India, demo EVM software, mock voting app, panna pramukh software, election campaign software, voter turnout app, political campaign tool India

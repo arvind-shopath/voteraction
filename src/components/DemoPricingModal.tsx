@@ -4,15 +4,13 @@ import React, { useState } from 'react';
 import { 
     X, 
     Check, 
-    Sparkles, 
     Phone, 
     MessageSquare, 
-    ShieldCheck, 
-    Zap, 
-    HelpCircle,
-    Info,
-    Calendar,
-    Crown
+    Info, 
+    Crown, 
+    Users,
+    Flame,
+    ShieldCheck
 } from 'lucide-react';
 import { ADMIN_CONTACT_PHONE } from '@/lib/commercial-utils';
 
@@ -27,20 +25,23 @@ export default function DemoPricingModal({ isOpen, onClose }: DemoPricingModalPr
     if (!isOpen) return null;
 
     const contactPhone = ADMIN_CONTACT_PHONE || '9723338321';
-    const whatsappTextMonthlyBasic = encodeURIComponent('नमस्ते, मैंने VoterAction डेमो में ₹10,000/माह वाला बेसिक प्लान देखा है और अपनी विधानसभा के लिए बात करना चाहता हूँ।');
-    const whatsappTextMonthlyPro = encodeURIComponent('नमस्ते, मैंने VoterAction डेमो में ₹12,000/माह वाला प्रो प्लान देखा है और अपनी विधानसभा के लिए बात करना चाहता हूँ।');
-    const whatsappTextAnnualBasic = encodeURIComponent('नमस्ते, मैंने VoterAction डेमो में ₹60,000/साल वाला बेसिक प्लान देखा है और अपनी विधानसभा के लिए बात करना चाहता हूँ।');
-    const whatsappTextAnnualPro = encodeURIComponent('नमस्ते, मैंने VoterAction डेमो में ₹80,000/साल वाला प्रो प्लान देखा है और अपनी विधानसभा के लिए बात करना चाहता हूँ।');
 
-    const activeWhatsappText = billingCycle === 'monthly' ? whatsappTextMonthlyPro : whatsappTextAnnualPro;
+    const getWhatsAppUrl = (planName: string) => {
+        const text = encodeURIComponent(
+            billingCycle === 'monthly'
+                ? `नमस्ते, मैंने VoterAction डेमो में "${planName}" मासिक प्लान देखा है और अपनी विधानसभा के लिए बात करना चाहता हूँ।`
+                : `नमस्ते, मुझे अपनी विधानसभा के लिए "${planName}" के वार्षिक/चुनाव तक के पैकेज की प्राइस जाननी है।`
+        );
+        return `https://wa.me/91${contactPhone}?text=${text}`;
+    };
 
     return (
         <div style={{
             position: 'fixed',
             inset: 0,
             zIndex: 999999,
-            backgroundColor: 'rgba(15, 23, 42, 0.75)',
-            backdropFilter: 'blur(6px)',
+            backgroundColor: 'rgba(15, 23, 42, 0.78)',
+            backdropFilter: 'blur(8px)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -48,16 +49,17 @@ export default function DemoPricingModal({ isOpen, onClose }: DemoPricingModalPr
             fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
         }}>
             <div style={{
-                backgroundColor: '#FFFFFF',
-                borderRadius: '24px',
-                maxWidth: '960px',
+                backgroundColor: '#F7F5F0',
+                borderRadius: '32px',
+                maxWidth: '1080px',
                 width: '100%',
                 maxHeight: '92vh',
                 overflowY: 'auto',
-                boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.35)',
+                boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.45)',
                 display: 'flex',
                 flexDirection: 'column',
-                position: 'relative'
+                position: 'relative',
+                border: '2px solid rgba(207, 214, 196, 0.8)'
             }}>
                 {/* Close Button */}
                 <button
@@ -67,91 +69,57 @@ export default function DemoPricingModal({ isOpen, onClose }: DemoPricingModalPr
                         position: 'absolute',
                         top: '18px',
                         right: '18px',
-                        background: '#F1F5F9',
-                        border: 'none',
+                        background: '#EDF0EC',
+                        border: '1.5px solid rgba(207, 214, 196, 0.6)',
                         borderRadius: '50%',
-                        width: '36px',
-                        height: '36px',
+                        width: '38px',
+                        height: '38px',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         cursor: 'pointer',
-                        color: '#64748B',
+                        color: '#657166',
                         zIndex: 10,
-                        transition: 'all 0.2s'
+                        transition: 'all 0.2s',
+                        boxShadow: '0 2px 6px rgba(0,0,0,0.06)'
                     }}
                 >
                     <X size={20} />
                 </button>
 
-                {/* Header Banner */}
+                {/* Minimalist Header */}
                 <div style={{
-                    padding: '32px 28px 24px',
+                    padding: '28px 24px 18px',
                     textAlign: 'center',
-                    background: 'linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%)',
-                    borderBottom: '1px solid #E2E8F0'
+                    background: '#F7F5F0',
+                    borderBottom: '1px solid rgba(207, 214, 196, 0.6)'
                 }}>
-                    <div style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        background: 'linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%)',
-                        color: '#92400E',
-                        padding: '6px 14px',
-                        borderRadius: '999px',
-                        fontSize: '12px',
-                        fontWeight: 800,
-                        marginBottom: '12px',
-                        border: '1px solid #F59E0B'
-                    }}>
-                        <Crown size={14} />
-                        <span>VoterAction ट्रांसपेरेंट प्राइसिंग (डेमो विशेष)</span>
-                    </div>
-
-                    <h2 style={{
-                        fontSize: '26px',
-                        fontWeight: 900,
-                        color: '#0F172A',
-                        margin: '0 0 8px 0',
-                        letterSpacing: '-0.5px'
-                    }}>
-                        अपनी विधानसभा के लिए सही प्लान चुनें
-                    </h2>
-                    <p style={{
-                        fontSize: '14px',
-                        color: '#64748B',
-                        margin: 0,
-                        maxWidth: '560px',
-                        marginInline: 'auto',
-                        lineHeight: 1.5
-                    }}>
-                        यह सूची केवल आपकी जानकारी के लिए है। अपनी विधानसभा का डेटा लाइव चालू कराने के लिए सीधे एडमिन से संपर्क करें।
-                    </p>
-
                     {/* Billing Cycle Toggle */}
                     <div style={{
-                        marginTop: '22px',
                         display: 'inline-flex',
                         alignItems: 'center',
-                        background: '#F1F5F9',
-                        padding: '4px',
-                        borderRadius: '14px',
-                        border: '1px solid #E2E8F0'
+                        background: '#EDF0EC',
+                        padding: '5px',
+                        borderRadius: '999px',
+                        border: '1.5px solid rgba(207, 214, 196, 0.65)',
+                        boxShadow: 'inset 4px 5px 9px rgba(101, 113, 102, 0.2), inset -4px -4px 8px #FFFFFF'
                     }}>
                         <button
                             type="button"
                             onClick={() => setBillingCycle('monthly')}
                             style={{
-                                padding: '8px 20px',
-                                borderRadius: '10px',
-                                border: 'none',
-                                background: billingCycle === 'monthly' ? '#FFFFFF' : 'transparent',
-                                color: billingCycle === 'monthly' ? '#0F172A' : '#64748B',
-                                fontWeight: 800,
+                                padding: '9px 24px',
+                                borderRadius: '999px',
+                                border: billingCycle === 'monthly' ? '1.5px solid rgba(255, 255, 255, 0.85)' : 'none',
+                                borderBottom: billingCycle === 'monthly' ? '3.5px solid #BAC4B2' : 'none',
+                                background: billingCycle === 'monthly' ? 'linear-gradient(145deg, #FFFFFF 0%, #F5F3ED 100%)' : 'transparent',
+                                color: billingCycle === 'monthly' ? '#1E2B20' : '#657166',
+                                fontWeight: 900,
                                 fontSize: '13px',
                                 cursor: 'pointer',
-                                boxShadow: billingCycle === 'monthly' ? '0 2px 4px rgba(0,0,0,0.08)' : 'none',
-                                transition: 'all 0.2s'
+                                boxShadow: billingCycle === 'monthly' ? '0 8px 16px -2px rgba(45, 55, 45, 0.18), inset 0 1.5px 2px #fff' : 'none',
+                                transition: 'all 0.2s',
+                                whiteSpace: 'nowrap'
                             }}
                         >
                             मासिक प्लान (Monthly)
@@ -160,304 +128,161 @@ export default function DemoPricingModal({ isOpen, onClose }: DemoPricingModalPr
                             type="button"
                             onClick={() => setBillingCycle('annual')}
                             style={{
-                                padding: '8px 20px',
-                                borderRadius: '10px',
-                                border: 'none',
-                                background: billingCycle === 'annual' ? '#DC2626' : 'transparent',
-                                color: billingCycle === 'annual' ? '#FFFFFF' : '#64748B',
-                                fontWeight: 800,
+                                padding: '9px 24px',
+                                borderRadius: '999px',
+                                border: billingCycle === 'annual' ? '1.5px solid rgba(255, 255, 255, 0.85)' : 'none',
+                                borderBottom: billingCycle === 'annual' ? '3.5px solid #D89885' : 'none',
+                                background: billingCycle === 'annual' ? 'linear-gradient(145deg, #FDE8D3 0%, #F3C3B2 100%)' : 'transparent',
+                                color: billingCycle === 'annual' ? '#5D2919' : '#657166',
+                                fontWeight: 900,
                                 fontSize: '13px',
                                 cursor: 'pointer',
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '6px',
-                                boxShadow: billingCycle === 'annual' ? '0 2px 8px rgba(220, 38, 38, 0.35)' : 'none',
-                                transition: 'all 0.2s'
+                                boxShadow: billingCycle === 'annual' ? '0 8px 16px -2px rgba(110, 45, 25, 0.28), inset 0 1.5px 2px #fff' : 'none',
+                                transition: 'all 0.2s',
+                                whiteSpace: 'nowrap'
                             }}
                         >
-                            <span>वार्षिक / चुनाव तक</span>
-                            <span style={{
-                                background: billingCycle === 'annual' ? '#FEE2E2' : '#DC2626',
-                                color: billingCycle === 'annual' ? '#991B1B' : '#FFFFFF',
-                                fontSize: '10px',
-                                fontWeight: 900,
-                                padding: '2px 6px',
-                                borderRadius: '6px'
-                            }}>
-                                50% छूट
-                            </span>
+                            वार्षिक / पूरे चुनाव तक (Custom)
                         </button>
                     </div>
                 </div>
 
-                {/* Pricing Cards Grid */}
+                {/* 3 Pricing Cards Grid */}
                 <div style={{
-                    padding: '28px',
+                    padding: '24px 20px',
                     display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-                    gap: '24px'
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
+                    gap: '20px',
+                    alignItems: 'stretch'
                 }}>
-                    {/* PLAN 1: BASIC */}
+                    {/* ======================================================== */}
+                    {/* PLAN 1: BASIC PLAN (बेसिक प्लान) */}
+                    {/* ======================================================== */}
                     <div style={{
-                        border: '2px solid #E2E8F0',
-                        borderRadius: '20px',
-                        padding: '24px',
                         background: '#FFFFFF',
+                        borderRadius: '32px',
+                        padding: '28px 22px 24px',
+                        border: '2px solid rgba(255, 255, 255, 0.95)',
+                        boxShadow: '0 20px 40px -10px rgba(45, 55, 45, 0.14), inset 0 2px 2px #FFFFFF, inset 0 -3px 5px rgba(207, 214, 196, 0.3)',
                         display: 'flex',
                         flexDirection: 'column',
                         justifyContent: 'space-between',
-                        transition: 'all 0.2s'
-                    }}>
-                        <div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                                <h3 style={{ fontSize: '20px', fontWeight: 900, color: '#1E293B', margin: 0 }}>
-                                    बेसिक प्लान (Basic)
-                                </h3>
-                                <span style={{
-                                    fontSize: '11px',
-                                    fontWeight: 800,
-                                    padding: '4px 10px',
-                                    borderRadius: '8px',
-                                    background: '#F1F5F9',
-                                    color: '#475569'
-                                }}>
-                                    शुरुआती चुनावी टीम
-                                </span>
-                            </div>
-
-                            <p style={{ fontSize: '13px', color: '#64748B', margin: '0 0 16px 0' }}>
-                                आवश्यक मतदाता व बूथ प्रबंधन के लिए आवश्यक टूल्स
-                            </p>
-
-                            {/* Price */}
-                            <div style={{ marginBottom: '20px', paddingBottom: '18px', borderBottom: '1px solid #F1F5F9' }}>
-                                {billingCycle === 'monthly' ? (
-                                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px' }}>
-                                        <span style={{ fontSize: '32px', fontWeight: 900, color: '#0F172A' }}>₹10,000</span>
-                                        <span style={{ fontSize: '14px', color: '#64748B', fontWeight: 700 }}>/ प्रति माह</span>
-                                    </div>
-                                ) : (
-                                    <div>
-                                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-                                            <span style={{ fontSize: '32px', fontWeight: 900, color: '#0F172A' }}>₹60,000</span>
-                                            <span style={{ fontSize: '13px', color: '#64748B', fontWeight: 700 }}>/ साल या इलेक्शन तक</span>
-                                        </div>
-                                        <div style={{ fontSize: '11px', color: '#059669', fontWeight: 800, marginTop: '2px' }}>
-                                            ✓ प्रभावी खर्च सिर्फ ₹5,000/माह (₹60,000 की कुल बचत!)
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-
-                            {/* Features list */}
-                            <div style={{ fontSize: '13px', fontWeight: 800, color: '#0F172A', marginBottom: '12px' }}>
-                                इस प्लान में शामिल:
-                            </div>
-                            <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 24px 0', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                                {[
-                                    { text: 'मतदाता सूची (डिजिटल सर्च व वोटर मैपिंग)', included: true },
-                                    { text: 'मतदाता पर्ची जनरेशन (Voter Slip PDF व शेयरिंग)', included: true },
-                                    { text: 'बूथ प्रबंधन (बूथ केंद्र व वोटर्स लिस्टिंग)', included: true },
-                                    { text: 'वालंटियर / कार्यकर्ता मैनेजमेंट', included: true },
-                                    { text: 'जनसंपर्क मॉड्यूल (डोर-टू-डोर संपर्क)', included: true },
-                                    { text: 'समस्याएं व शिकायतें रिपोर्टिंग', included: true },
-                                    { text: 'मतदाता सूची एक्सेल एक्सपोर्ट और बल्क प्रिंट', included: false },
-                                    { text: 'फाइल अपलोड व डेटा इम्पोर्ट', included: false },
-                                    { text: 'सुपर एडमिन ईवीएम व वीवीपैट सिमुलेटर', included: false },
-                                    { text: 'कैंपेन प्रोग्रेस एक्सेल/पीडीएफ एक्सपोर्ट व प्रिंट', included: false },
-                                    { text: 'एपिक (EPIC) के साथ पन्ना प्रमुख असाइनमेंट', included: false },
-                                ].map((item, idx) => (
-                                    <li key={idx} style={{
-                                        display: 'flex',
-                                        alignItems: 'flex-start',
-                                        gap: '10px',
-                                        fontSize: '13px',
-                                        color: item.included ? '#1E293B' : '#94A3B8',
-                                        fontWeight: item.included ? 600 : 500,
-                                        textDecoration: item.included ? 'none' : 'line-through'
-                                    }}>
-                                        {item.included ? (
-                                            <div style={{
-                                                background: '#DCFCE7',
-                                                color: '#16A34A',
-                                                borderRadius: '50%',
-                                                width: '18px',
-                                                height: '18px',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                flexShrink: 0,
-                                                marginTop: '2px'
-                                            }}>
-                                                <Check size={12} strokeWidth={3} />
-                                            </div>
-                                        ) : (
-                                            <div style={{
-                                                background: '#F1F5F9',
-                                                color: '#94A3B8',
-                                                borderRadius: '50%',
-                                                width: '18px',
-                                                height: '18px',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                flexShrink: 0,
-                                                marginTop: '2px'
-                                            }}>
-                                                <X size={12} strokeWidth={2.5} />
-                                            </div>
-                                        )}
-                                        <span>{item.text}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-
-                        <a
-                            href={`https://wa.me/91${contactPhone}?text=${billingCycle === 'monthly' ? whatsappTextMonthlyBasic : whatsappTextAnnualBasic}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: '8px',
-                                background: '#F8FAFC',
-                                color: '#1E293B',
-                                border: '1.5px solid #CBD5E1',
-                                padding: '12px 16px',
-                                borderRadius: '12px',
-                                fontSize: '13px',
-                                fontWeight: 800,
-                                textDecoration: 'none',
-                                transition: 'all 0.2s',
-                                textAlign: 'center'
-                            }}
-                        >
-                            <MessageSquare size={16} color="#059669" />
-                            <span>बेसिक प्लान की जानकारी लें</span>
-                        </a>
-                    </div>
-
-                    {/* PLAN 2: PRO / ALL-INCLUSIVE (HIGHLIGHTED) */}
-                    <div style={{
-                        border: '2px solid #DC2626',
-                        borderRadius: '20px',
-                        padding: '24px',
-                        background: 'linear-gradient(180deg, #FFFDFD 0%, #FFFFFF 100%)',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        justifyContent: 'space-between',
-                        boxShadow: '0 12px 30px -8px rgba(220, 38, 38, 0.15)',
                         position: 'relative'
                     }}>
-                        {/* Top Badge */}
-                        <div style={{
-                            position: 'absolute',
-                            top: '-13px',
-                            left: '50%',
-                            transform: 'translateX(-50%)',
-                            background: 'linear-gradient(90deg, #DC2626 0%, #EA580C 100%)',
-                            color: '#FFFFFF',
-                            fontSize: '11px',
-                            fontWeight: 900,
-                            padding: '4px 14px',
-                            borderRadius: '999px',
-                            letterSpacing: '0.3px',
-                            boxShadow: '0 4px 10px rgba(220, 38, 38, 0.3)',
-                            whiteSpace: 'nowrap'
-                        }}>
-                            ⭐ सबसे लोकप्रिय व सम्पूर्ण (Recommended)
-                        </div>
-
                         <div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', marginTop: '6px' }}>
-                                <h3 style={{ fontSize: '20px', fontWeight: 900, color: '#991B1B', margin: 0 }}>
-                                    प्रो प्लान (All-In-One Pro)
-                                </h3>
+                            {/* Header Badge */}
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                                 <span style={{
-                                    fontSize: '11px',
+                                    fontSize: '11.5px',
                                     fontWeight: 900,
-                                    padding: '4px 10px',
-                                    borderRadius: '8px',
-                                    background: '#FEE2E2',
-                                    color: '#DC2626'
+                                    padding: '4px 12px',
+                                    borderRadius: '999px',
+                                    background: 'linear-gradient(145deg, #DCFCE7 0%, #BBF7D0 100%)',
+                                    color: '#166534',
+                                    border: '1.5px solid rgba(255, 255, 255, 0.85)',
+                                    borderBottom: '2.5px solid #86EFAC',
+                                    boxShadow: '0 4px 10px rgba(22, 101, 52, 0.12), inset 0 1px 1px #fff'
                                 }}>
-                                    सभी फीचर्स अनलॉक
+                                    🔵 बेसिक प्लान
                                 </span>
                             </div>
 
-                            <p style={{ fontSize: '13px', color: '#64748B', margin: '0 0 16px 0' }}>
-                                जीत की पुख्ता रणनीति के लिए संपूर्ण चुनावी वॉर रूम
+                            <h3 style={{ fontSize: '22px', fontWeight: 950, color: '#1E2B20', margin: '0 0 5px 0', letterSpacing: '-0.3px' }}>
+                                बेसिक प्लान (Basic)
+                            </h3>
+                            <p style={{ fontSize: '12.5px', color: '#657166', margin: '0 0 14px 0', lineHeight: 1.4, fontWeight: 600 }}>
+                                मतदाता सूची, बूथ प्रबंधन व डिजिटल पर्ची
                             </p>
 
-                            {/* Price */}
-                            <div style={{ marginBottom: '20px', paddingBottom: '18px', borderBottom: '1px solid #FEE2E2' }}>
+                            {/* Minimalist Price Display */}
+                            <div style={{ marginBottom: '14px', paddingBottom: '12px', borderBottom: '1.5px solid #F1F5F9' }}>
                                 {billingCycle === 'monthly' ? (
-                                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px' }}>
-                                        <span style={{ fontSize: '32px', fontWeight: 900, color: '#DC2626' }}>₹12,000</span>
-                                        <span style={{ fontSize: '14px', color: '#64748B', fontWeight: 700 }}>/ प्रति माह</span>
+                                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
+                                        <span style={{ fontSize: '17px', fontWeight: 800, color: '#94A3B8', textDecoration: 'line-through' }}>
+                                            ₹8,000
+                                        </span>
+                                        <span style={{ fontSize: '34px', fontWeight: 950, color: '#1E2B20', letterSpacing: '-1px' }}>
+                                            ₹5,000
+                                        </span>
+                                        <span style={{ fontSize: '13px', color: '#657166', fontWeight: 800 }}>
+                                            / माह
+                                        </span>
                                     </div>
                                 ) : (
                                     <div>
-                                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-                                            <span style={{ fontSize: '32px', fontWeight: 900, color: '#DC2626' }}>₹80,000</span>
-                                            <span style={{ fontSize: '13px', color: '#64748B', fontWeight: 700 }}>/ साल या इलेक्शन तक</span>
+                                        <div style={{ fontSize: '24px', fontWeight: 950, color: '#1E2B20', letterSpacing: '-0.3px' }}>
+                                            कस्टम कोटेशन
                                         </div>
-                                        <div style={{ fontSize: '11px', color: '#059669', fontWeight: 800, marginTop: '2px' }}>
-                                            ✓ प्रभावी खर्च सिर्फ ₹6,666/माह (₹64,000 की भारी बचत!)
+                                        <div style={{ fontSize: '11.5px', color: '#657166', fontWeight: 700, marginTop: '2px' }}>
+                                            विधानसभा व चुनाव अवधि अनुसार विशेष दर
                                         </div>
                                     </div>
                                 )}
                             </div>
 
-                            {/* Features list */}
-                            <div style={{ fontSize: '13px', fontWeight: 800, color: '#0F172A', marginBottom: '12px' }}>
-                                इस प्लान में सारे 100% फीचर्स शामिल:
+                            {/* Essential Inset Capsule */}
+                            <div style={{
+                                background: '#EDF0EC',
+                                borderRadius: '14px',
+                                padding: '9px 12px',
+                                border: '1.5px solid rgba(207, 214, 196, 0.55)',
+                                boxShadow: 'inset 3px 4px 7px rgba(101, 113, 102, 0.15), inset -3px -3px 6px #FFFFFF',
+                                marginBottom: '14px',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: '5px',
+                                fontSize: '11.5px',
+                                fontWeight: 800,
+                                color: '#1E2B20'
+                            }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                                    <Users size={14} color="#166534" />
+                                    <span>कार्यकर्ता सीमा: <strong>अधिकतम 10 मुख्य कार्यकर्ता</strong></span>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '7px', color: '#166534' }}>
+                                    <span>🔑 अनुमत पद: <strong>केवल बूथ मैनेजर</strong></span>
+                                </div>
                             </div>
-                            <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 24px 0', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+
+                            {/* Minimalist Feature List */}
+                            <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 20px 0', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                                 {[
-                                    'बेसिक प्लान के सभी 6 फीचर्स शामिल',
-                                    'मतदाता सूची एक्सेल एक्सपोर्ट और प्रिंट (Excel Export & Print)',
-                                    'फाइल अपलोड व बल्क डेटा इम्पोर्ट सुविधा',
-                                    'सुपर एडमिन ईवीएम (EVM वोटिंग व वीवीपैट सिमुलेटर)',
-                                    'कैंपेन प्रोग्रेस एक्सेल व पीडीएफ एक्सपोर्ट व प्रिंट',
-                                    'एपिक (EPIC) नंबर के साथ पन्ना प्रमुख असाइनमेंट',
-                                    'सटीक जातिगत समीकरण व परिवार मैपिंग',
-                                    'लाइव सैटेलाइट पोलिंग स्टेशन मैप',
-                                    'पोल-डे लाइव टर्नआउट वॉर रूम',
-                                    'प्राथमिकता तकनीकी सपोर्ट (Priority VIP Support)'
-                                ].map((feature, idx) => (
+                                    'डिजिटल वोटर पर्ची (PDF व WhatsApp शेयरिंग)',
+                                    'मेरे मतदाता (सूची, त्वरित खोज व फिल्टर)',
+                                    'बूथ प्रबंधन व वोटर संख्या विश्लेषण',
+                                    'गांव व वार्ड वार मतदाता विश्लेषण',
+                                    'चुनाव आयोग (ECI) आवश्यक नियम व अपडेट्स'
+                                ].map((text, idx) => (
                                     <li key={idx} style={{
                                         display: 'flex',
-                                        alignItems: 'flex-start',
-                                        gap: '10px',
-                                        fontSize: '13px',
-                                        color: '#0F172A',
-                                        fontWeight: idx === 0 ? 800 : 600
+                                        alignItems: 'center',
+                                        gap: '8px',
+                                        fontSize: '12px',
+                                        color: '#2D372E',
+                                        fontWeight: 700
                                     }}>
                                         <div style={{
-                                            background: '#DC2626',
-                                            color: '#FFFFFF',
+                                            background: '#DCFCE7',
+                                            color: '#166534',
                                             borderRadius: '50%',
-                                            width: '18px',
-                                            height: '18px',
+                                            width: '16px',
+                                            height: '16px',
                                             display: 'flex',
                                             alignItems: 'center',
                                             justifyContent: 'center',
-                                            flexShrink: 0,
-                                            marginTop: '2px'
+                                            flexShrink: 0
                                         }}>
-                                            <Check size={12} strokeWidth={3} />
+                                            <Check size={10} strokeWidth={3} />
                                         </div>
-                                        <span>{feature}</span>
+                                        <span>{text}</span>
                                     </li>
                                 ))}
                             </ul>
                         </div>
 
+                        {/* Button (White Clay) */}
                         <a
-                            href={`https://wa.me/91${contactPhone}?text=${billingCycle === 'monthly' ? whatsappTextMonthlyPro : whatsappTextAnnualPro}`}
+                            href={getWhatsAppUrl('बेसिक प्लान')}
                             target="_blank"
                             rel="noopener noreferrer"
                             style={{
@@ -465,21 +290,330 @@ export default function DemoPricingModal({ isOpen, onClose }: DemoPricingModalPr
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 gap: '8px',
-                                background: 'linear-gradient(135deg, #DC2626 0%, #B91C1C 100%)',
-                                color: '#FFFFFF',
-                                border: 'none',
-                                padding: '13px 16px',
-                                borderRadius: '12px',
+                                background: 'linear-gradient(145deg, #FFFFFF 0%, #F7F5EE 100%)',
+                                color: '#2D372E',
+                                border: '1.5px solid rgba(207, 214, 196, 0.9)',
+                                borderBottom: '4.5px solid #BAC4B2',
+                                padding: '12px 18px',
+                                borderRadius: '18px',
                                 fontSize: '13px',
-                                fontWeight: 900,
+                                fontWeight: 950,
                                 textDecoration: 'none',
-                                boxShadow: '0 4px 14px rgba(220, 38, 38, 0.35)',
-                                transition: 'all 0.2s',
-                                textAlign: 'center'
+                                textAlign: 'center',
+                                boxShadow: '0 10px 20px -3px rgba(45, 55, 45, 0.16), inset 0 2px 2px #FFFFFF'
                             }}
                         >
-                            <MessageSquare size={16} />
-                            <span>प्रो प्लान चालू करवाएं (WhatsApp)</span>
+                            <MessageSquare size={15} color="#166534" />
+                            <span>{billingCycle === 'monthly' ? 'बेसिक प्लान चुनें' : 'ईयरली प्राइस के लिए संपर्क करें'}</span>
+                        </a>
+                    </div>
+
+                    {/* ======================================================== */}
+                    {/* PLAN 2: ELECTION PLAN (इलेक्शन प्लान - ⭐ सबसे लोकप्रिय) */}
+                    {/* ======================================================== */}
+                    <div style={{
+                        background: '#FFFFFF',
+                        borderRadius: '32px',
+                        padding: '28px 22px 24px',
+                        border: '2px solid rgba(243, 195, 178, 0.85)',
+                        boxShadow: '0 20px 40px -10px rgba(110, 45, 25, 0.18), inset 0 2px 2px #FFFFFF, inset 0 -3px 5px rgba(243, 195, 178, 0.35)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'space-between',
+                        position: 'relative'
+                    }}>
+                        <div>
+                            {/* Header Badge */}
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                                <span style={{
+                                    fontSize: '11.5px',
+                                    fontWeight: 950,
+                                    padding: '4px 12px',
+                                    borderRadius: '999px',
+                                    background: 'linear-gradient(145deg, #FDE8D3 0%, #F3C3B2 100%)',
+                                    color: '#5D2919',
+                                    border: '1.5px solid rgba(255, 255, 255, 0.85)',
+                                    borderBottom: '2.5px solid #D89885',
+                                    boxShadow: '0 4px 10px rgba(110, 45, 25, 0.18), inset 0 1px 1px #fff'
+                                }}>
+                                    ⭐ सबसे लोकप्रिय • इलेक्शन प्लान
+                                </span>
+                            </div>
+
+                            <h3 style={{ fontSize: '22px', fontWeight: 950, color: '#9A3412', margin: '0 0 5px 0', letterSpacing: '-0.3px' }}>
+                                🚩 इलेक्शन प्लान (Election)
+                            </h3>
+                            <p style={{ fontSize: '12.5px', color: '#657166', margin: '0 0 14px 0', lineHeight: 1.4, fontWeight: 600 }}>
+                                जनसंपर्क, पदयात्रा, टास्क व संपूर्ण प्रचार हिसाब
+                            </p>
+
+                            {/* Minimalist Price Display */}
+                            <div style={{ marginBottom: '14px', paddingBottom: '12px', borderBottom: '1.5px solid #FDF2E9' }}>
+                                {billingCycle === 'monthly' ? (
+                                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
+                                        <span style={{ fontSize: '17px', fontWeight: 800, color: '#94A3B8', textDecoration: 'line-through' }}>
+                                            ₹15,000
+                                        </span>
+                                        <span style={{ fontSize: '34px', fontWeight: 950, color: '#C2410C', letterSpacing: '-1px' }}>
+                                            ₹10,000
+                                        </span>
+                                        <span style={{ fontSize: '13px', color: '#657166', fontWeight: 800 }}>
+                                            / माह
+                                        </span>
+                                    </div>
+                                ) : (
+                                    <div>
+                                        <div style={{ fontSize: '24px', fontWeight: 950, color: '#C2410C', letterSpacing: '-0.3px' }}>
+                                            कस्टम कोटेशन
+                                        </div>
+                                        <div style={{ fontSize: '11.5px', color: '#657166', fontWeight: 700, marginTop: '2px' }}>
+                                            विधानसभा व चुनाव अवधि अनुसार विशेष दर
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Essential Inset Capsule */}
+                            <div style={{
+                                background: '#EDF0EC',
+                                borderRadius: '14px',
+                                padding: '9px 12px',
+                                border: '1.5px solid rgba(207, 214, 196, 0.55)',
+                                boxShadow: 'inset 3px 4px 7px rgba(101, 113, 102, 0.15), inset -3px -3px 6px #FFFFFF',
+                                marginBottom: '14px',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: '5px',
+                                fontSize: '11.5px',
+                                fontWeight: 800,
+                                color: '#1E2B20'
+                            }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                                    <Users size={14} color="#C2410C" />
+                                    <span>कार्यकर्ता सीमा: <strong>100 कार्यकर्ता</strong></span>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '7px', color: '#9A3412' }}>
+                                    <span>🔑 अनुमत पद: <strong>बूथ, इलेक्शन व ट्रांसपोर्ट मैनेजर</strong></span>
+                                </div>
+                            </div>
+
+                            {/* Minimalist Feature List */}
+                            <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 20px 0', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                {[
+                                    'बेसिक प्लान के सभी फीचर्स शामिल',
+                                    'जनसंपर्क व प्रचार यात्रा (पदयात्रा रूट ट्रैकिंग)',
+                                    'इवेंट्स, सभाएं व बैठकों का कैलेंडर',
+                                    'कार्य प्रबंधन (Tasks) व कार्यकर्ता निगरानी',
+                                    'चुनावी खर्च डायरी (ECI दैनिक हिसाब)',
+                                    'कैंपेन प्रोग्रेस रिपोर्ट (तैयारी पाई चार्ट)'
+                                ].map((text, idx) => (
+                                    <li key={idx} style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '8px',
+                                        fontSize: '12px',
+                                        color: '#2D372E',
+                                        fontWeight: 700
+                                    }}>
+                                        <div style={{
+                                            background: '#FFEDD5',
+                                            color: '#C2410C',
+                                            borderRadius: '50%',
+                                            width: '16px',
+                                            height: '16px',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            flexShrink: 0
+                                        }}>
+                                            <Check size={10} strokeWidth={3} />
+                                        </div>
+                                        <span>{text}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        {/* Button (Terracotta) */}
+                        <a
+                            href={getWhatsAppUrl('इलेक्शन प्लान')}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: '8px',
+                                background: 'linear-gradient(145deg, #FDE8D3 0%, #F3C3B2 100%)',
+                                color: '#5D2919',
+                                border: '1.5px solid rgba(255, 255, 255, 0.85)',
+                                borderBottom: '4.5px solid #D89885',
+                                padding: '12px 18px',
+                                borderRadius: '18px',
+                                fontSize: '13px',
+                                fontWeight: 950,
+                                textDecoration: 'none',
+                                textAlign: 'center',
+                                boxShadow: '0 12px 24px -3px rgba(110, 45, 25, 0.3), inset 0 2px 2px #FFFFFF'
+                            }}
+                        >
+                            <MessageSquare size={15} />
+                            <span>{billingCycle === 'monthly' ? 'इलेक्शन प्लान चुनें' : 'ईयरली प्राइस के लिए संपर्क करें'}</span>
+                        </a>
+                    </div>
+
+                    {/* ======================================================== */}
+                    {/* PLAN 3: PRO PLAN (इलेक्शन मैनेजमेंट प्रो) */}
+                    {/* ======================================================== */}
+                    <div style={{
+                        background: '#FFFFFF',
+                        borderRadius: '32px',
+                        padding: '28px 22px 24px',
+                        border: '2px solid rgba(168, 216, 226, 0.85)',
+                        boxShadow: '0 20px 40px -10px rgba(20, 75, 90, 0.18), inset 0 2px 2px #FFFFFF, inset 0 -3px 5px rgba(168, 216, 226, 0.35)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'space-between',
+                        position: 'relative'
+                    }}>
+                        <div>
+                            {/* Header Badge */}
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                                <span style={{
+                                    fontSize: '11.5px',
+                                    fontWeight: 950,
+                                    padding: '4px 12px',
+                                    borderRadius: '999px',
+                                    background: 'linear-gradient(145deg, #A8D8E2 0%, #76B4C4 100%)',
+                                    color: '#0E333C',
+                                    border: '1.5px solid rgba(255, 255, 255, 0.85)',
+                                    borderBottom: '2.5px solid #4D8F9E',
+                                    boxShadow: '0 4px 10px rgba(20, 75, 90, 0.18), inset 0 1px 1px #fff'
+                                }}>
+                                    👑 इलेक्शन मैनेजमेंट प्रो
+                                </span>
+                            </div>
+
+                            <h3 style={{ fontSize: '22px', fontWeight: 950, color: '#0E333C', margin: '0 0 5px 0', letterSpacing: '-0.3px' }}>
+                                ⚡ इलेक्शन मैनेजमेंट प्रो (Pro)
+                            </h3>
+                            <p style={{ fontSize: '12.5px', color: '#657166', margin: '0 0 14px 0', lineHeight: 1.4, fontWeight: 600 }}>
+                                मतदान दिवस लाइव वॉर रूम, फ्लीट व संपूर्ण कमान
+                            </p>
+
+                            {/* Minimalist Price Display */}
+                            <div style={{ marginBottom: '14px', paddingBottom: '12px', borderBottom: '1.5px solid #E0F2FE' }}>
+                                {billingCycle === 'monthly' ? (
+                                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
+                                        <span style={{ fontSize: '17px', fontWeight: 800, color: '#94A3B8', textDecoration: 'line-through' }}>
+                                            ₹22,000
+                                        </span>
+                                        <span style={{ fontSize: '34px', fontWeight: 950, color: '#0E333C', letterSpacing: '-1px' }}>
+                                            ₹15,000
+                                        </span>
+                                        <span style={{ fontSize: '13px', color: '#657166', fontWeight: 800 }}>
+                                            / माह
+                                        </span>
+                                    </div>
+                                ) : (
+                                    <div>
+                                        <div style={{ fontSize: '24px', fontWeight: 950, color: '#0E333C', letterSpacing: '-0.3px' }}>
+                                            कस्टम कोटेशन
+                                        </div>
+                                        <div style={{ fontSize: '11.5px', color: '#657166', fontWeight: 700, marginTop: '2px' }}>
+                                            विधानसभा व चुनाव अवधि अनुसार विशेष दर
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Essential Inset Capsule */}
+                            <div style={{
+                                background: '#EDF0EC',
+                                borderRadius: '14px',
+                                padding: '9px 12px',
+                                border: '1.5px solid rgba(207, 214, 196, 0.55)',
+                                boxShadow: 'inset 3px 4px 7px rgba(101, 113, 102, 0.15), inset -3px -3px 6px #FFFFFF',
+                                marginBottom: '14px',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: '5px',
+                                fontSize: '11.5px',
+                                fontWeight: 800,
+                                color: '#1E2B20'
+                            }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                                    <Users size={14} color="#0E333C" />
+                                    <span>कार्यकर्ता सीमा: <strong>असीमित (Unlimited)</strong></span>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '7px', color: '#0E333C' }}>
+                                    <span>🔑 अनुमत पद: <strong>सभी 7 पद (पन्ना प्रमुख, बूथ आदि)</strong></span>
+                                </div>
+                            </div>
+
+                            {/* Minimalist Feature List */}
+                            <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 20px 0', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                {[
+                                    'इलेक्शन प्लान के सभी फीचर्स शामिल',
+                                    'मतदान वॉर रूम - LIVE (लाइव टर्नआउट ट्रैकिंग)',
+                                    'ट्रांसपोर्ट फ्लीट व वाहन/ड्राइवर मैनेजमेंट',
+                                    'जनमत सर्वे (पब्लिक व कार्यकर्ता ओपिनियन पोल)',
+                                    'डिजिटल ईवीएम व वीवीपैट सिमुलेटर',
+                                    'मतदाता व बूथ सैटेलाइट मैप (GIS)',
+                                    '24/7 प्राथमिकता वीआईपी टेक्निकल सहायता'
+                                ].map((text, idx) => (
+                                    <li key={idx} style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '8px',
+                                        fontSize: '12px',
+                                        color: '#2D372E',
+                                        fontWeight: 700
+                                    }}>
+                                        <div style={{
+                                            background: '#E0F2FE',
+                                            color: '#0369A1',
+                                            borderRadius: '50%',
+                                            width: '16px',
+                                            height: '16px',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            flexShrink: 0
+                                        }}>
+                                            <Check size={10} strokeWidth={3} />
+                                        </div>
+                                        <span>{text}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        {/* Button (Ocean Teal) */}
+                        <a
+                            href={getWhatsAppUrl('इलेक्शन मैनेजमेंट प्रो')}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: '8px',
+                                background: 'linear-gradient(145deg, #A8D8E2 0%, #76B4C4 100%)',
+                                color: '#0E333C',
+                                border: '1.5px solid rgba(255, 255, 255, 0.8)',
+                                borderBottom: '4.5px solid #4D8F9E',
+                                padding: '12px 18px',
+                                borderRadius: '18px',
+                                fontSize: '13px',
+                                fontWeight: 950,
+                                textDecoration: 'none',
+                                textAlign: 'center',
+                                boxShadow: '0 12px 24px -3px rgba(20, 75, 90, 0.3), inset 0 2px 2px #FFFFFF'
+                            }}
+                        >
+                            <MessageSquare size={15} />
+                            <span>{billingCycle === 'monthly' ? 'प्रो प्लान चुनें' : 'ईयरली प्राइस के लिए संपर्क करें'}</span>
                         </a>
                     </div>
                 </div>
@@ -487,18 +621,20 @@ export default function DemoPricingModal({ isOpen, onClose }: DemoPricingModalPr
                 {/* Direct Contact Footer Notice */}
                 <div style={{
                     padding: '18px 28px 24px',
-                    background: '#F8FAFC',
-                    borderTop: '1px solid #E2E8F0',
+                    background: '#EDF0EC',
+                    borderTop: '1px solid rgba(207, 214, 196, 0.6)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     flexWrap: 'wrap',
-                    gap: '16px'
+                    gap: '16px',
+                    borderBottomLeftRadius: '30px',
+                    borderBottomRightRadius: '30px'
                 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <div style={{
-                            background: '#EFF6FF',
-                            color: '#2563EB',
+                            background: '#DAEBE3',
+                            color: '#166534',
                             borderRadius: '50%',
                             width: '36px',
                             height: '36px',
@@ -510,10 +646,10 @@ export default function DemoPricingModal({ isOpen, onClose }: DemoPricingModalPr
                             <Info size={18} />
                         </div>
                         <div>
-                            <div style={{ fontSize: '13px', fontWeight: 800, color: '#0F172A' }}>
+                            <div style={{ fontSize: '13px', fontWeight: 900, color: '#1E2B20' }}>
                                 किसी भी सवाल या डेमो कस्टमाइजेशन के लिए
                             </div>
-                            <div style={{ fontSize: '12px', color: '#64748B' }}>
+                            <div style={{ fontSize: '12px', color: '#657166', fontWeight: 600 }}>
                                 सीधे एडमिन से कॉल या व्हाट्सएप पर 24/7 संपर्क करें
                             </div>
                         </div>
@@ -527,21 +663,22 @@ export default function DemoPricingModal({ isOpen, onClose }: DemoPricingModalPr
                                 alignItems: 'center',
                                 gap: '6px',
                                 background: '#FFFFFF',
-                                color: '#0F172A',
-                                border: '1.5px solid #CBD5E1',
+                                color: '#1E2B20',
+                                border: '1.5px solid rgba(207, 214, 196, 0.8)',
+                                borderBottom: '3px solid #BAC4B2',
                                 padding: '9px 16px',
-                                borderRadius: '10px',
+                                borderRadius: '12px',
                                 fontSize: '12px',
                                 fontWeight: 800,
                                 textDecoration: 'none'
                             }}
                         >
-                            <Phone size={14} color="#2563EB" />
+                            <Phone size={14} color="#166534" />
                             <span>+91 {contactPhone}</span>
                         </a>
 
                         <a
-                            href={`https://wa.me/91${contactPhone}?text=${activeWhatsappText}`}
+                            href={`https://wa.me/91${contactPhone}?text=${encodeURIComponent('नमस्ते, मुझे VoterAction के प्लान व कस्टमाइजेशन के बारे में जानकारी चाहिए।')}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             style={{
@@ -551,11 +688,13 @@ export default function DemoPricingModal({ isOpen, onClose }: DemoPricingModalPr
                                 background: '#25D366',
                                 color: '#FFFFFF',
                                 border: 'none',
+                                borderBottom: '3px solid #1E9E4B',
                                 padding: '9px 16px',
-                                borderRadius: '10px',
+                                borderRadius: '12px',
                                 fontSize: '12px',
-                                fontWeight: 800,
-                                textDecoration: 'none'
+                                fontWeight: 900,
+                                textDecoration: 'none',
+                                boxShadow: '0 4px 12px rgba(37, 211, 102, 0.35)'
                             }}
                         >
                             <MessageSquare size={14} />

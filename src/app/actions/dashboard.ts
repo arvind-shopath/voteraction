@@ -1495,15 +1495,35 @@ export async function getWarRoomStats(assemblyId: number) {
             { name: 'asc' }
         ]
     });
+
     const partyStats = votedByParty.map((p: any) => {
         const party = parties.find((pt: any) => pt.id === p.votedPartyId);
         return {
             id: p.votedPartyId,
-            name: party?.name || 'अन्य',
-            color: party?.color || '#94A3B8',
+            name: party?.name || (p.votedPartyId === 20 ? 'पता नहीं' : 'अन्य'),
+            color: party?.color || (p.votedPartyId === 20 ? '#64748B' : '#94A3B8'),
             count: p._count.id
         };
-    }).sort((a: any, b: any) => b.count - a.count);
+    });
+
+    // Also include any voters who voted with no party specified under 'पता नहीं'
+    const totalCountedInParties = partyStats.reduce((sum: number, p: any) => sum + p.count, 0);
+    const unassignedCount = Math.max(0, votedCount - totalCountedInParties);
+    if (unassignedCount > 0) {
+        const unknownParty = partyStats.find((p: any) => p.name.includes('पता नहीं') || p.id === 20);
+        if (unknownParty) {
+            unknownParty.count += unassignedCount;
+        } else {
+            partyStats.push({
+                id: 20,
+                name: 'पता नहीं',
+                color: '#64748B',
+                count: unassignedCount
+            });
+        }
+    }
+
+    partyStats.sort((a: any, b: any) => b.count - a.count);
 
     // Latest active incidents
     const [incidents, resolvedIncidents] = await Promise.all([

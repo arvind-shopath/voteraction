@@ -77,14 +77,14 @@ export default function UsersPage() {
 
     async function fetchData() {
         try {
-            const [userData, assemblyData, campaignData, partyData] = await Promise.all([getUsers(), getAssemblies(), getCampaigns(), getParties()]);
-            if (userData) {
-                setUsers(userData);
-                try { localStorage.setItem('va_cached_admin_users', JSON.stringify(userData)); } catch {}
+            const [uRes, aRes, cRes, pRes] = await Promise.allSettled([getUsers(), getAssemblies(), getCampaigns(), getParties()]);
+            if (uRes.status === 'fulfilled' && uRes.value) {
+                setUsers(uRes.value);
+                try { localStorage.setItem('va_cached_admin_users', JSON.stringify(uRes.value)); } catch {}
             }
-            if (assemblyData) setAssemblies(assemblyData);
-            if (campaignData) setCampaigns(campaignData);
-            if (partyData) setParties(partyData);
+            if (aRes.status === 'fulfilled' && aRes.value) setAssemblies(aRes.value);
+            if (cRes.status === 'fulfilled' && cRes.value) setCampaigns(cRes.value);
+            if (pRes.status === 'fulfilled' && pRes.value) setParties(pRes.value || []);
         } catch (e) {
             console.error('Error fetching admin users:', e);
         } finally {

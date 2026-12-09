@@ -50,18 +50,18 @@ export default function CandidatesPage() {
     const fetchData = async () => {
         setLoading(true);
         try {
-            const [aData, uData, cData, pData] = await Promise.all([
+            const [aRes, uRes, cRes, pRes] = await Promise.allSettled([
                 getAssemblies(),
                 getUsers(),
                 getCampaigns(),
                 getParties()
             ]);
-            setAssemblies(aData);
-            setUsers(uData);
-            setCampaigns(cData);
-            setParties(pData || []);
+            if (aRes.status === 'fulfilled' && aRes.value) setAssemblies(aRes.value);
+            if (uRes.status === 'fulfilled' && uRes.value) setUsers(uRes.value);
+            if (cRes.status === 'fulfilled' && cRes.value) setCampaigns(cRes.value);
+            if (pRes.status === 'fulfilled' && pRes.value) setParties(pRes.value || []);
         } catch (e) {
-            console.error(e);
+            console.error('Error fetching candidate data:', e);
         } finally {
             setLoading(false);
         }

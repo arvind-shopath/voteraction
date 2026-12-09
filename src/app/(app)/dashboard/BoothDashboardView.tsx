@@ -8,6 +8,7 @@ import { getWorkerPointsSum } from '@/app/actions/worker';
 import { useSession } from '@/hooks/useSafeSession';
 import AppLoadingScreen from '@/components/AppLoadingScreen';
 import DigitalIdCard from '@/components/DigitalIdCard';
+import BoothTransportCard from '@/components/BoothTransportCard';
 
 function PointsKPICard({ workerId, isMobile }: { workerId: number; isMobile: boolean }) {
     const [points, setPoints] = useState<number | null>(null);
@@ -379,6 +380,13 @@ export default function BoothDashboardView({ userId, lang, assemblyId, isMobile,
                     {isEditing ? (lang === 'hi' ? 'कैंसिल' : 'Cancel') : t.edit}
                 </button>
             </div>
+
+            {/* ── 3.5 BOOTH TRANSPORT ALLOCATION CARD ── */}
+            <BoothTransportCard
+                assemblyId={assemblyId || safeData.assembly?.id}
+                boothNumber={booth.number}
+                isMobile={isMobile}
+            />
 
             {/* EDIT OVERLAY */}
             {isEditing && (

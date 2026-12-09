@@ -14,7 +14,8 @@ export async function POST(req: NextRequest) {
         const allowedFields = [
             'mobile', 'caste', 'subCaste', 'casteCategory', 'religion',
             'supportStatus', 'contactStatus', 'isHead', 'village', 'houseNumber',
-            'isPwD', 'isOutstation', 'isInfluencer', 'needsPickup', 'notes'
+            'isPwD', 'isOutstation', 'outstationCity', 'isInfluencer', 'influencerDesignation',
+            'needsPickup', 'isImportant', 'votedPartyId', 'votedSentiment', 'isVoted', 'notes'
         ];
 
         const updateData: any = {};

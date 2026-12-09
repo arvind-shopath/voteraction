@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="hi" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VoterAction - Live Campaign Deck</title>
+  <base href="/deck/">
+  <!-- Presentation Deck Styles (Fast CSS-only, no heavy JS mutation) -->
+  <link rel="stylesheet" href="/deck/output.css">
+  <link rel="stylesheet" href="/deck/assets/css/all.min.css">
+  <!-- Google Fonts for Hindi & English -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      height: 100%;
+      background-color: #030712;
+      color: #F3F4F6;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', 'Nirmala UI', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Living Background Ambient Glow Orbs */
+    .ambient-light-container {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.38;
+      pointer-events: none;
+    }
+    .orb-saffron {
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, rgba(255, 107, 0, 0.55) 0%, rgba(239, 68, 68, 0.2) 50%, transparent 70%);
+      top: -120px;
+      left: 10%;
+      animation: floatOrb1 16s ease-in-out infinite alternate;
+    }
+    .orb-green {
+      width: 560px;
+      height: 560px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.45) 0%, rgba(5, 150, 105, 0.15) 50%, transparent 70%);
+      bottom: -140px;
+      right: 5%;
+      animation: floatOrb2 20s ease-in-out infinite alternate;
+    }
+    .orb-blue {
+      width: 460px;
+      height: 460px;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.4) 0%, rgba(139, 92, 246, 0.15) 50%, transparent 70%);
+      top: 35%;
+      right: 20%;
+      animation: floatOrb3 18s ease-in-out infinite alternate;
+    }
+    @keyframes floatOrb1 {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(50px, 40px) scale(1.15); }
+      100% { transform: translate(-30px, 20px) scale(0.95); }
+    }
+    @keyframes floatOrb2 {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-45px, -35px) scale(1.1); }
+      100% { transform: translate(30px, -20px) scale(0.92); }
+    }
+    @keyframes floatOrb3 {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(40px, -40px) scale(1.2); }
+      100% { transform: translate(-40px, 30px) scale(0.88); }
+    }
+
+    /* Radar Ping for Live Status */
+    .pulse-radar-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #22C55E;
+      position: relative;
+      margin-right: 6px;
+    }
+    .pulse-radar-dot::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background-color: rgba(34, 197, 94, 0.6);
+      animation: radarPing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    @keyframes radarPing {
+      0% { transform: scale(0.8); opacity: 1; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+
+    /* Shimmering Badge Glow */
+    .shimmer-badge {
+      background: linear-gradient(90deg, rgba(255, 107, 0, 0.15), rgba(255, 153, 51, 0.3), rgba(255, 107, 0, 0.15));
+      background-size: 200% 100%;
+      animation: shimmerMove 3s infinite linear;
+    }
+    @keyframes shimmerMove {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Glass Card Styling with Hover Dynamics */
+    .glass-card {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+      position: relative;
+    }
+    .glass-card:hover {
+      border-color: rgba(255, 107, 0, 0.32);
+      box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.6), 0 0 20px -5px rgba(255, 107, 0, 0.22);
+      transform: translateY(-2px);
+    }
+
+    .glow-orange {
+      box-shadow: 0 0 45px -8px rgba(255, 107, 0, 0.35);
+    }
+    .glow-green {
+      box-shadow: 0 0 45px -8px rgba(16, 185, 129, 0.35);
+    }
+    .glow-blue {
+      box-shadow: 0 0 45px -8px rgba(37, 99, 235, 0.35);
+    }
+    .text-gradient-saffron {
+      background: linear-gradient(135deg, #FF9933 0%, #FF6B00 50%, #EF4444 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .text-gradient-green {
+      background: linear-gradient(135deg, #34D399 0%, #10B981 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .text-gradient-blue {
+      background: linear-gradient(135deg, #60A5FA 0%, #3B82F6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    /* High Performance 60FPS Snappy Slide Transition */
+    .slide {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px) scale(0.994);
+      transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1), transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+      width: 100%;
+      height: 100%;
+      will-change: transform, opacity;
+      position: relative;
+      z-index: 10;
+    }
+    .slide.active {
+      display: flex;
+      flex-direction: column;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      animation: slideInSnappy 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes slideInSnappy {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.994);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* ======================================================== */
+    /* 🌟 UNIVERSAL 3D CARD LIFT & GLOW ON HOVER */
+    /* ======================================================== */
+    /* Target all inner cards across all slides */
+    .slide .grid > div,
+    .slide div[class*="rounded-2xl"],
+    .slide div[class*="rounded-xl"] {
+      transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+                  box-shadow 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+                  border-color 0.25s ease,
+                  background-color 0.25s ease !important;
+      will-change: transform, box-shadow;
+      cursor: pointer;
+    }
+
+    .slide .grid > div:hover,
+    .slide div[class*="rounded-2xl"]:hover,
+    .slide div[class*="rounded-xl"]:hover {
+      transform: translateY(-8px) scale(1.02) !important;
+      box-shadow: 0 24px 38px -8px rgba(0, 0, 0, 0.8),
+                  0 0 28px -2px rgba(255, 107, 0, 0.4) !important;
+      border-color: rgba(255, 107, 0, 0.7) !important;
+      z-index: 30;
+    }
+
+    /* Prevent the outer slide glass container from lifting */
+    .slide > div:first-child,
+    .slide > div:first-child:hover {
+      transform: none !important;
+      box-shadow: none !important;
+      cursor: default;
+    }
+
+    /* Elegant, glowing progress bar animation styling */
+    .anim-progress-bar {
+      will-change: width;
+      position: relative;
+    }
+    .anim-progress-bar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 5px;
+      background: #FFFFFF;
+      opacity: 0.85;
+      border-radius: 9999px;
+      box-shadow: 0 0 8px #FFFFFF, 0 0 16px rgba(255, 255, 255, 0.85);
+    /* Polling Day Turnout Counter Boxes Sequential Glow */
+    .turnout-box {
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .turnout-box.turnout-active {
+      border-color: #FF6B00 !important;
+      box-shadow: 0 0 24px rgba(255, 107, 0, 0.6), inset 0 0 12px rgba(255, 107, 0, 0.15) !important;
+      transform: translateY(-5px) scale(1.04) !important;
+      z-index: 20;
+    }
+    .turnout-box.turnout-done {
+      border-color: rgba(16, 185, 129, 0.5) !important;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.2) !important;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B132B;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #374151;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-orange-500 selection:text-white overflow-y-auto relative">
+
+  <!-- Living Ambient Background Lights -->
+  <div class="ambient-light-container">
+    <div class="ambient-orb orb-saffron"></div>
+    <div class="ambient-orb orb-green"></div>
+    <div class="ambient-orb orb-blue"></div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="flex-shrink-0 z-50 glass-card border-b border-gray-800/80 px-6 py-3 flex items-center justify-between relative">
+    <div class="flex items-center gap-4">
+      <a href="/" class="flex items-center gap-3 hover:opacity-95 transition" title="मुख्य वेबसाइट पर जाएं">
+        <!-- Exact Official VoterAction Brand Logo in Crisp White Card -->
+        <div style="width: 40px; height: 40px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(194, 65, 12, 0.35); border: 1.5px solid rgba(194, 65, 12, 0.5); flex-shrink: 0;">
+          <img src="/brand-icon.png" alt="VoterAction" style="height: 26px; width: auto; object-fit: contain;" />
+        </div>
+        <div class="flex flex-col leading-none">
+          <span style="font-size: 23px; font-weight: 950; letter-spacing: -0.03em; color: #FFFFFF;">
+            Voter<span style="color: #EF4444; text-shadow: 0 0 14px rgba(239, 68, 68, 0.5);">Action</span>
+          </span>
+          <span style="font-size: 9.5px; font-weight: 800; letter-spacing: 1.5px; color: #10B981; text-transform: uppercase; margin-top: 4px;">
+            इलेक्शन कैंपेन ऑपरेटिंग सिस्टम
+          </span>
+        </div>
+      </a>
+      <a href="/" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-800/80 hover:bg-gray-700 text-gray-300 text-xs font-bold border border-gray-700 transition">
+        <i class="fa-solid fa-house text-orange-400"></i> होम
+      </a>
+      <a href="/demo" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 text-orange-400 text-xs font-bold border border-orange-500/30 transition">
+        <i class="fa-solid fa-play text-orange-400"></i> लाइव डेमो
+      </a>
+    </div>
+
+    <!-- Slide Indicators & Controls -->
+    <div class="flex items-center gap-4">
+      <div class="hidden md:flex items-center gap-1.5 bg-gray-900/80 p-1.5 rounded-xl border border-gray-800">
+        <button onclick="goToSlide(0)" class="nav-dot px-3 py-1 rounded-lg text-xs font-bold transition-all text-orange-400 bg-orange-500/10">1</button>
+        <button onclick="goToSlide(1)" class="nav-dot px-3 py-1 rounded-lg text-xs font-bold transition-all text-gray-400 hover:text-white">2</button>
+        <button onclick="goToSlide(2)" class="nav-dot px-3 py-1 rounded-lg text-xs font-bold transition-all text-gray-400 hover:text-white">3</button>
+        <button onclick="goToSlide(3)" class="nav-dot px-3 py-1 rounded-lg text-xs font-bold transition-all text-gray-400 hover:text-white">4</button>
+        <button onclick="goToSlide(4)" class="nav-dot px-3 py-1 rounded-lg text-xs font-bold transition-all text-gray-400 hover:text-white">5</button>
+        <button onclick="goToSlide(5)" class="nav-dot px-3 py-1 rounded-lg text-xs font-bold transition-all text-gray-400 hover:text-white">6</button>
+        <button onclick="goToSlide(6)" class="nav-dot px-3 py-1 rounded-lg text-xs font-bold transition-all text-gray-400 hover:text-white">7</button>
+        <button onclick="goToSlide(7)" class="nav-dot px-3 py-1 rounded-lg text-xs font-bold transition-all text-gray-400 hover:text-white">8</button>
+        <button onclick="goToSlide(8)" class="nav-dot px-3 py-1 rounded-lg text-xs font-bold transition-all text-gray-400 hover:text-white">9</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="prevBtn" onclick="prevSlide()" class="w-9 h-9 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 flex items-center justify-center border border-gray-700 transition">
+          <i class="fa-solid fa-chevron-left text-sm"></i>
+        </button>
+        <span id="slideCounter" class="text-xs font-bold px-2.5 text-gray-300 min-w-[50px] text-center">1 / 9</span>
+        <button id="nextBtn" onclick="nextSlide()" class="w-9 h-9 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white flex items-center justify-center shadow-lg shadow-orange-500/25 transition">
+          <i class="fa-solid fa-chevron-right text-sm"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Animated Progress Indicator Bar -->
+  <div style="width: 100%; height: 3px; background: rgba(31, 41, 55, 0.8); position: relative; overflow: hidden; z-index: 50;">
+    <div id="deckProgressBar" style="height: 100%; width: 12.5%; background: linear-gradient(90deg, #FF6B00, #EF4444, #10B981); transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 0 12px rgba(255, 107, 0, 0.8);"></div>
+  </div>
+
+  <!-- Main Slide Container: Fills full available height -->
+  <main class="flex-1 w-full max-w-7xl mx-auto p-3 sm:p-5 flex items-stretch">
+
+    <!-- SLIDE 1: परिचय व विजन (EQUAL DISTRIBUTED SPACING) -->
+    <section id="slide-0" class="slide active w-full h-full">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 md:p-10 border border-gray-800 glow-orange relative overflow-hidden flex-1 flex flex-col justify-between">
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-green-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <!-- TOP: Badge + Headline -->
+        <div>
+          <div class="flex items-center justify-between mb-3 sm:mb-4">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-500/10 border border-orange-500/30 text-orange-400 text-xs font-bold tracking-wide uppercase">
+              <i class="fa-solid fa-shield-halved"></i> स्लाइड 1: परिचय व विजन (Introduction & Overview)
+            </div>
+            <span class="text-xs font-semibold text-gray-400 bg-gray-800/60 px-3.5 py-1.5 rounded-full border border-gray-700">Digital Campaign Arsenal</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-[38px] font-black tracking-tight text-white my-3 sm:my-4 flex flex-col gap-2.5 sm:gap-3 leading-normal">
+            <span>वोटरएक्शन (<span class="text-gradient-saffron">VoterAction</span>):</span>
+            <span class="text-xl sm:text-2xl md:text-3xl lg:text-[35px] text-gray-100">डेटा-ड्रिवेन, आधुनिक चुनावी प्रबंधन का संपूर्ण डिजिटल साथी</span>
+          </h2>
+        </div>
+
+        <!-- SECTION 1 (MIDDLE): BRAND EQUATION SPOTLIGHT (Equally Spaced) -->
+        <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-gray-900/90 via-slate-900/95 to-gray-900/90 border-2 border-orange-500/40 shadow-xl shadow-orange-950/40 relative overflow-hidden my-auto">
+          <div class="absolute top-0 left-0 w-2.5 h-full bg-gradient-to-b from-orange-500 via-amber-400 to-green-500"></div>
+          
+          <div class="text-xs sm:text-sm font-bold text-orange-400 tracking-wider uppercase mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-lightbulb text-amber-400 animate-pulse"></i> नाम का अर्थ और कोर फिलॉसफी
+          </div>
+          
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-4 sm:gap-6 my-3">
+            <div class="px-6 py-3.5 rounded-2xl bg-blue-500/15 border border-blue-500/30 text-blue-300 font-black text-2xl sm:text-3xl tracking-tight flex items-center gap-3">
+              <i class="fa-solid fa-users text-blue-400 text-2xl"></i> वोटर
+            </div>
+            
+            <div class="text-3xl sm:text-4xl font-black text-amber-400 px-1">+</div>
+            
+            <div class="px-6 py-3.5 rounded-2xl bg-purple-500/15 border border-purple-500/30 text-purple-300 font-black text-2xl sm:text-3xl tracking-tight flex items-center gap-3">
+              <i class="fa-solid fa-comments text-purple-400 text-2xl"></i> इंट्रैक्शन
+            </div>
+            
+            <div class="text-3xl sm:text-4xl font-black text-green-400 px-1">=</div>
+            
+            <div class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 via-amber-500 to-green-600 text-white font-black text-2xl sm:text-3xl tracking-tight shadow-lg shadow-orange-500/30 flex items-center gap-3">
+              <i class="fa-solid fa-bolt text-yellow-200"></i> वोटरएक्शन
+            </div>
+          </div>
+          
+          <p class="text-sm sm:text-base text-gray-300 mt-4 font-semibold flex items-center gap-2.5">
+            <i class="fa-solid fa-circle-check text-green-400 text-lg"></i> जनता से सीधा संवाद, अचूक रणनीति और निर्णायक चुनावी बढ़त।
+          </p>
+        </div>
+
+        <!-- SECTION 2 (BOTTOM): 3 Action Pillars -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+          <div class="p-5 sm:p-6 rounded-2xl bg-gray-900/60 border border-gray-800 hover:border-orange-500/30 transition group flex flex-col justify-between">
+            <div>
+              <div class="w-13 h-13 rounded-xl bg-orange-500/10 text-orange-400 flex items-center justify-center text-2xl mb-3.5 group-hover:scale-110 transition">
+                <i class="fa-solid fa-network-wired"></i>
+              </div>
+              <h3 class="text-lg sm:text-xl font-bold text-white mb-2">एकीकृत कमांड सेंटर</h3>
+              <p class="text-sm text-gray-400 leading-relaxed">
+                पूरी विधानसभा के <span class="text-orange-400 font-semibold">3 लाख+ मतदाताओं</span> का रियल-टाइम प्रबंधन और लाइव मॉनिटरिंग।
+              </p>
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-6 rounded-2xl bg-gray-900/60 border border-gray-800 hover:border-blue-500/30 transition group flex flex-col justify-between">
+            <div>
+              <div class="w-13 h-13 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center text-2xl mb-3.5 group-hover:scale-110 transition">
+                <i class="fa-solid fa-user-shield"></i>
+              </div>
+              <h3 class="text-lg sm:text-xl font-bold text-white mb-2">लेयर्ड एक्सेस कंट्रोल</h3>
+              <p class="text-sm text-gray-400 leading-relaxed">
+                प्रत्याशी, चुनाव संचालक, बूथ अध्यक्ष और पन्ना-प्रमुख/कार्यकर्ता के लिए अलग-अलग सुरक्षित राइट्स।
+              </p>
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-6 rounded-2xl bg-gray-900/60 border border-gray-800 hover:border-green-500/30 transition group flex flex-col justify-between">
+            <div>
+              <div class="w-13 h-13 rounded-xl bg-green-500/10 text-green-400 flex items-center justify-center text-2xl mb-3.5 group-hover:scale-110 transition">
+                <i class="fa-solid fa-arrows-spin"></i>
+              </div>
+              <h3 class="text-lg sm:text-xl font-bold text-white mb-2">360° डिजिटल चक्रव्यूह</h3>
+              <p class="text-sm text-gray-400 leading-relaxed">
+                पहले दिन के प्रचार अभियान से लेकर मतदान के आखिरी मिनट तक की सम्पूर्ण और अचूक व्यवस्था।
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: ऑफलाइन मोड तकनीक -->
+    <section id="slide-1" class="slide w-full h-full">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 md:p-10 border border-gray-800 glow-green relative overflow-hidden flex-1 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/10 border border-green-500/30 text-green-400 text-xs font-bold tracking-wide uppercase">
+              <i class="fa-solid fa-wifi-slash"></i> स्लाइड 2: गेम-चेंजर तकनीक (Offline-First Engine)
+            </div>
+            <span class="text-xs font-semibold text-gray-400 bg-gray-800/60 px-3 py-1 rounded-full border border-gray-700">Zero Network Dependency</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight text-white mb-5 leading-tight">
+            बिना नेटवर्क के भी <span class="text-gradient-green">100% एक्टिव</span>: स्मार्ट ऑटो-सिंकिंग और ऑफलाइन इंजन
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch flex-1 my-auto">
+          <div class="lg:col-span-7 flex flex-col justify-between gap-4">
+            <div class="p-5 sm:p-6 rounded-2xl bg-gray-900/80 border border-gray-800 hover:border-green-500/40 transition flex items-center gap-5 flex-1">
+              <div class="w-14 h-14 rounded-2xl bg-green-500/10 text-green-400 flex-shrink-0 flex items-center justify-center text-2xl">
+                <i class="fa-solid fa-signal-slash"></i>
+              </div>
+              <div>
+                <h4 class="text-lg font-bold text-white mb-1.5">ग्रामीण व रिमोट इलाकों में पूर्णतः सक्रिय</h4>
+                <p class="text-sm sm:text-base text-gray-300 leading-relaxed">
+                  खेतों, अंदरूनी गांवों या जीरो-नेटवर्क ज़ोन में भी ऐप बिना रुके और बिना हैंग हुए तेज़ी से काम करता है।
+                </p>
+              </div>
+            </div>
+
+            <div class="p-5 sm:p-6 rounded-2xl bg-gray-900/80 border border-gray-800 hover:border-blue-500/40 transition flex items-center gap-5 flex-1">
+              <div class="w-14 h-14 rounded-2xl bg-blue-500/10 text-blue-400 flex-shrink-0 flex items-center justify-center text-2xl">
+                <i class="fa-solid fa-pen-to-square"></i>
+              </div>
+              <div>
+                <h4 class="text-lg font-bold text-white mb-1.5">ऑफलाइन डेटा एंट्री व स्टेटस अपडेट</h4>
+                <p class="text-sm sm:text-base text-gray-300 leading-relaxed">
+                  मतदाता सूची देखना, नया परिवार जोड़ना और समर्थक/विरोधी/न्यूट्रल स्टेटस बदलना 100% ऑफलाइन संभव।
+                </p>
+              </div>
+            </div>
+
+            <div class="p-5 sm:p-6 rounded-2xl bg-gray-900/80 border border-gray-800 hover:border-amber-500/40 transition flex items-center gap-5 flex-1">
+              <div class="w-14 h-14 rounded-2xl bg-amber-500/10 text-amber-400 flex-shrink-0 flex items-center justify-center text-2xl">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+              </div>
+              <div>
+                <h4 class="text-lg font-bold text-white mb-1.5">स्मार्ट ऑटो-सिंकिंग (Seamless Cloud Sync)</h4>
+                <p class="text-sm sm:text-base text-gray-300 leading-relaxed">
+                  जैसे ही कार्यकर्ता नेटवर्क क्षेत्र में आता है, सारा रिकॉर्ड बिना किसी बटन दबाए बैकग्राउंड में क्लाउड पर सिंक हो जाता है।
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col justify-between">
+            <div class="rounded-3xl p-6 sm:p-7 bg-gradient-to-b from-gray-900 to-slate-950 border-2 border-green-500/30 shadow-2xl relative h-full flex flex-col justify-between">
+              <div class="flex items-center justify-between pb-4 border-b border-gray-800 mb-4 text-xs sm:text-sm">
+                <div class="flex items-center gap-2">
+                  <span class="inline-flex items-center gap-1.5 text-red-400 font-bold bg-red-500/10 px-2.5 py-1 rounded-lg">
+                    <i class="fa-solid fa-plane"></i> Offline
+                  </span>
+                  <span class="text-gray-300 font-medium">Local DB: 3,12,450 Voters</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20">
+                  <i class="fa-solid fa-shield-halved"></i> 100% सुरक्षित डेटा
+                </div>
+              </div>
+
+              <div class="space-y-4 flex-1 flex flex-col justify-around py-2">
+                <div class="p-4 rounded-2xl bg-gray-800/80 border border-gray-700/60 flex items-center justify-between">
+                  <div class="flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-green-500/20 text-green-400 flex items-center justify-center font-bold text-base">🟢</div>
+                    <div>
+                      <div class="text-base font-bold text-white">रमेश कुमार वर्मा</div>
+                      <div class="text-xs sm:text-sm text-gray-400">बूथ #142 | EPIC: UP/65/1209</div>
+                    </div>
+                  </div>
+                  <span class="text-xs sm:text-sm font-bold text-green-400 bg-green-500/10 px-3 py-1.5 rounded-full border border-green-500/20">
+                    पक्का समर्थक
+                  </span>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 border border-amber-500/30">
+                  <div class="flex items-center justify-between text-xs sm:text-sm mb-2.5">
+                    <span class="font-bold text-amber-400 flex items-center gap-2">
+                      <i class="fa-solid fa-rotate fa-spin text-amber-400"></i> बैकग्राउंड ऑटो-सिंक इंजन
+                    </span>
+                    <span class="text-xs sm:text-sm font-mono text-gray-300 font-semibold">42 Records Queued</span>
+                  </div>
+                  <div class="w-full bg-gray-700 h-3 rounded-full overflow-hidden">
+                    <div class="anim-progress-bar bg-gradient-to-r from-amber-400 to-green-400 h-full rounded-full" data-target="75%" data-delay="450" style="width: 0%;"></div>
+                  </div>
+                  <p class="text-xs text-gray-400 mt-2.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-check-double text-green-400"></i> नेटवर्क मिलते ही 0.4 सेकंड में सिंक पूरा
+                  </p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 pt-1 text-center text-xs">
+                  <div class="p-3.5 rounded-xl bg-gray-800/50 border border-gray-700">
+                    <div class="text-green-400 font-extrabold text-base">0% Data Loss</div>
+                    <div class="text-gray-400 text-xs mt-0.5">गारंटीड लोकल स्टोरेज</div>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-gray-800/50 border border-gray-700">
+                    <div class="text-blue-400 font-extrabold text-base">Instant Search</div>
+                    <div class="text-gray-400 text-xs mt-0.5">बिना इंटरनेट 1-सेकंड सर्च</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: मतदाता कोर इंजन व बहुस्तरीय फ़िल्टर (EQUAL DISTRIBUTED SPACING) -->
+    <section id="slide-2" class="slide w-full h-full">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 md:p-10 border border-gray-800 glow-blue relative overflow-hidden flex-1 flex flex-col justify-between">
+        
+        <!-- TOP: Badge + Headline -->
+        <div>
+          <div class="flex items-center justify-between mb-3 sm:mb-4">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-bold tracking-wide uppercase">
+              <i class="fa-solid fa-database"></i> स्लाइड 3: कोर इंजन व फ़िल्टर (/voters, /households, /map)
+            </div>
+            <span class="text-xs font-semibold text-gray-400 bg-gray-800/60 px-3.5 py-1.5 rounded-full border border-gray-700">3 Lakh+ Master DB</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-[40px] font-black tracking-tight text-white leading-tight">
+            3 लाख+ वोटरों का <span class="text-gradient-blue">मास्टर डेटाबेस</span>, डीप फ़िल्टरिंग व GIS परिवार नक्शा
+          </h2>
+        </div>
+
+        <!-- SECTION 1 (MIDDLE): Search Box + 6 Filter Grid (Equally Spaced) -->
+        <div class="my-auto space-y-4 sm:space-y-5">
+          <div class="p-4 sm:p-5 rounded-2xl bg-gray-900/90 border border-blue-500/30 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+            <div class="flex items-center gap-3.5 flex-1 min-w-[260px]">
+              <i class="fa-solid fa-magnifying-glass text-blue-400 text-xl ml-2"></i>
+              <span class="text-gray-300 text-sm sm:text-base">खोजें: नाम, पिता का नाम, वोटर ID (EPIC), मकान नं. या मोहल्ला...</span>
+            </div>
+            <span class="text-xs sm:text-sm bg-blue-500/20 text-blue-300 font-bold px-3.5 py-2 rounded-xl border border-blue-500/30">
+              <i class="fa-solid fa-bolt text-yellow-400"></i> रिजल्ट: 0.05 सेकंड
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+            <div class="p-4 sm:p-5 rounded-2xl bg-gray-900/60 border border-gray-800 text-center hover:border-blue-500/40 transition">
+              <i class="fa-solid fa-person-shelter text-blue-400 text-2xl mb-2"></i>
+              <div class="text-sm font-bold text-white">बूथ फ़िल्टर</div>
+              <div class="text-xs text-gray-400 mt-1">बूथ-वार पृथक सूची</div>
+            </div>
+            <div class="p-4 sm:p-5 rounded-2xl bg-gray-900/60 border border-gray-800 text-center hover:border-purple-500/40 transition">
+              <i class="fa-solid fa-users-rectangle text-purple-400 text-2xl mb-2"></i>
+              <div class="text-sm font-bold text-white">जातिगत फ़िल्टर</div>
+              <div class="text-xs text-gray-400 mt-1">Caste Breakdown</div>
+            </div>
+            <div class="p-4 sm:p-5 rounded-2xl bg-gray-900/60 border border-gray-800 text-center hover:border-amber-500/40 transition">
+              <i class="fa-solid fa-cake-candles text-amber-400 text-2xl mb-2"></i>
+              <div class="text-sm font-bold text-white">आयु-वर्ग फ़िल्टर</div>
+              <div class="text-xs text-gray-400 mt-1">18-25 युवा से वरिष्ठ</div>
+            </div>
+            <div class="p-4 sm:p-5 rounded-2xl bg-gray-900/60 border border-gray-800 text-center hover:border-pink-500/40 transition">
+              <i class="fa-solid fa-venus-mars text-pink-400 text-2xl mb-2"></i>
+              <div class="text-sm font-bold text-white">लिंग फ़िल्टर</div>
+              <div class="text-xs text-gray-400 mt-1">महिला / पुरुष सूची</div>
+            </div>
+            <div class="p-4 sm:p-5 rounded-2xl bg-gray-900/60 border border-gray-800 text-center hover:border-green-500/40 transition">
+              <i class="fa-solid fa-heart-circle-check text-green-400 text-2xl mb-2"></i>
+              <div class="text-sm font-bold text-white">सपोर्ट स्टेटस</div>
+              <div class="text-xs text-gray-400 mt-1">समर्थक/विरोधी/न्यूट्रल</div>
+            </div>
+            <div class="p-4 sm:p-5 rounded-2xl bg-gray-900/60 border border-orange-500/40 text-center hover:border-orange-500/40 transition">
+              <i class="fa-solid fa-crown text-orange-400 text-2xl mb-2"></i>
+              <div class="text-sm font-bold text-white">मुखिया फ़िल्टर</div>
+              <div class="text-xs text-gray-400 mt-1">Family Decision Maker</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2 (BOTTOM): 2 Action Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+          <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-gray-900 to-slate-900 border border-green-500/30 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-green-500/20 text-green-400 flex items-center justify-center text-2xl">
+                <i class="fa-brands fa-whatsapp"></i>
+              </div>
+              <div>
+                <h4 class="text-base sm:text-lg font-bold text-white mb-1">1-क्लिक डिजिटल वोटर पर्ची</h4>
+                <p class="text-xs sm:text-sm text-gray-300">फोटो, भाग संख्या, क्रम संख्या व चिन्ह सीधे WhatsApp पर शेयर करें।</p>
+              </div>
+            </div>
+            <span class="text-xs font-bold bg-green-500/10 text-green-400 px-3.5 py-1.5 rounded-lg border border-green-500/20">Direct Share</span>
+          </div>
+
+          <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-gray-900 to-slate-900 border border-blue-500/30 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-2xl">
+                <i class="fa-solid fa-map-location-dot"></i>
+              </div>
+              <div>
+                <h4 class="text-base sm:text-lg font-bold text-white mb-1">GIS परिवार नक्शा (Map Pins)</h4>
+                <p class="text-xs sm:text-sm text-gray-300">घरों पर 🟢 हरा (समर्थक), 🔴 लाल (विरोधी), 🔵 नीला (न्यूट्रल) पिन।</p>
+              </div>
+            </div>
+            <span class="text-xs font-bold bg-blue-500/10 text-blue-400 px-3.5 py-1.5 rounded-lg border border-blue-500/20">Live Heatmap</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: बूथ प्रबंधन (EQUAL DISTRIBUTED SPACING) -->
+    <section id="slide-3" class="slide w-full h-full">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 md:p-10 border border-gray-800 glow-orange relative overflow-hidden flex-1 flex flex-col justify-between">
+        
+        <!-- TOP: Badge + Single line headline -->
+        <div>
+          <div class="flex items-center justify-between mb-3 sm:mb-4">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-500/10 border border-orange-500/30 text-orange-400 text-xs font-bold tracking-wide uppercase">
+              <i class="fa-solid fa-chart-column"></i> स्लाइड 4: बूथ प्रबंधन (/booths, /workers)
+            </div>
+            <span class="text-xs font-semibold text-gray-400 bg-gray-800/60 px-3.5 py-1.5 rounded-full border border-gray-700">Historical Intelligence</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-[40px] font-black tracking-tight text-white leading-tight">
+            पिछले चुनावों का <span class="text-gradient-saffron">बूथ-वार इतिहास</span> व वालंटियर नेटवर्क
+          </h2>
+        </div>
+
+        <!-- SECTION 1: 3-Box Smart Classification Card (Equally Spaced) -->
+        <div class="p-6 sm:p-7 rounded-3xl bg-gray-900/90 border border-gray-800 shadow-xl my-auto">
+          <div class="text-xs sm:text-sm font-bold text-gray-400 uppercase tracking-wider mb-4 flex items-center justify-between">
+            <span><i class="fa-solid fa-layer-group text-orange-400"></i> स्मार्ट बूथ वर्गीकरण (वर्तमान व ऐतिहासिक ट्रेंड)</span>
+            <span class="text-orange-400 font-semibold">कुल बूथ: 340</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+            <div class="p-5 sm:p-6 rounded-2xl bg-green-500/10 border border-green-500/30 flex flex-col justify-between">
+              <div class="flex justify-between items-center mb-2">
+                <span class="font-bold text-green-400 text-base">मजबूत बूथ (Strong)</span>
+                <span class="text-xs font-bold bg-green-500/20 text-green-300 px-2.5 py-1 rounded-lg">50%+ वोट शेयर</span>
+              </div>
+              <div class="text-3xl font-black text-white my-2">165 बूथ</div>
+              <div class="w-full bg-gray-800 h-2.5 rounded-full overflow-hidden">
+                <div class="anim-progress-bar bg-green-500 h-full rounded-full" data-target="52%" data-delay="400" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="p-5 sm:p-6 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col justify-between">
+              <div class="flex justify-between items-center mb-2">
+                <span class="font-bold text-amber-400 text-base">मध्यम बूथ (Medium)</span>
+                <span class="text-xs font-bold bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-lg">30% - 50% वोट</span>
+              </div>
+              <div class="text-3xl font-black text-white my-2">115 बूथ</div>
+              <div class="w-full bg-gray-800 h-2.5 rounded-full overflow-hidden">
+                <div class="anim-progress-bar bg-amber-500 h-full rounded-full" data-target="34%" data-delay="1300" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="p-5 sm:p-6 rounded-2xl bg-red-500/10 border border-red-500/30 flex flex-col justify-between">
+              <div class="flex justify-between items-center mb-2">
+                <span class="font-bold text-red-400 text-base">कमजोर बूथ (Weak)</span>
+                <span class="text-xs font-bold bg-red-500/20 text-red-300 px-2.5 py-1 rounded-lg">&lt; 30% वोट</span>
+              </div>
+              <div class="text-3xl font-black text-white my-2">60 बूथ (फोकस)</div>
+              <div class="w-full bg-gray-800 h-2.5 rounded-full overflow-hidden">
+                <div class="anim-progress-bar bg-red-500 h-full rounded-full" data-target="14%" data-delay="2200" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: Bottom Two Action Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+          <div class="p-5 sm:p-6 rounded-2xl bg-gray-900/60 border border-gray-800 hover:border-purple-500/30 transition flex items-start gap-5">
+            <div class="w-14 h-14 rounded-2xl bg-purple-500/10 text-purple-400 flex-shrink-0 flex items-center justify-center text-2xl">
+              <i class="fa-solid fa-headset"></i>
+            </div>
+            <div>
+              <h4 class="text-base sm:text-lg font-bold text-white mb-1.5">बूथ इनचार्ज से सीधा अपडेट</h4>
+              <p class="text-sm text-gray-300 leading-relaxed">
+                हर बूथ पर इनचार्ज नियुक्त कीजिए और सीधे बात कीजिए, उसके अपडेट सीधे आपकी एप्प में LIVE.
+              </p>
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-6 rounded-2xl bg-gray-900/60 border border-gray-800 hover:border-cyan-500/30 transition flex items-start gap-5">
+            <div class="w-14 h-14 rounded-2xl bg-cyan-500/10 text-cyan-400 flex-shrink-0 flex items-center justify-center text-2xl">
+              <i class="fa-solid fa-list-check"></i>
+            </div>
+            <div>
+              <h4 class="text-base sm:text-lg font-bold text-white mb-1.5">पन्ना आवंटन व प्रोग्रेस ट्रैकर</h4>
+              <p class="text-sm text-gray-300 leading-relaxed">
+                30-50 मतदाताओं की सूची सीधे कार्यकर्ता को सौंपना और उनके जनसंपर्क का लाइव प्रोग्रेस मीटर।
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: कार्य प्रबंधन -->
+    <section id="slide-4" class="slide w-full h-full">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 md:p-10 border border-gray-800 glow-blue relative overflow-hidden flex-1 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-bold tracking-wide uppercase">
+              <i class="fa-solid fa-bullhorn"></i> स्लाइड 5: कार्य प्रबंधन व जनशिकायतें (/tasks, /issues)
+            </div>
+            <span class="text-xs font-semibold text-gray-400 bg-gray-800/60 px-3 py-1 rounded-full border border-gray-700">Ground Action Engine</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight text-white mb-5 leading-tight">
+            टास्क असाइनमेंट, <span class="text-gradient-blue">सोशल मीडिया इंजन</span> व बूथ-वाइज समस्या समाधान
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 flex-1 items-stretch my-auto py-2">
+          <div class="p-6 rounded-2xl bg-gray-900/80 border border-gray-800 hover:border-cyan-500/40 transition flex flex-col justify-center">
+            <div class="flex items-center gap-3.5 mb-3.5">
+              <div class="w-12 h-12 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-xl font-bold">
+                <i class="fa-solid fa-calendar-check"></i>
+              </div>
+              <h3 class="text-lg sm:text-xl font-bold text-white">चुनावी टास्क मैनेजमेंट</h3>
+            </div>
+            <p class="text-sm sm:text-base text-gray-300 leading-relaxed">
+              घर-घर पर्ची वितरण, झंडा-बैनर लगाना और रैली मोबिलाइजेशन के लिए डेडलाइन-आधारित ऑटोमैटिक टास्क असाइनमेंट।
+            </p>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-gray-900/80 border border-gray-800 hover:border-purple-500/40 transition flex flex-col justify-center">
+            <div class="flex items-center gap-3.5 mb-3.5">
+              <div class="w-12 h-12 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-xl font-bold">
+                <i class="fa-solid fa-share-nodes"></i>
+              </div>
+              <h3 class="text-lg sm:text-xl font-bold text-white">सोशल मीडिया टास्क इंजन</h3>
+            </div>
+            <p class="text-sm sm:text-base text-gray-300 leading-relaxed">
+              Facebook/X/Instagram पोस्ट को लाइक, कमेंट और शेयर करने पर कार्यकर्ताओं को रिवॉर्ड पॉइंट्स और डिजिटल रैंक।
+            </p>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-gray-900/80 border border-gray-800 hover:border-red-500/40 transition flex flex-col justify-center">
+            <div class="flex items-center gap-3.5 mb-3.5">
+              <div class="w-12 h-12 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center text-xl font-bold">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+              </div>
+              <h3 class="text-lg sm:text-xl font-bold text-white">स्थानीय समस्या पंजीकरण (/issues)</h3>
+            </div>
+            <p class="text-sm sm:text-base text-gray-300 leading-relaxed">
+              सड़क, पानी, बिजली ट्रांसफार्मर आदि की समस्याएं जीपीएस लोकेशन व फोटो सहित सीधे बूथ-वाइज दर्ज होती हैं।
+            </p>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-gradient-to-br from-amber-950/40 to-gray-900 border border-amber-500/40 flex flex-col justify-center">
+            <div class="flex items-center gap-3.5 mb-3.5">
+              <div class="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl font-bold">
+                <i class="fa-solid fa-microphone-lines"></i>
+              </div>
+              <h3 class="text-lg sm:text-xl font-bold text-amber-300">चुनावी लाभ: सटीक भाषण सामग्री</h3>
+            </div>
+            <p class="text-sm sm:text-base text-gray-200 leading-relaxed">
+              प्रत्याशी के पास हर गांव और मोहल्ले के सटीक स्थानीय मुद्दे उनके भाषणों और नुक्कड़ बैठकों के लिए हमेशा तैयार रहते हैं।
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: प्रचार अभियान (EQUAL DISTRIBUTED SPACING) -->
+    <section id="slide-5" class="slide w-full h-full">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 md:p-10 border border-gray-800 glow-orange relative overflow-hidden flex-1 flex flex-col justify-between">
+        
+        <!-- TOP: Badge + Headline -->
+        <div>
+          <div class="flex items-center justify-between mb-3 sm:mb-4">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-500/10 border border-orange-500/30 text-orange-400 text-xs font-bold tracking-wide uppercase">
+              <i class="fa-solid fa-gauge-high"></i> स्लाइड 6: कैंपेन प्रोग्रेस व ECI अपडेट्स
+            </div>
+            <span class="text-xs font-semibold text-gray-400 bg-gray-800/60 px-3.5 py-1.5 rounded-full border border-gray-700">Daily Campaign Tracker</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-[40px] font-black tracking-tight text-white leading-tight">
+            दैनिक कैंपेन प्रोग्रेस, <span class="text-gradient-saffron">मास्टर इवेंट प्लानर</span> और ECI फॉर्म ट्रैकिंग
+          </h2>
+        </div>
+
+        <!-- SECTION 1: Campaign Coverage Speed Tracker (Equally Spaced) -->
+        <div class="p-6 sm:p-8 rounded-3xl bg-gray-900/90 border border-gray-800 shadow-xl my-auto">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+            <div>
+              <h4 class="text-xl sm:text-2xl font-extrabold text-white">कैंपेन कवरेज स्पीड ट्रैकर</h4>
+              <p class="text-xs sm:text-sm text-gray-400 mt-1">मतदान दिवस तक 100% वोटरों तक पहुँचने का लाइव रन-रेट</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs sm:text-sm font-bold text-green-400 bg-green-500/10 px-4 py-2 rounded-xl border border-green-500/20">
+                लक्ष्य: 100% संपर्क
+              </span>
+              <span class="text-xs sm:text-sm font-bold text-orange-400 bg-orange-500/10 px-4 py-2 rounded-xl border border-orange-500/20">
+                शेष दिन: 14 Days
+              </span>
+            </div>
+          </div>
+
+          <div class="space-y-3.5">
+            <div class="flex justify-between text-xs sm:text-sm font-bold">
+              <span class="text-gray-300">संपर्क किए गए मतदाता: 2,34,000 / 3,00,000</span>
+              <span class="text-green-400 font-extrabold text-base sm:text-lg">78% पूर्ण</span>
+            </div>
+            <div class="w-full bg-gray-800 h-5 rounded-full overflow-hidden p-0.5 border border-gray-700">
+              <div class="anim-progress-bar bg-gradient-to-r from-orange-500 via-amber-400 to-green-500 h-full rounded-full" data-target="78%" data-delay="450" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: Bottom Two Action Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+          <div class="p-5 sm:p-6 rounded-2xl bg-gray-900/60 border border-gray-800 hover:border-blue-500/30 transition flex items-start gap-5">
+            <div class="w-14 h-14 rounded-2xl bg-blue-500/10 text-blue-400 flex-shrink-0 flex items-center justify-center text-2xl">
+              <i class="fa-solid fa-route"></i>
+            </div>
+            <div>
+              <h4 class="text-lg sm:text-xl font-bold text-white mb-1.5">मास्टर इवेंट प्लानर</h4>
+              <p class="text-sm text-gray-300 leading-relaxed">
+                जनसभा, पदयात्रा और रोड शो का जीपीएस रूट, प्रभारी का विवरण और कार्यकर्ताओं की लाइव अटेंडेंस रिपोर्ट।
+              </p>
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-6 rounded-2xl bg-gray-900/60 border border-gray-800 hover:border-purple-500/30 transition flex items-start gap-5">
+            <div class="w-14 h-14 rounded-2xl bg-purple-500/10 text-purple-400 flex-shrink-0 flex items-center justify-center text-2xl">
+              <i class="fa-solid fa-id-card"></i>
+            </div>
+            <div>
+              <h4 class="text-lg sm:text-xl font-bold text-white mb-1.5">निर्वाचन आयोग हब (ECI Hub)</h4>
+              <p class="text-sm text-gray-300 leading-relaxed">
+                नए समर्थकों के नाम जुड़वाना व फर्जी/मृत वोटरों के नाम कटवाने का लाइव स्टेटस।
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: जनमत सर्वे और ईवीएम सिमुलेशन (COMPACT NO-CUTOFF FIT) -->
+    <section id="slide-6" class="slide w-full h-full">
+      <div class="glass-card rounded-3xl p-4 sm:p-6 md:p-7 border border-gray-800 glow-green relative flex-1 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/10 border border-green-500/30 text-green-400 text-xs font-bold tracking-wide uppercase">
+              <i class="fa-solid fa-check-to-slot"></i> स्लाइड 7: जनमत सर्वे व ईवीएम सिमुलेटर (/surveys, /evm)
+            </div>
+            <span class="text-xs font-semibold text-gray-400 bg-gray-800/60 px-3 py-1 rounded-full border border-gray-700">Digital Training Unit</span>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl md:text-3xl lg:text-[34px] font-black tracking-tight text-white leading-tight">
+            मतदाताओं के लिए <span class="text-red-500">जनमत सर्वे</span> और <span class="text-gradient-green">डिजिटल ईवीएम व वीवीपैट</span> डेमो
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch flex-1 my-auto py-1">
+          <!-- Left: Opinion Poll + Leaderboard (Compact & Perfectly Spaced) -->
+          <div class="lg:col-span-6 flex flex-col justify-between gap-3 sm:gap-3.5">
+            
+            <!-- Card 1: Opinion Poll -->
+            <div class="p-3.5 sm:p-4 rounded-2xl bg-gray-900/80 border border-gray-800 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center gap-2 mb-1">
+                  <i class="fa-solid fa-chart-pie text-green-400 text-base"></i>
+                  <h4 class="text-sm sm:text-base font-bold text-white">लाइव जनमत सर्वे (Opinion Poll)</h4>
+                  <span class="ml-auto text-[10px] font-bold text-green-400 bg-green-500/10 px-2 py-0.5 rounded-full border border-green-500/20">
+                    <span class="pulse-radar-dot"></span> LIVE
+                  </span>
+                </div>
+                <p class="text-[11px] sm:text-xs text-gray-400 leading-snug mb-2">
+                  1-डिवाइस = 1-वोट सुरक्षा के साथ निष्पक्ष और लाइव ओपिनियन पोल।
+                </p>
+              </div>
+
+              <!-- Animated Donut / Pie Chart + Legend -->
+              <div class="flex items-center gap-3 sm:gap-4 bg-gray-950/60 p-2 sm:p-3 rounded-xl border border-gray-800">
+                <!-- SVG Animated Donut Chart -->
+                <div class="relative w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 flex items-center justify-center">
+                  <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="38" fill="transparent" stroke="#1F2937" stroke-width="12"></circle>
+                    <circle id="pieSegment1" cx="50" cy="50" r="38" fill="transparent" stroke="#10B981" stroke-width="12"
+                      stroke-dasharray="0 238.76" stroke-dashoffset="0"
+                      class="transition-all duration-1000 ease-out"
+                      data-dasharray="128.93 109.83" data-dashoffset="0"
+                      style="filter: drop-shadow(0 0 6px rgba(16,185,129,0.5));"></circle>
+                    <circle id="pieSegment2" cx="50" cy="50" r="38" fill="transparent" stroke="#EF4444" stroke-width="12"
+                      stroke-dasharray="0 238.76" stroke-dashoffset="0"
+                      class="transition-all duration-1000 ease-out"
+                      data-dasharray="76.4 162.36" data-dashoffset="-128.93"
+                      style="filter: drop-shadow(0 0 6px rgba(239,68,68,0.5));"></circle>
+                    <circle id="pieSegment3" cx="50" cy="50" r="38" fill="transparent" stroke="#3B82F6" stroke-width="12"
+                      stroke-dasharray="0 238.76" stroke-dashoffset="0"
+                      class="transition-all duration-1000 ease-out"
+                      data-dasharray="33.43 205.33" data-dashoffset="-205.33"
+                      style="filter: drop-shadow(0 0 6px rgba(59,130,246,0.5));"></circle>
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                    <span class="text-xs sm:text-sm font-black text-white leading-none">12.5K</span>
+                    <span class="text-[9px] text-gray-400 font-bold uppercase mt-0.5">वोट्स</span>
+                  </div>
+                </div>
+
+                <!-- Legend with Stats -->
+                <div class="flex-1 space-y-1.5">
+                  <div class="flex items-center justify-between text-xs font-bold bg-green-500/10 px-2.5 py-1 rounded-lg border border-green-500/25">
+                    <span class="text-green-300 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-green-500"></span> हमारा गठबंधन</span>
+                    <span class="text-green-400 font-black anim-counter" data-target="54" data-suffix="%">54%</span>
+                  </div>
+                  <div class="flex items-center justify-between text-xs font-bold bg-red-500/10 px-2.5 py-1 rounded-lg border border-red-500/25">
+                    <span class="text-red-300 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-red-500"></span> विपक्षी दल</span>
+                    <span class="text-red-400 font-black anim-counter" data-target="32" data-suffix="%">32%</span>
+                  </div>
+                  <div class="flex items-center justify-between text-xs font-bold bg-blue-500/10 px-2.5 py-1 rounded-lg border border-blue-500/25">
+                    <span class="text-blue-300 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-500"></span> अन्य / न्यूट्रल</span>
+                    <span class="text-blue-400 font-black anim-counter" data-target="14" data-suffix="%">14%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2: Leaderboard Top 3 (Compact Height) -->
+            <div class="p-3.5 sm:p-4 rounded-2xl bg-gray-900/80 border border-gray-800 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-1.5">
+                <div class="flex items-center gap-2">
+                  <i class="fa-solid fa-trophy text-amber-400 text-base"></i>
+                  <h4 class="text-sm sm:text-base font-bold text-white">कार्यकर्ता लीडरबोर्ड (टॉप 3)</h4>
+                </div>
+                <span class="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded-md font-bold uppercase">
+                  Live Top 3
+                </span>
+              </div>
+
+              <!-- Live Demo Data Leaderboard List -->
+              <div class="space-y-1.5">
+                <!-- Rank 1 -->
+                <div class="px-2.5 py-1.5 rounded-xl bg-gray-800/70 border border-amber-500/30 flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 font-black text-xs flex items-center justify-center border border-amber-500/40">1</span>
+                    <div>
+                      <div class="text-xs sm:text-sm font-bold text-white leading-tight">अमित कुमार शर्मा</div>
+                      <div class="text-[10px] text-gray-400">बूथ #14 — कस्बा वार्ड 2</div>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">+310 समर्थक</span>
+                    <div class="text-[9px] text-gray-400">482 सर्वे</div>
+                  </div>
+                </div>
+
+                <!-- Rank 2 -->
+                <div class="px-2.5 py-1.5 rounded-xl bg-gray-800/50 border border-gray-700/60 flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full bg-slate-400/20 text-slate-300 font-black text-xs flex items-center justify-center border border-slate-400/30">2</span>
+                    <div>
+                      <div class="text-xs sm:text-sm font-bold text-white leading-tight">संजय सिंह चौहान</div>
+                      <div class="text-[10px] text-gray-400">बूथ #28 — मियांपुर</div>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">+245 समर्थक</span>
+                    <div class="text-[9px] text-gray-400">395 सर्वे</div>
+                  </div>
+                </div>
+
+                <!-- Rank 3 -->
+                <div class="px-2.5 py-1.5 rounded-xl bg-gray-800/50 border border-gray-700/60 flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full bg-amber-700/20 text-amber-500 font-black text-xs flex items-center justify-center border border-amber-700/30">3</span>
+                    <div>
+                      <div class="text-xs sm:text-sm font-bold text-white leading-tight">विकास यादव</div>
+                      <div class="text-[10px] text-gray-400">बूथ #42 — लहरपुर देहात</div>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">+210 समर्थक</span>
+                    <div class="text-[9px] text-gray-400">340 सर्वे</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: EVM + VVPAT Simulation (Compact No-Cutoff) -->
+          <div class="lg:col-span-6 flex flex-col justify-between">
+            <div class="p-4 sm:p-5 md:p-6 rounded-2xl bg-gradient-to-b from-gray-900 to-slate-950 border-2 border-green-500/40 relative h-full flex flex-col justify-between gap-3">
+              <div class="flex justify-between items-center pb-2 border-b border-gray-800">
+                <span class="text-xs sm:text-sm font-bold text-green-400 flex items-center gap-2">
+                  <i class="fa-solid fa-fingerprint"></i> डिजिटल ईवीएम व VVPAT सिमुलेशन
+                </span>
+                <span class="text-[10px] text-gray-400 bg-gray-800 px-2 py-0.5 rounded">Mock Trial Unit</span>
+              </div>
+
+              <div class="space-y-3 my-auto">
+                <div class="p-3 sm:p-3.5 rounded-xl bg-gray-800 border-2 border-green-500 flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <span class="font-bold text-white text-base">01</span>
+                    <span class="font-bold text-green-300 text-sm sm:text-base">हमारा प्रत्याशी (चुनाव चिन्ह)</span>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-3.5 h-3.5 rounded-full bg-red-500 animate-ping"></div>
+                    <button class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-xs sm:text-sm shadow-md">
+                      नीला बटन (VOTE)
+                    </button>
+                  </div>
+                </div>
+
+                <div class="p-3 sm:p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-base">🖨️</div>
+                  <div>
+                    <div class="text-xs sm:text-sm font-bold text-amber-300">7 सेकंड VVPAT पर्ची डिस्प्ले</div>
+                    <div class="text-[10px] sm:text-xs text-gray-400">बीप की आवाज के साथ पर्ची कटने का हूबहू अभ्यास</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-2 sm:p-2.5 rounded-xl bg-green-500/10 border border-green-500/20 text-xs text-green-300 font-semibold text-center">
+                <i class="fa-solid fa-shield-halved"></i> ग्रामीण, महिला व बुजुर्ग मतदाताओं को सही बटन दबाने का अभ्यास कराकर गलत/रिजेक्ट वोट रोकना।
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: मतदान दिवस वार रूम (EQUAL DISTRIBUTED SPACING) -->
+    <section id="slide-7" class="slide w-full h-full">
+      <div class="glass-card rounded-3xl p-4 sm:p-6 md:p-8 border border-gray-800 glow-orange relative flex-1 flex flex-col justify-between">
+        
+        <!-- TOP: Badge + Headline -->
+        <div>
+          <div class="flex items-center justify-between mb-2 sm:mb-3">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-bold tracking-wide uppercase">
+              <i class="fa-solid fa-tower-broadcast animate-pulse"></i> स्लाइड 8: पोल-डे वार रूम (/poll-day)
+            </div>
+            <span class="text-xs font-semibold text-gray-400 bg-gray-800/60 px-3.5 py-1.5 rounded-full border border-gray-700">7:00 AM - 6:00 PM Victory Center</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-[38px] font-black tracking-tight text-white leading-tight">
+            मतदान दिवस वार रूम: <span class="text-gradient-saffron">लाइव विक्ट्री कंट्रोल सेंटर</span>
+          </h2>
+        </div>
+
+        <!-- SECTION 1: 5-Box Live Turnout Card (Equally Spaced) -->
+        <div class="p-5 sm:p-6 rounded-3xl bg-gray-900/90 border border-gray-800 shadow-xl my-auto">
+          <div class="text-xs sm:text-sm font-bold text-gray-400 uppercase tracking-wider mb-3 flex items-center justify-between">
+            <span><i class="fa-solid fa-clock-rotate-left text-orange-400"></i> मतदान टर्नआउट पर LIVE नजर, हर मिनट का अपडेट</span>
+            <span class="text-green-400 font-semibold">Live Real-time Feed</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4">
+            <div class="turnout-box p-3.5 sm:p-4 rounded-2xl bg-gray-800/80 border border-gray-700 text-center">
+              <div class="text-xs text-gray-400 font-bold">09:00 AM</div>
+              <div class="text-2xl sm:text-3xl font-black text-white mt-1 anim-turnout" data-target="14.2" data-suffix="%">0.0%</div>
+              <div class="text-xs text-green-400 font-semibold mt-1">+2.1% vs 2022</div>
+            </div>
+
+            <div class="turnout-box p-3.5 sm:p-4 rounded-2xl bg-gray-800/80 border border-gray-700 text-center">
+              <div class="text-xs text-gray-400 font-bold">11:00 AM</div>
+              <div class="text-2xl sm:text-3xl font-black text-white mt-1 anim-turnout" data-target="28.5" data-suffix="%">0.0%</div>
+              <div class="text-xs text-green-400 font-semibold mt-1">+3.4% vs 2022</div>
+            </div>
+
+            <div class="turnout-box p-3.5 sm:p-4 rounded-2xl bg-gray-800/80 border border-gray-700 text-center">
+              <div class="text-xs text-gray-400 font-bold">01:00 PM</div>
+              <div class="text-2xl sm:text-3xl font-black text-white mt-1 anim-turnout" data-target="44.8" data-suffix="%">0.0%</div>
+              <div class="text-xs text-green-400 font-semibold mt-1">मजबूत पकड़</div>
+            </div>
+
+            <div class="turnout-box p-3.5 sm:p-4 rounded-2xl bg-amber-500/10 border border-amber-500/40 text-center">
+              <div class="text-xs text-amber-400 font-bold">03:00 PM</div>
+              <div class="text-2xl sm:text-3xl font-black text-amber-300 mt-1 anim-turnout" data-target="56.2" data-suffix="%">0.0%</div>
+              <div class="text-xs text-amber-400 font-semibold mt-1">Alert: बूथ #84 धीमा</div>
+            </div>
+
+            <div class="turnout-box p-3.5 sm:p-4 rounded-2xl bg-green-500/10 border border-green-500/40 text-center col-span-2 sm:col-span-1">
+              <div class="text-xs text-green-400 font-bold">05:00 PM - End</div>
+              <div class="text-2xl sm:text-3xl font-black text-green-300 mt-1 anim-turnout" data-target="69.4" data-suffix="%">0.0%</div>
+              <div class="text-xs text-green-400 font-semibold mt-1">बंपर टर्नआउट</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: Bottom Three Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+          <div class="p-5 sm:p-6 rounded-2xl bg-gray-900/60 border border-gray-800 hover:border-blue-500/30 transition">
+            <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center text-xl mb-3">
+              <i class="fa-solid fa-user-check"></i>
+            </div>
+            <h4 class="text-base font-bold text-white mb-1">बूथ एजेंट चेक-इन</h4>
+            <p class="text-xs sm:text-sm text-gray-400">अंदर एजेंट मौजूद है या टेबल खाली है, इसकी लाइव विजुअल मॉनिटरिंग।</p>
+          </div>
+
+          <div class="p-5 sm:p-6 rounded-2xl bg-gray-900/60 border border-red-500/30 hover:border-red-500/50 transition">
+            <div class="w-12 h-12 rounded-xl bg-red-500/10 text-red-400 flex items-center justify-center text-xl mb-3">
+              <i class="fa-solid fa-bell-slash"></i>
+            </div>
+            <h4 class="text-base font-bold text-red-300 mb-1">इमरजेंसी SOS अलर्ट</h4>
+            <p class="text-xs sm:text-sm text-gray-400">ईवीएम खराबी, फर्जी वोटिंग या विवाद पर तुरंत लीगल व एडमिन टीम को अलर्ट।</p>
+          </div>
+
+          <div class="p-5 sm:p-6 rounded-2xl bg-gray-900/60 border border-green-500/30 hover:border-green-500/50 transition">
+            <div class="w-12 h-12 rounded-xl bg-green-500/10 text-green-400 flex items-center justify-center text-xl mb-3">
+              <i class="fa-solid fa-square-check"></i>
+            </div>
+            <h4 class="text-base font-bold text-green-300 mb-1">लाइव वोटेड टिकिंग</h4>
+            <p class="text-xs sm:text-sm text-gray-400">वोट डाल चुके समर्थकों को टिक करना ताकि दोपहर बाद बाकी बचे वोटरों को निकाला जा सके।</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: धन्यवाद / THANK YOU & WEB LINK (ADAPTIVE FULL-SPACE FIT) -->
+    <section id="slide-8" class="slide w-full h-full">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 md:p-10 border border-gray-800 glow-orange relative flex-1 flex flex-col justify-between items-center text-center">
+        
+        <!-- TOP: Badge + Sub-header -->
+        <div class="w-full flex items-center justify-between pb-2 border-b border-gray-800/60">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-500/10 border border-orange-500/30 text-orange-400 text-xs font-bold tracking-wide uppercase">
+            <i class="fa-solid fa-flag-checkered text-orange-400"></i> स्लाइड 9: समापन व संपर्क (Presentation Conclusion)
+          </div>
+          <span class="text-xs font-semibold text-gray-400 bg-gray-800/60 px-3.5 py-1.5 rounded-full border border-gray-700">Digital Victory Architecture</span>
+        </div>
+
+        <!-- CENTER HERO: Large Thank You + Exact Header Logo Unit -->
+        <div class="my-auto py-4 flex flex-col items-center max-w-4xl mx-auto w-full">
+          <!-- Ambient subtle pulse pill -->
+          <div class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-green-400 bg-green-500/10 px-4 py-1.5 rounded-full border border-green-500/25 mb-3 shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-green-500 animate-ping"></span>
+            अजेय चुनावी बढ़त की ओर आपका अगला कदम
+          </div>
+
+          <!-- Prominent Large Thank You Headline -->
+          <h2 class="text-4xl sm:text-6xl md:text-7xl font-black text-white tracking-tight leading-tight my-2">
+            धन्यवाद! <span class="text-gradient-saffron">Thank You</span>
+          </h2>
+
+          <p class="text-sm sm:text-base md:text-lg text-gray-300 max-w-2xl mx-auto leading-relaxed mt-1 mb-5 font-medium">
+            विधानसभा के हर मतदाता, हर घर और हर बूथ तक सटीक व वैज्ञानिक पहुंच। चुनाव जीतने की संपूर्ण डिजिटल व्यवस्था।
+          </p>
+
+          <!-- Exact Official Header Logo Unit - Clickable to Website -->
+          <div class="flex flex-col items-center">
+            <a href="https://voteraction.thefreelance.in" target="_blank" rel="noopener noreferrer" 
+               title="मुख्य वेबसाइट पर जाने के लिए क्लिक करें"
+               class="inline-flex items-center gap-4 px-7 py-4 rounded-2xl bg-gray-900/90 hover:bg-gray-850 border-2 border-orange-500/50 hover:border-orange-500 shadow-xl shadow-orange-500/15 hover:shadow-orange-500/35 transition-all duration-200 transform hover:scale-105 cursor-pointer">
+              <!-- Exact Brand Icon Box from Header -->
+              <div style="width: 48px; height: 48px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(194, 65, 12, 0.35); border: 1.5px solid rgba(194, 65, 12, 0.5); flex-shrink: 0;">
+                <img src="/brand-icon.png" alt="VoterAction" style="height: 30px; width: auto; max-width: 34px; object-fit: contain; display: block;" />
+              </div>
+              <!-- Exact Typography from Header -->
+              <div class="flex flex-col leading-none text-left">
+                <span style="font-size: 26px; font-weight: 950; letter-spacing: -0.03em; color: #FFFFFF;">
+                  Voter<span style="color: #EF4444; text-shadow: 0 0 14px rgba(239, 68, 68, 0.5);">Action</span>
+                </span>
+                <span style="font-size: 10px; font-weight: 800; letter-spacing: 1.5px; color: #10B981; text-transform: uppercase; margin-top: 5px;">
+                  इलेक्शन कैंपेन ऑपरेटिंग सिस्टम
+                </span>
+              </div>
+              <i class="fa-solid fa-arrow-up-right-from-square text-orange-400 text-sm ml-3"></i>
+            </a>
+
+            <!-- Click Prompt -->
+            <div class="text-xs text-gray-400 mt-2.5 flex items-center justify-center gap-1.5 font-medium">
+              <i class="fa-solid fa-hand-pointer text-orange-400 text-xs"></i>
+              <span>वेबसाइट पर जाने के लिए लोगो पर क्लिक करें — <strong class="text-orange-400 font-mono">voteraction.thefreelance.in</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTTOM: Three Comprehensive Action Cards (Fills full width and height adaptively) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 w-full my-3">
+          <!-- Card 1: Live Demo -->
+          <a href="https://voteraction.thefreelance.in/demo" target="_blank"
+             class="p-5 sm:p-6 rounded-2xl bg-gray-900/70 border border-gray-800 hover:border-orange-500/50 hover:bg-gray-900/90 transition text-left flex flex-col justify-between group cursor-pointer shadow-lg shadow-black/40">
+            <div>
+              <div class="w-12 h-12 rounded-xl bg-orange-500/10 text-orange-400 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition">
+                <i class="fa-solid fa-play"></i>
+              </div>
+              <h4 class="text-base sm:text-lg font-bold text-white mb-1.5 group-hover:text-orange-300 transition">लाइव डेमो देखें</h4>
+              <p class="text-xs sm:text-sm text-gray-400 leading-relaxed">
+                अपने विधानसभा क्षेत्र के वास्तविक डेटा और बूथ मैप के साथ सिस्टम का लाइव डेमो अनुभव करें।
+              </p>
+            </div>
+            <div class="mt-4 flex items-center gap-2 text-xs font-bold text-orange-400">
+              <span>डेमो पोर्टल खोलें</span>
+              <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition"></i>
+            </div>
+          </a>
+
+          <!-- Card 2: Main Website -->
+          <a href="https://voteraction.thefreelance.in" target="_blank"
+             class="p-5 sm:p-6 rounded-2xl bg-gray-900/70 border border-gray-800 hover:border-green-500/50 hover:bg-gray-900/90 transition text-left flex flex-col justify-between group cursor-pointer shadow-lg shadow-black/40">
+            <div>
+              <div class="w-12 h-12 rounded-xl bg-green-500/10 text-green-400 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition">
+                <i class="fa-solid fa-globe"></i>
+              </div>
+              <h4 class="text-base sm:text-lg font-bold text-white mb-1.5 group-hover:text-green-300 transition">मुख्य वेबसाइट</h4>
+              <p class="text-xs sm:text-sm text-gray-400 leading-relaxed">
+                सिस्टम के सभी मॉड्यूल्स, प्राइसिंग, मोबाइल ऐप्स और तकनीकी आर्किटेक्चर की विस्तृत जानकारी।
+              </p>
+            </div>
+            <div class="mt-4 flex items-center gap-2 text-xs font-bold text-green-400">
+              <span class="font-mono">voteraction.thefreelance.in</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-xs group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition"></i>
+            </div>
+          </a>
+
+          <!-- Card 3: Restart Deck / Review -->
+          <button onclick="goToSlide(0)"
+                  class="p-5 sm:p-6 rounded-2xl bg-gray-900/70 border border-gray-800 hover:border-blue-500/50 hover:bg-gray-900/90 transition text-left flex flex-col justify-between group cursor-pointer shadow-lg shadow-black/40">
+            <div>
+              <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center text-xl mb-3 group-hover:rotate-180 transition duration-500">
+                <i class="fa-solid fa-rotate-left"></i>
+              </div>
+              <h4 class="text-base sm:text-lg font-bold text-white mb-1.5 group-hover:text-blue-300 transition">दोबारा समीक्षा करें</h4>
+              <p class="text-xs sm:text-sm text-gray-400 leading-relaxed">
+                स्लाइड 1 से संपूर्ण प्रेजेंटेशन डेक को फिर से शुरू करने के लिए यहाँ क्लिक करें।
+              </p>
+            </div>
+            <div class="mt-4 flex items-center gap-2 text-xs font-bold text-blue-400">
+              <span>स्लाइड 1 पर जाएं</span>
+              <i class="fa-solid fa-arrow-left text-xs group-hover:-translate-x-1 transition"></i>
+            </div>
+          </button>
+        </div>
+
+        <!-- BOTTOM: Security & Engine Line -->
+        <div class="w-full pt-3.5 border-t border-gray-800/80 flex flex-wrap items-center justify-between gap-3 text-xs text-gray-400">
+          <div class="flex items-center gap-2 text-gray-400">
+            <span class="w-2 h-2 rounded-full bg-green-500 animate-ping"></span>
+            <span class="text-green-400 font-semibold">100% सुरक्षित, एन्क्रिप्टेड एवं ऑफलाइन-रेडी क्लाउड इंफ्रास्ट्रक्चर</span>
+          </div>
+          <div class="flex items-center gap-3 font-mono text-[11px] text-gray-400">
+            <span>विधानसभा 360° डिजिटल प्रबंधन</span>
+            <span>|</span>
+            <span class="text-white font-bold">VoterAction Engine v1.1</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Action Bar & Navigation Shortcuts -->
+  <footer class="flex-shrink-0 glass-card border-t border-gray-800 px-6 py-2.5 text-xs text-gray-400 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <span class="inline-flex items-center gap-1.5 text-green-400 font-semibold">
+        <span class="w-2 h-2 rounded-full bg-green-500 animate-ping"></span> VoterAction Election Engine Ready
+      </span>
+      <span class="hidden sm:inline text-gray-600">|</span>
+      <span class="hidden sm:inline text-gray-400">विधानसभा 360° डिजिटल प्रबंधन</span>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <span class="text-gray-400">Use Arrow Keys (← / →) to Navigate</span>
+      <button onclick="toggleFullscreen()" class="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-white font-bold transition flex items-center gap-1.5 shadow-lg shadow-orange-500/30">
+        <i class="fa-solid fa-expand"></i> Fullscreen Presentation
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    let currentSlide = 0;
+    const totalSlides = 9;
+    const slides = document.querySelectorAll('.slide');
+    const navDots = document.querySelectorAll('.nav-dot');
+    const counter = document.getElementById('slideCounter');
+
+    let turnoutTimer = null;
+    let turnoutRaf = null;
+
+    function cancelTurnoutAnimation() {
+      if (turnoutTimer) {
+        clearTimeout(turnoutTimer);
+        turnoutTimer = null;
+      }
+      if (turnoutRaf) {
+        cancelAnimationFrame(turnoutRaf);
+        turnoutRaf = null;
+      }
+      document.querySelectorAll('.turnout-box').forEach(box => {
+        box.classList.remove('turnout-active', 'turnout-done');
+      });
+      document.querySelectorAll('.anim-turnout').forEach(el => {
+        el.textContent = '0.0%';
+      });
+    }
+
+    // SLIDE 8: Strict Sequential Chain ("एक रुकेगा तब दूसरा शुरू होगा")
+    function runSequentialTurnout() {
+      cancelTurnoutAnimation();
+
+      const turnoutEls = Array.from(document.querySelectorAll('#slide-7 .anim-turnout'));
+      if (!turnoutEls.length) return;
+
+      let index = 0;
+
+      function runNextTurnout() {
+        if (index >= turnoutEls.length) return;
+
+        const el = turnoutEls[index];
+        const targetStr = el.getAttribute('data-target') || '0';
+        const target = parseFloat(targetStr);
+        const suffix = el.getAttribute('data-suffix') || '%';
+        const parentBox = el.closest('.turnout-box');
+
+        // Active glowing border on current counting box
+        if (parentBox) {
+          parentBox.classList.add('turnout-active');
+        }
+
+        // Slow, deliberate count up over 1.7 seconds per box
+        const duration = 1700;
+        const startTime = performance.now();
+
+        function step(now) {
+          const elapsed = now - startTime;
+          const p = Math.min(elapsed / duration, 1);
+          const ease = 1 - Math.pow(1 - p, 3);
+          const val = target * ease;
+          el.textContent = val.toFixed(1) + suffix;
+
+          if (p < 1) {
+            turnoutRaf = requestAnimationFrame(step);
+          } else {
+            // Reached target and STOPS!
+            el.textContent = target.toFixed(1) + suffix;
+            if (parentBox) {
+              parentBox.classList.remove('turnout-active');
+              parentBox.classList.add('turnout-done');
+            }
+            // "एक रुकेगा तब दूसरा शुरू होगा"
+            // Wait 350ms pause after stopping, then trigger next box!
+            index++;
+            turnoutTimer = setTimeout(runNextTurnout, 350);
+          }
+        }
+
+        turnoutRaf = requestAnimationFrame(step);
+      }
+
+      // Initial 600ms breath after slide entry before starting 09:00 AM
+      turnoutTimer = setTimeout(runNextTurnout, 600);
+    }
+
+    // Helper for SVG circle dash animation with slow, smooth easing
+    function animateSvgCircle(circleEl, targetDash, totalLen, offset, delay) {
+      if (!circleEl) return;
+      circleEl.style.strokeDasharray = `0 ${totalLen}`;
+      circleEl.style.strokeDashoffset = offset;
+      setTimeout(() => {
+        const startTime = performance.now();
+        const duration = 1800; // 1.8s for smooth, visible drawing
+        function frame(now) {
+          const p = Math.min((now - startTime) / duration, 1);
+          const ease = 1 - Math.pow(1 - p, 3);
+          const curDash = targetDash * ease;
+          circleEl.style.strokeDasharray = `${curDash} ${totalLen}`;
+          if (p < 1) {
+            requestAnimationFrame(frame);
+          } else {
+            circleEl.style.strokeDasharray = `${targetDash} ${totalLen - targetDash}`;
+          }
+        }
+        requestAnimationFrame(frame);
+      }, delay);
+    }
+
+    function updateSlides() {
+      slides.forEach((slide, idx) => {
+        if (idx === currentSlide) {
+          slide.classList.add('active');
+        } else {
+          slide.classList.remove('active');
+        }
+      });
+
+      navDots.forEach((dot, idx) => {
+        if (idx === currentSlide) {
+          dot.className = 'nav-dot px-3 py-1 rounded-lg text-xs font-bold transition-all text-orange-400 bg-orange-500/20 border border-orange-500/30';
+        } else {
+          dot.className = 'nav-dot px-3 py-1 rounded-lg text-xs font-bold transition-all text-gray-400 hover:text-white';
+        }
+      });
+
+      if (counter) {
+        counter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+      }
+      const progressBar = document.getElementById('deckProgressBar');
+      if (progressBar) {
+        progressBar.style.width = (((currentSlide + 1) / totalSlides) * 100) + '%';
+      }
+
+      // Update URL hash without jumping
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', '#' + (currentSlide + 1));
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // ========================================================
+      // 1. PROGRESS BAR ANIMATION (Reset & Smooth Slow Growth)
+      // ========================================================
+      document.querySelectorAll('.anim-progress-bar').forEach(bar => {
+        bar.style.transition = 'none';
+        bar.style.width = '0%';
+      });
+
+      const activeSlideEl = slides[currentSlide];
+      if (activeSlideEl) {
+        // Force DOM reflow so 0% takes immediate effect
+        activeSlideEl.querySelectorAll('.anim-progress-bar').forEach(bar => void bar.offsetWidth);
+
+        const bars = activeSlideEl.querySelectorAll('.anim-progress-bar');
+        bars.forEach(bar => {
+          const delay = parseInt(bar.getAttribute('data-delay') || '450', 10);
+          const target = bar.getAttribute('data-target') || '0%';
+          setTimeout(() => {
+            // Slow, majestic progress bar fill over 2.4 seconds
+            bar.style.transition = 'width 2.4s cubic-bezier(0.16, 1, 0.3, 1)';
+            bar.style.width = target;
+          }, delay);
+        });
+
+        // ========================================================
+        // 2. NUMBER COUNTERS (.anim-counter in Slide 7)
+        // ========================================================
+        const counters = activeSlideEl.querySelectorAll('.anim-counter');
+        counters.forEach((el, index) => {
+          const targetStr = el.getAttribute('data-target') || '0';
+          const target = parseFloat(targetStr);
+          const suffix = el.getAttribute('data-suffix') || '';
+          const isDecimal = targetStr.includes('.');
+          const duration = 1600;
+          const delay = index * 850 + 450;
+
+          el.textContent = (isDecimal ? '0.0' : '0') + suffix;
+
+          setTimeout(() => {
+            const startTime = performance.now();
+            function updateCounter(now) {
+              const p = Math.min((now - startTime) / duration, 1);
+              const ease = 1 - Math.pow(1 - p, 3);
+              const currentVal = target * ease;
+              el.textContent = (isDecimal ? currentVal.toFixed(1) : Math.round(currentVal)) + suffix;
+              if (p < 1) {
+                requestAnimationFrame(updateCounter);
+              } else {
+                el.textContent = (isDecimal ? target.toFixed(1) : Math.round(target)) + suffix;
+              }
+            }
+            requestAnimationFrame(updateCounter);
+          }, delay);
+        });
+      }
+
+      // ========================================================
+      // 3. SVG DONUT / PIE CHART (Slide 7 / index 6)
+      // ========================================================
+      const p1 = document.getElementById('pieSegment1');
+      const p2 = document.getElementById('pieSegment2');
+      const p3 = document.getElementById('pieSegment3');
+      if (p1 && p2 && p3) {
+        if (currentSlide === 6) {
+          animateSvgCircle(p1, 128.93, 238.76, 0, 450);
+          animateSvgCircle(p2, 76.40, 238.76, -128.93, 1300);
+          animateSvgCircle(p3, 33.43, 238.76, -205.33, 2100);
+        } else {
+          p1.style.strokeDasharray = '0 238.76';
+          p2.style.strokeDasharray = '0 238.76';
+          p3.style.strokeDasharray = '0 238.76';
+        }
+      }
+
+      // ========================================================
+      // 4. SEQUENTIAL CHAINED TURNOUT (Slide 8 / index 7)
+      // ========================================================
+      if (currentSlide === 7) {
+        runSequentialTurnout();
+      } else {
+        cancelTurnoutAnimation();
+      }
+    }
+
+    function goToSlide(index) {
+      if (index >= 0 && index < totalSlides) {
+        currentSlide = index;
+        updateSlides();
+      }
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides - 1) {
+        currentSlide++;
+        updateSlides();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        currentSlide--;
+        updateSlides();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'Space') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        prevSlide();
+      }
+    });
+
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      const touchEndX = e.changedTouches[0].clientX;
+      const diffX = touchStartX - touchEndX;
+      if (diffX > 40) {
+        nextSlide();
+      } else if (diffX < -40) {
+        prevSlide();
+      }
+    }, { passive: true });
+
+    function toggleFullscreen() {
+      if (!document.documentElement) return;
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => {
+          console.log(err);
+        });
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    }
+
+    // Initialize slide from hash (e.g., #4) or start from 0
+    window.addEventListener('DOMContentLoaded', () => {
+      const hash = window.location.hash;
+      if (hash) {
+        const match = hash.match(/\d+/);
+        if (match) {
+          const parsed = parseInt(match[0], 10);
+          if (parsed >= 1 && parsed <= totalSlides) {
+            currentSlide = parsed - 1;
+          } else if (parsed >= 0 && parsed < totalSlides) {
+            currentSlide = parsed;
+          }
+        }
+      }
+      updateSlides();
+    });
+  </script>
+</body>
+</html>

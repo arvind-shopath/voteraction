@@ -25,6 +25,34 @@ export async function submitLead(data: {
             return { success: false, error: 'नाम, मोबाइल नंबर और विधानसभा तीनों अनिवार्य हैं।' };
         }
 
+        // --- 1. STRICT NAME VALIDATION ---
+        if (name.length < 3) {
+            return { success: false, error: 'कृपया अपना वास्तविक नाम दर्ज करें (कम से कम 3 अक्षर)।' };
+        }
+        if (name.length > 50) {
+            return { success: false, error: 'नाम बहुत लंबा है।' };
+        }
+        if (/[0-9]/.test(name)) {
+            return { success: false, error: 'नाम में अंक (numbers) नहीं हो सकते, कृपया अपना वास्तविक नाम दर्ज करें।' };
+        }
+        if (/[!@#$%^&*()_=+{}[\]|;:",.<>?/\\~`-]/.test(name)) {
+            return { success: false, error: 'नाम में विशेष चिन्ह नहीं हो सकते, केवल वास्तविक नाम दर्ज करें।' };
+        }
+        if (/(.)\1{2,}/i.test(name)) {
+            return { success: false, error: 'नाम में अक्षरों का दोहराव अमान्य है, कृपया वास्तविक नाम दर्ज करें।' };
+        }
+        const lowerName = name.toLowerCase().trim();
+        const fakeNames = [
+            'test', 'testing', 'demo', 'fake', 'asdf', 'qwerty', 'abc', 'xyz', 'none',
+            'admin', 'user', 'null', 'na', 'n/a', 'aaa', 'bbb', 'ccc', 'xxx', 'yyy', 'zzz',
+            'फर्जी', 'फ़र्जी', 'टेस्ट', 'डेमो', 'नाम', 'कोई नहीं', 'अबीसी', 'कखग',
+            'guest', 'candidate', 'mla', 'mp', 'neta', 'netaji', 'unknown'
+        ];
+        if (fakeNames.some(f => lowerName === f || lowerName.startsWith(f + ' ') || lowerName.endsWith(' ' + f))) {
+            return { success: false, error: 'कृपया अपना वास्तविक नाम दर्ज करें (परीक्षण या काल्पनिक नाम मान्य नहीं है)।' };
+        }
+
+        // --- 2. STRICT PHONE VALIDATION ---
         const cleanPhone = phone.replace(/[^0-9]/g, '');
         if (cleanPhone.length !== 10) {
             return { success: false, error: 'मोबाइल नंबर ठीक 10 अंकों का होना चाहिए।' };
@@ -34,15 +62,60 @@ export async function submitLead(data: {
             return { success: false, error: 'कृपया 6, 7, 8 या 9 से शुरू होने वाला मान्य भारतीय मोबाइल नंबर दर्ज करें।' };
         }
 
-        // Repeating digits check (e.g. 9999999999, 8888888888, 0000000000)
+        // Repeating identical digit (e.g. 9999999999, 8888888888, 7777777777, 6666666666)
         if (/^(\d)\1{9}$/.test(cleanPhone)) {
             return { success: false, error: 'कृपया अपना वास्तविक मोबाइल नंबर दर्ज करें (एक ही अंक दोहराया नहीं जा सकता)।' };
         }
 
+        // 6 or more identical consecutive digits (e.g. 9800000012, 9999991234)
+        if (/(.)\1{5,}/.test(cleanPhone)) {
+            return { success: false, error: 'कृपया अपना वास्तविक और सक्रिय 10-अंकीय मोबाइल नंबर दर्ज करें।' };
+        }
+
+        // Alternating 2-digit pairs repeated (e.g. 9898989898, 9191919191, 9090909090)
+        if (/^(\d{2})\1{4}$/.test(cleanPhone) || /^(\d)\1(\d)\2(\d)\3(\d)\4(\d)\5$/.test(cleanPhone)) {
+            return { success: false, error: 'कृपया अपना वास्तविक और सक्रिय मोबाइल नंबर दर्ज करें।' };
+        }
+
         // Common fake sequential patterns
-        const fakePatterns = ['0123456789', '1234567890', '9876543210', '0987654321', '1122334455', '1212121212'];
-        if (fakePatterns.includes(cleanPhone)) {
-            return { success: false, error: 'कृपया अपना वास्तविक व सक्रिय मोबाइल नंबर दर्ज करें।' };
+        const fakePhonePatterns = [
+            '0123456789', '1234567890', '2345678901', '3456789012', '4567890123',
+            '5678901234', '6789012345', '7890123456', '8901234567', '9012345678',
+            '9876543210', '8765432109', '7654321098', '6543210987', '5432109876',
+            '4321098765', '3210987654', '2109876543', '1098765432', '0987654321',
+            '9123456789', '9876501234', '9876598765', '9876512345', '9000000000',
+            '8000000000', '7000000000', '6000000000', '9111111111', '9222222222',
+            '9333333333', '9444444444', '9555555555'
+        ];
+        if (fakePhonePatterns.includes(cleanPhone)) {
+            return { success: false, error: 'कृपया अपना वास्तविक व सक्रिय 10-अंकीय मोबाइल नंबर दर्ज करें।' };
+        }
+
+        // --- 3. STRICT ASSEMBLY VALIDATION ---
+        if (assembly.length < 3) {
+            return { success: false, error: 'कृपया विधानसभा या जिले का सही नाम दर्ज करें (कम से कम 3 अक्षर)।' };
+        }
+        if (assembly.length > 60) {
+            return { success: false, error: 'विधानसभा का नाम बहुत लंबा है।' };
+        }
+        if (/^\d+$/.test(assembly)) {
+            return { success: false, error: 'विधानसभा केवल संख्या नहीं हो सकती, कृपया विधानसभा क्षेत्र का नाम दर्ज करें।' };
+        }
+        if (/[!@#$%^&*()_=+{}[\]|;:",.<>?/\\~`]/.test(assembly)) {
+            return { success: false, error: 'विधानसभा नाम में विशेष चिन्ह नहीं हो सकते।' };
+        }
+        if (/(.)\1{2,}/i.test(assembly)) {
+            return { success: false, error: 'विधानसभा नाम में अक्षरों का दोहराव अमान्य है, कृपया वास्तविक क्षेत्र का नाम लिखें।' };
+        }
+        const lowerAssembly = assembly.toLowerCase().trim();
+        const fakeAssemblies = [
+            'test', 'testing', 'demo', 'fake', 'asdf', 'qwerty', 'abc', 'xyz', 'none',
+            'na', 'n/a', 'up', 'mp', 'bihar', 'delhi', 'विधानसभा', 'जिला', 'xxx', 'yyy', 'zzz',
+            'फर्जी', 'फ़र्जी', 'पता नहीं', 'कुछ भी', 'null', 'assembly', 'constituency', 'area',
+            'vidhansabha', 'jila', 'my area', 'mera'
+        ];
+        if (fakeAssemblies.some(f => lowerAssembly === f)) {
+            return { success: false, error: 'कृपया अपनी वास्तविक विधानसभा क्षेत्र या जिले का नाम दर्ज करें।' };
         }
 
         // Email validation if provided

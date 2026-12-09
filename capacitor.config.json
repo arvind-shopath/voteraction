@@ -1,0 +1,9 @@
+﻿{
+  "appId": "com.creatiav.voteraction",
+  "appName": "Voteraction",
+  "webDir": "out",
+  "server": {
+    "url": "https://voteraction.thefreelance.in",
+    "cleartext": true
+  }
+}

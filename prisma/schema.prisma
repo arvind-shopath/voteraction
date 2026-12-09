@@ -1,0 +1,1273 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Assembly {
+  id                    Int                      @id @default(autoincrement())
+  number                Int                      @unique
+  code                  String?
+  name                  String
+  nameHindi             String?
+  nameEnglish           String?
+  district              String
+  districtHindi         String?
+  districtEnglish       String?
+  state                 String                   @default("Uttar Pradesh")
+  candidateName         String?
+  candidateImageUrl     String?
+  party                 String                   @default("Independent")
+  themeColor            String                   @default("#1E3A8A")
+  logoUrl               String?
+  facebookUrl           String?
+  instagramUrl          String?
+  twitterUrl            String?
+  prevPartyVotes        Int                      @default(0)
+  prevCandidateVotes    Int                      @default(0)
+  totalVoters           Int                      @default(0)
+  totalBooths           Int                      @default(0)
+  historicalResults     String?
+  casteEquation         String?
+  enabledFeatures       String?
+  volunteerLimit        Int?                     @default(100)
+  createdAt             DateTime                 @default(now())
+  updatedAt             DateTime                 @updatedAt
+  electionDate          DateTime?
+  lastElectionDate      DateTime?
+  nextElectionDate      DateTime?
+  campaignTags          String?
+  candidateBusiness     String?
+  importantAreas        String?
+  importantCastes       String?
+  importantIssues       String?
+  importantNewspapers   String?
+  candidateVoiceUrl     String?
+  voiceMessageTitle     String?                  @default("प्रत्याशी का विशेष संदेश")
+  whatsappTemplateText  String?
+  symbolName            String?
+  symbolImageUrl        String?
+  booths                Booth[]
+  campaigns             Campaign[]
+  campaignMaterials     CampaignMaterial[]
+  candidatePostRequests CandidatePostRequest[]
+  electionHistory       ElectionHistory[]
+  importJobs            ImportJob[]
+  issues                Issue[]
+  jansamparkRoutes      JansamparkRoute[]
+  publicRelations       PublicRelation[]
+  socialMediaApprovals  SocialMediaApproval[]
+  socialPosts           SocialPost[]
+  systemLogs            SystemLog[]
+  tasks                 Task[]
+  users                 User[]
+  sharedAssignments     UserAssemblyAssignment[]
+  voters                Voter[]
+  workers               Worker[]
+  workerJanSamparks     WorkerJanSampark[]
+  workerSocialTasks     WorkerSocialTask[]
+  centralContentTasks   CentralContentTask[]
+  voterEditRequests     VoterEditRequest[]
+  households            Household[]
+  events                Event[]
+  evmConfigs            EvmConfig[]
+  surveys               PollSurvey[]
+  eciExpenses           EciExpense[]
+  vigilanceAlerts       VigilanceAlert[]
+  activitySessions      UserActivitySession[]
+
+  isDemoAssembly        Boolean                  @default(false)  // Demo/Trial assembly flag
+
+  @@index([number])
+}
+
+model Campaign {
+  id             Int             @id @default(autoincrement())
+  name           String
+  candidateName  String?
+  assemblyId     Int
+  enabledFeatures String?
+  volunteerLimit  Int?           @default(100)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  accessToSocialSena      Boolean         @default(false)
+  allowMasterMobileAccess Boolean         @default(true)
+  assembly                Assembly        @relation(fields: [assemblyId], references: [id])
+  users          User[]
+  voterFeedbacks VoterFeedback[]
+  workers        Worker[]
+
+  @@index([assemblyId])
+}
+
+model AdminExpense {
+  id          Int      @id @default(autoincrement())
+  title       String
+  amount      Float
+  category    String   @default("DAILY") // TRAVEL, VPS_SERVER, DAILY, MARKETING, OTHER
+  expenseDate DateTime @default(now())
+  paymentMode String   @default("UPI") // UPI, CASH, BANK_TRANSFER, CARD
+  notes       String?
+  receiptUrl  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+  @@index([expenseDate])
+}
+
+model PublicRelation {
+  id          Int      @id @default(autoincrement())
+  location    String
+  visitDate   DateTime @default(now())
+  description String?
+  atmosphere  String?
+  assemblyId  Int
+  createdBy   String?
+  createdAt   DateTime @default(now())
+  assembly    Assembly @relation(fields: [assemblyId], references: [id])
+}
+
+model JansamparkRoute {
+  id              Int               @id @default(autoincrement())
+  date            DateTime          @default(now())
+  assemblyId      Int
+  posterMade      Boolean           @default(false)
+  posterMadeAt    DateTime?
+  posterMadeBy    Int?
+  posterNotNeeded Boolean           @default(false)
+  posterStatus    String?
+  createdAt       DateTime          @default(now())
+  posterUser      User?             @relation(fields: [posterMadeBy], references: [id])
+  assembly        Assembly          @relation(fields: [assemblyId], references: [id])
+  visits          JansamparkVisit[]
+}
+
+model JansamparkVisit {
+  id         Int             @id @default(autoincrement())
+  village    String
+  time       String?
+  atmosphere String?
+  notes      String?
+  routeId    Int
+  route      JansamparkRoute @relation(fields: [routeId], references: [id])
+}
+
+model User {
+  id                    Int                      @id @default(autoincrement())
+  email                 String?                  @unique
+  emailVerified         DateTime?
+  image                 String?
+  username              String?                  @unique
+  password              String?
+  role                  String                   @default("CANDIDATE")
+  status                String                   @default("Pending")
+  expiryDate            DateTime?
+  assemblyId            Int?
+  campaignId            Int?
+  name                  String?
+  mobile                String?
+  createdAt             DateTime                 @default(now())
+  updatedAt             DateTime                 @updatedAt
+
+  // Personal Branding (moved from Assembly or added)
+  facebookUrl           String?
+  instagramUrl          String?
+  twitterUrl            String?
+
+  accounts              Account[]
+  campaignMaterials     CampaignMaterial[]       @relation("CampaignMaterials")
+  acceptedPostRequests  CandidatePostRequest[]   @relation("AcceptedPostRequests")
+  candidatePostRequests CandidatePostRequest[]   @relation("CandidatePostRequests")
+  posterRoutes          JansamparkRoute[]
+  sessions              Session[]
+  approvedContent       SocialMediaApproval[]    @relation("ApprovedContent")
+  createdApprovals      SocialMediaApproval[]    @relation("CreatedApprovals")
+  systemLogs            SystemLog[]
+  campaign              Campaign?                @relation(fields: [campaignId], references: [id])
+  assembly              Assembly?                @relation(fields: [assemblyId], references: [id])
+  sharedAssignments     UserAssemblyAssignment[]
+  socialSessions        SocialSession[]
+  designerTasks         CentralContentTask[]     @relation("DesignerTasks")
+  managerTasks          CentralContentTask[]     @relation("ManagerTasks")
+  candidateCentralTasks CentralContentTask[]     @relation("CandidateCentralTasks")
+  dealPrice             Float?                   @default(0)
+  paymentDueDate        DateTime?
+  adminUpiId            String?                  @default("voteraction@slc")
+  isTrial               Boolean?                 @default(false)
+  trialExpiryDate       DateTime?
+  enabledFeatures       String?
+  hasCompletedTour      Boolean                  @default(false)
+  payments              CandidatePayment[]
+  installments          PaymentInstallment[]
+  verificationRequests  PaymentVerificationRequest[]
+  aiChatSessions        AiChatSession[]
+  evmConfig             EvmConfig?               @relation("CandidateEvmConfig")
+  worker                Worker?
+  lastLoginAt           DateTime?
+  lastActiveAt          DateTime?
+  lastPlatform          String?                  @default("WEB") // "APP" or "WEB"
+  lastDevice            String?
+  lastAppVersion        String?
+  lastIpAddress         String?
+  lastRoute             String?
+  isOnline              Boolean                  @default(false)
+  loginCount            Int                      @default(0)
+  isDemoUser            Boolean                  @default(false)  // Demo/Trial user flag
+  activitySessions      UserActivitySession[]
+  tickets               SupportTicket[]
+}
+
+model CandidatePayment {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  amount      Float
+  paymentDate DateTime @default(now())
+  paymentMode String   @default("UPI")
+  referenceNo String?
+  notes       String?
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model PaymentInstallment {
+  id          Int       @id @default(autoincrement())
+  userId      Int
+  title       String    @default("किस्त")
+  amount      Float
+  dueDate     DateTime
+  status      String    @default("PENDING") // PENDING, PAID, OVERDUE
+  paidAmount  Float     @default(0)
+  paidAt      DateTime?
+  utrNumber   String?
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model PaymentVerificationRequest {
+  id            Int       @id @default(autoincrement())
+  userId        Int
+  installmentId Int?
+  amount        Float
+  utrNumber     String
+  paymentMode   String    @default("UPI")
+  status        String    @default("PENDING") // PENDING, APPROVED, REJECTED
+  submittedAt   DateTime  @default(now())
+  approvedAt    DateTime?
+  approvedBy    Int?
+  extendedDate  DateTime?
+  adminNotes    String?
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Account {
+  id                Int     @id @default(autoincrement())
+  userId            Int
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           Int      @id @default(autoincrement())
+  sessionToken String   @unique
+  userId       Int
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SystemLog {
+  id            Int       @id @default(autoincrement())
+  action        String
+  details       String?
+  userId        Int?
+  assemblyId    Int?
+  candidateName String?
+  userRole      String?
+  userName      String?
+  userMobile    String?
+  changeType    String?
+  tableName     String?
+  recordId      String?
+  oldValue      String?
+  newValue      String?
+  platform      String?   @default("WEB")
+  ipAddress     String?
+  createdAt     DateTime  @default(now())
+  user          User?     @relation(fields: [userId], references: [id])
+  assembly      Assembly? @relation(fields: [assemblyId], references: [id])
+
+  @@index([assemblyId])
+  @@index([userId])
+  @@index([createdAt])
+  @@index([changeType])
+  @@index([userRole])
+}
+
+model Lead {
+  id        Int      @id @default(autoincrement())
+  name      String
+  phone     String
+  assembly  String
+  party     String?
+  role      String?
+  message   String?
+  status    String   @default("PENDING") // PENDING, CONTACTED, CLOSED
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([phone])
+  @@index([status])
+}
+
+model Voter {
+  id                 Int             @id @default(autoincrement())
+  name               String
+  nameEn             String?
+  nameHi             String?
+  age                Int?
+  gender             String?
+  relativeName       String?
+  relativeNameEn     String?
+  relativeNameHi     String?
+  relationType       String?
+  houseNumber        String?
+  houseNoRaw         String?
+  houseNoClean       String?
+  fullAddressEn      String?
+  fullAddressHi      String?
+  serialNo           Int?
+  familySize         Int             @default(1)
+  epic               String?         @unique
+  boothNumber        Int?
+  village            String?
+  villageEn          String?
+  villageHi          String?
+  area               String?
+  caste              String?
+  subCaste           String?
+  surname            String?
+  casteCategory      String?
+  religion           String?
+  familyId           String?
+  supportStatus      String          @default("Neutral")
+  notes              String?
+  mobile             String?
+  isVoted            Boolean         @default(false)
+  isHead             Boolean         @default(false)
+  isPwD              Boolean         @default(false)
+  isImportant        Boolean         @default(false)
+  isOutstation       Boolean         @default(false)
+  outstationCity     String?
+  willVoteStatus     String          @default("unconfirmed") // yes, no, doubtful, unconfirmed
+  isInfluencer       Boolean         @default(false)
+  influencerDesignation String?      // प्रधान, BDC, कोटेदार, डॉक्टर आदि
+  influencerVoteImpact  Int          @default(0)
+  influencerContacted   Boolean      @default(false)
+  needsPickup        Boolean         @default(false)
+  pickupStatus       String          @default("pending") // pending, assigned, picked, dropped
+  dataQualityScore   Int             @default(100)
+  parsingLayer       String          @default("OCR_PRIMARY")
+  verificationStatus String          @default("VERIFIED")
+  eciStatus          String          @default("IN_LIST")
+  status             String          @default("Active")
+  updatedByName      String?
+  assemblyId         Int
+  importJobId        Int?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  pannaPramukhId     Int?
+  householdId        Int?
+  votedSentiment     String?         // Legacy: for Support/Oppose/Neutral
+  votedPartyId       Int?            // New: Link to specific Party
+  importJob          ImportJob?      @relation(fields: [importJobId], references: [id])
+  assembly           Assembly        @relation(fields: [assemblyId], references: [id])
+  pannaPramukh       Worker?         @relation("PannaPramukhVoters", fields: [pannaPramukhId], references: [id])
+  household          Household?      @relation(fields: [householdId], references: [id])
+  votedParty         Party?          @relation(fields: [votedPartyId], references: [id])
+  feedbacks          VoterFeedback[]
+
+  @@index([boothNumber])
+  @@index([pannaPramukhId])
+  @@index([householdId])
+  @@index([surname])
+  @@index([caste])
+  @@index([village])
+  @@index([assemblyId])
+  @@index([importJobId])
+  @@index([votedPartyId])
+  editRequests VoterEditRequest[]
+}
+
+model VoterFeedback {
+  id            Int      @id @default(autoincrement())
+  voterId       Int
+  campaignId    Int
+  supportStatus String   @default("Neutral")
+  verificationStatus String          @default("VERIFIED")
+  eciStatus          String          @default("IN_LIST")
+  notes         String?
+  isVoted       Boolean  @default(false)
+  status        String   @default("Active")
+  mobile        String?
+  votedSentiment String?         // Added for Poll Day Tracking
+  updatedByName String?
+  votedPartyId  Int?            // New: Link to specific Party
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  campaign      Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  voter         Voter    @relation(fields: [voterId], references: [id], onDelete: Cascade)
+  votedParty    Party?   @relation(fields: [votedPartyId], references: [id])
+
+  @@unique([voterId, campaignId])
+}
+
+model Booth {
+  id                Int      @id @default(autoincrement())
+  number            Int
+  name              String?
+  nameEn            String?
+  nameHi            String?
+  wardNo            String?
+  villageNameEn     String?
+  villageNameHi     String?
+  localityMohallaEn String?
+  localityMohallaHi String?
+  policeStationEn   String?
+  policeStationHi   String?
+  tehsilEn          String?
+  pincode           String?
+  districtEn        String?
+  area              String?
+  totalVoters       Int      @default(0)
+  coveragePercent   Int      @default(0)
+  status            String   @default("Medium")
+  inchargeName      String?
+  inchargeMobile    String?
+  historicalResults String?
+  lokSabhaResults   String?
+  casteEquation     String?
+  turnout           Float    @default(0)    // Added for Poll Day Live Turnout
+  turnoutHistory    String?                 // Added for Poll Day (JSON list of hourly %s)
+  boothStatus       String   @default("Normal") // Added for Poll Day Alerts (Normal/Alert)
+  needsExcelUpload  Boolean  @default(false)    // Mark to Upload Excel
+  assemblyId        Int
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  assembly          Assembly @relation(fields: [assemblyId], references: [id])
+  workers           Worker[]
+
+  @@unique([number, assemblyId])
+}
+
+model Worker {
+  id                Int                @id @default(autoincrement())
+  name              String
+  mobile            String?            @unique
+  epic              String?
+  voterId           Int?
+  type              String             @default("FIELD")
+  userId            Int?               @unique
+  boothId           Int?               // Primary booth (backward compat)
+  boothIds          String?            // JSON array of all assigned booth IDs e.g. "[1,2,3]"
+  pollingStationName String?           // Assigned polling station name
+  pollingStationCode String?           // Assigned polling station code e.g. "PS-01"
+  assignedVillages  String?            // JSON array of assigned village names for Ground Worker e.g. '["सौरी", "कटघरा"]'
+  housesCovered     Int                @default(0)
+  attendanceRate    Int                @default(0)
+  performanceScore  Int                @default(0)
+  totalPoints       Int                @default(0)
+  assemblyId        Int
+  campaignId        Int?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  deletedAt         DateTime?
+  tasks             Task[]
+  assignedVoters    Voter[]            @relation("PannaPramukhVoters")
+  assignedHouseholds Household[]       @relation("AssignedHouseholds")
+  householdVisits   HouseholdVisit[]
+  user              User?              @relation(fields: [userId], references: [id])
+  booth             Booth?             @relation(fields: [boothId], references: [id])
+  campaign          Campaign?          @relation(fields: [campaignId], references: [id])
+  assembly          Assembly           @relation(fields: [assemblyId], references: [id])
+  workerJanSamparks WorkerJanSampark[]
+  socialTasks       WorkerSocialTask[]
+  pointLogs         WorkerPointLog[]
+  editRequests      VoterEditRequest[]
+
+  @@index([assemblyId])
+}
+
+
+model WorkerPointLog {
+  id          Int      @id @default(autoincrement())
+  workerId    Int
+  points      Int
+  action      String
+  description String?
+  createdAt   DateTime @default(now())
+  worker      Worker   @relation(fields: [workerId], references: [id])
+
+  @@index([workerId])
+}
+
+model Task {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String?
+  status      String    @default("Pending")
+  priority    String    @default("Medium")
+  dueDate     DateTime?
+  workerId    Int
+  assemblyId  Int
+  report      String?
+  mediaUrls   String?
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  worker      Worker    @relation(fields: [workerId], references: [id])
+  assembly    Assembly  @relation(fields: [assemblyId], references: [id])
+
+  @@index([workerId])
+  @@index([assemblyId])
+}
+
+model Issue {
+  id            Int      @id @default(autoincrement())
+  title         String
+  description   String?
+  category      String?
+  priority      String   @default("Medium")
+  status        String   @default("Open")
+  boothNumber   Int?
+  reportedBy    String?
+  daysPending   Int      @default(0)
+  assemblyId    Int
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  updatedByName String?
+  area          String?
+  mediaUrls     String?
+  videoUrl      String?
+  village       String?
+  assembly      Assembly @relation(fields: [assemblyId], references: [id])
+
+  @@index([assemblyId])
+}
+
+model SocialPost {
+  id              Int       @id @default(autoincrement())
+  content         String
+  imageUrl        String?
+  status          String    @default("Draft")
+  postType        String    @default("Post")
+  platform        String?
+  assemblyId      Int
+  createdBy       String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  publishedAt     DateTime?
+  eventName       String?
+  importantPeople String?
+  location        String?
+  mediaUrls       String?
+  videoUrl        String?
+  liveLink        String?
+  externalId      String?
+  assembly        Assembly  @relation(fields: [assemblyId], references: [id])
+
+  @@index([assemblyId])
+  @@index([status])
+  @@index([postType])
+}
+
+model ImportJob {
+  id            Int       @id @default(autoincrement())
+  fileName      String
+  filePath      String
+  status        String    @default("PENDING")
+  progress      Int       @default(0)
+  assemblyId    Int
+  boothNumber   Int?
+  boothName     String?
+  commonAddress String?
+  expectedCount Int?
+  startPage     Int?
+  endPage       Int?
+  totalVoters   Int       @default(0)
+  errorMessage  String?
+  logs          String?
+  addedAt       DateTime  @default(now())
+  updatedAt     DateTime  @default(now()) @updatedAt
+  completedAt   DateTime?
+  assembly      Assembly  @relation(fields: [assemblyId], references: [id])
+  voters        Voter[]
+}
+
+model WorkerJanSampark {
+  id          Int      @id @default(autoincrement())
+  personName  String
+  mobile      String?
+  village     String?
+  description String?
+  imageUrl    String?
+  atmosphere  String?  @default("Neutral")
+  workerId    Int
+  assemblyId  Int
+  voterId     Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  assembly    Assembly @relation(fields: [assemblyId], references: [id])
+  worker      Worker   @relation(fields: [workerId], references: [id])
+}
+
+model Party {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  color     String   @default("#1E3A8A")
+  logo      String?
+  sortOrder Int      @default(0)
+  state     String   @default("National")
+  createdAt DateTime @default(now())
+  voters    Voter[]
+  feedbacks VoterFeedback[]
+}
+
+model ElectionHistory {
+  id             Int      @id @default(autoincrement())
+  year           Int
+  candidateName  String
+  partyName      String
+  votesReceived  Int
+  votePercentage Float?
+  totalVotes     Int?
+  result         String?
+  margin         Int?
+  assemblyId     Int
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  assembly       Assembly @relation(fields: [assemblyId], references: [id])
+
+  @@index([assemblyId])
+  @@index([year])
+}
+
+model CandidatePostRequest {
+  id              Int                @id @default(autoincrement())
+  subject         String
+  location        String
+  importantPeople String?
+  description     String?
+  photoUrls       String?
+  videoUrls       String?
+  postType        String             @default("Post")
+  status          String             @default("PENDING")
+  facebookUrl     String?
+  twitterUrl      String?
+  instagramUrl    String?
+  whatsappUrl     String?
+  publishedAt     DateTime?
+  assemblyId      Int
+  createdBy       Int
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  acceptedAt      DateTime?
+  acceptedBy      Int?
+  acceptor        User?              @relation("AcceptedPostRequests", fields: [acceptedBy], references: [id])
+  creator         User               @relation("CandidatePostRequests", fields: [createdBy], references: [id])
+  assembly        Assembly           @relation(fields: [assemblyId], references: [id])
+  workerTasks     WorkerSocialTask[]
+
+  @@index([assemblyId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model SocialMediaApproval {
+  id              Int       @id @default(autoincrement())
+  title           String
+  contentType     String
+  mediaUrls       String
+  notes           String?
+  status          String    @default("PENDING")
+  assemblyId      Int
+  createdBy       Int
+  approvedBy      Int?
+  createdAt       DateTime  @default(now())
+  approvedAt      DateTime?
+  rejectionReason String?
+  postedUrls      String?
+  postedAt        DateTime?
+  approver        User?     @relation("ApprovedContent", fields: [approvedBy], references: [id])
+  creator         User      @relation("CreatedApprovals", fields: [createdBy], references: [id])
+  assembly        Assembly  @relation(fields: [assemblyId], references: [id])
+
+  @@index([assemblyId])
+  @@index([status])
+}
+
+model CampaignMaterial {
+  id           Int                @id @default(autoincrement())
+  title        String
+  description  String?
+  materialType String
+  fileUrls     String
+  platform     String             @default("ALL")
+  expiresAt    DateTime?
+  assemblyId   Int
+  createdBy    Int
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  creator      User               @relation("CampaignMaterials", fields: [createdBy], references: [id])
+  assembly     Assembly           @relation(fields: [assemblyId], references: [id])
+  workerTasks  WorkerSocialTask[]
+
+  @@index([assemblyId])
+  @@index([createdAt])
+}
+
+model WorkerSocialTask {
+  id                 Int                     @id @default(autoincrement())
+  taskType           String
+  postRequestId      Int?
+  campaignMaterialId Int?
+  workerId           Int
+  assemblyId         Int
+  dueDate            DateTime
+  liked              Boolean                 @default(false)
+  likedAt            DateTime?
+  shared             Boolean                 @default(false)
+  sharedAt           DateTime?
+  commented          Boolean                 @default(false)
+  commentedAt        DateTime?
+  sharedOnWhatsapp   Boolean                 @default(false)
+  sharedOnFacebook   Boolean                 @default(false)
+  sharedOnInstagram  Boolean                 @default(false)
+  status             String                  @default("PENDING")
+  completedAt        DateTime?
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
+  campaignMaterial   CampaignMaterial?       @relation(fields: [campaignMaterialId], references: [id])
+  postRequest        CandidatePostRequest?   @relation(fields: [postRequestId], references: [id])
+  assembly           Assembly                @relation(fields: [assemblyId], references: [id])
+  worker             Worker                  @relation(fields: [workerId], references: [id])
+  proofs             WorkerSocialTaskProof[]
+
+  @@index([workerId])
+  @@index([status])
+  @@index([dueDate])
+}
+
+model WorkerSocialTaskProof {
+  id            Int              @id @default(autoincrement())
+  taskId        Int
+  proofType     String
+  screenshotUrl String
+  createdAt     DateTime         @default(now())
+  expiresAt     DateTime
+  task          WorkerSocialTask @relation(fields: [taskId], references: [id])
+
+  @@index([taskId])
+  @@index([expiresAt])
+}
+
+model SocialSession {
+  id          Int      @id @default(autoincrement())
+  platform    String
+  candidateId Int
+  sessionData String
+  updatedBy   Int
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
+
+  // Locking Mechanism to prevent multiple-IP bans
+  lockedById  Int?
+  lockedAt    DateTime?
+
+  user        User @relation(fields: [candidateId], references: [id])
+
+  @@unique([platform, candidateId])
+  @@index([candidateId])
+}
+
+model UserAssemblyAssignment {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  assemblyId Int
+  role       String
+  assignedAt DateTime @default(now())
+  assembly   Assembly @relation(fields: [assemblyId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, assemblyId, role])
+  @@index([userId])
+  @@index([assemblyId])
+  @@index([role])
+}
+
+model Notification {
+  id          Int      @id @default(autoincrement())
+  title       String
+  message     String
+  type        String   @default("INFO")
+  isRead      Boolean  @default(false)
+  userId      Int?
+  assemblyId  Int?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([assemblyId])
+  @@index([isRead])
+}
+
+model PushSubscription {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model CentralContentTask {
+  id                Int      @id @default(autoincrement())
+  title             String?
+  instructions      String?
+  inputMediaUrls    String?  // Photos/videos provided by Manager (comma separated URLs)
+  outputMediaUrls   String?  // Result from Designer/Editor (comma separated URLs)
+  
+  status            String   @default("ASSIGNED") // ASSIGNED, SUBMITTED, CORRECTION_REQUESTED, REJECTED_BY_MANAGER, APPROVED_BY_MANAGER, SENT_TO_CANDIDATE, APPROVED_BY_CANDIDATE, REJECTED_BY_CANDIDATE
+  feedback          String?
+  
+  designerId        Int?     // User ID of the Designer/Editor
+  managerId         Int      // User ID of the Manager/Admin who created it
+  candidateId       Int?     // User ID of the target Candidate (once sent)
+  assemblyId        Int?     // Target assembly
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  designer          User?    @relation("DesignerTasks", fields: [designerId], references: [id])
+  manager           User     @relation("ManagerTasks", fields: [managerId], references: [id])
+  candidate         User?    @relation("CandidateCentralTasks", fields: [candidateId], references: [id])
+  assembly          Assembly? @relation(fields: [assemblyId], references: [id])
+
+  @@index([designerId])
+  @@index([managerId])
+  @@index([candidateId])
+  @@index([status])
+}
+
+model VoterEditRequest {
+  id          Int      @id @default(autoincrement())
+  voterId     Int
+  workerId    Int
+  assemblyId  Int
+  changes     String   // JSON string
+  status      String   @default("PENDING")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  voter       Voter    @relation(fields: [voterId], references: [id])
+  worker      Worker   @relation(fields: [workerId], references: [id])
+  assembly    Assembly @relation(fields: [assemblyId], references: [id])
+
+  @@index([assemblyId])
+  @@index([status])
+}
+
+model CloudFile {
+  id              String      @id @default(cuid())
+  fileName        String
+  fileSize        Int
+  mimeType        String
+  provider        String      @default("GOOGLE_DRIVE")
+  externalId      String      // ID on Google Drive/Mega
+  proxiedUrl      String?     // Optional: cache the local proxy URL
+  assemblyId      Int?
+  userId          Int?
+  uploaderName    String?
+  category        String?     // e.g. 'Permission', 'Voter_List', 'Pamphlet', 'Other'
+  expiresAt       DateTime
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([expiresAt])
+  @@index([externalId])
+}
+model SystemSettings {
+  id                Int      @id @default(autoincrement())
+  key               String   @unique
+  value             String
+  description       String?
+  updatedBy         Int?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([key])
+}
+
+model Household {
+  id                 Int              @id @default(autoincrement())
+  householdCode      String           // e.g. H-125-0042
+  assemblyId         Int
+  boothNumber        Int
+  village            String?
+  villageEn          String?
+  villageHi          String?
+  houseNumber        String?
+  fullAddress        String?
+  tehsil             String?
+  district           String?
+  state              String           @default("Uttar Pradesh")
+  pincode            String?
+  latitude           Float?
+  longitude          Float?
+  locationStatus     String           @default("Unmapped") // Unmapped, Approximate, Geocoded, Field_Verified
+  assignedWorkerId   Int?
+  verifiedAt         DateTime?
+  verifiedByWorkerId Int?
+  notes              String?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  assembly           Assembly         @relation(fields: [assemblyId], references: [id])
+  assignedWorker     Worker?          @relation("AssignedHouseholds", fields: [assignedWorkerId], references: [id])
+  voters             Voter[]
+  visits             HouseholdVisit[]
+
+  @@unique([assemblyId, boothNumber, village, houseNumber])
+  @@index([assemblyId])
+  @@index([boothNumber])
+  @@index([village])
+  @@index([locationStatus])
+  @@index([assignedWorkerId])
+}
+
+model HouseholdVisit {
+  id          Int       @id @default(autoincrement())
+  householdId Int
+  workerId    Int?
+  visitDate   DateTime  @default(now())
+  status      String    @default("Visited") // Visited, Revisit_Required, Unable_to_Contact, Scheduled_Followup
+  notes       String?
+  latitude    Float?
+  longitude   Float?
+  eventId     Int?
+  createdAt   DateTime  @default(now())
+
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  worker      Worker?   @relation(fields: [workerId], references: [id])
+  event       Event?    @relation(fields: [eventId], references: [id])
+
+  @@index([householdId])
+  @@index([workerId])
+  @@index([status])
+}
+
+model Event {
+  id                  Int              @id @default(autoincrement())
+  title               String
+  type                String           @default("Public_Meeting") // Public_Meeting, Door_To_Door, Worker_Meeting, Nukkad_Sabha, Rally, Training, Other
+  assemblyId          Int
+  campaignId          Int?
+  date                DateTime
+  startTime           String?
+  endTime             String?
+  location            String?
+  village             String?          // Selected village/ward
+  wardNo              String?          // Optional ward number
+  address             String?
+  latitude            Float?
+  longitude           Float?
+  responsibleName     String?
+  responsibleMobile   String?
+  responsibleWorkerId Int?
+  assignedWorkerIds   String?          // JSON array of worker IDs
+  expectedAttendance  Int              @default(0)
+  actualAttendance    Int              @default(0)
+  status              String           @default("Scheduled") // Draft, Scheduled, Upcoming, Ongoing, Completed, Cancelled, Postponed
+  priority            String           @default("Medium") // High, Medium, Low
+  description         String?
+  notes               String?
+  attachments         String?          // JSON array of photo/file URLs
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  assembly            Assembly         @relation(fields: [assemblyId], references: [id])
+  visits              HouseholdVisit[]
+
+  @@index([assemblyId])
+  @@index([date])
+  @@index([status])
+  @@index([type])
+}
+
+model EvmConfig {
+  id               Int           @id @default(autoincrement())
+  assemblyId       Int?
+  candidateId      Int?          @unique
+  candidateNumber  Int           @default(1)
+  candidateName    String        @default("प्रत्याशी")
+  partyName        String        @default("पार्टी")
+  partySymbol      String?
+  dummyCandidates  String        @default("[]") // JSON array of 15 other candidates
+  isActive         Boolean       @default(true)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  assembly         Assembly?     @relation(fields: [assemblyId], references: [id], onDelete: Cascade)
+  candidate        User?         @relation("CandidateEvmConfig", fields: [candidateId], references: [id], onDelete: Cascade)
+  votes            EvmDemoVote[]
+}
+
+model EvmDemoVote {
+  id                   Int        @id @default(autoincrement())
+  evmConfigId          Int
+  assemblyId           Int
+  votedCandidateNumber Int
+  isTargetCandidate    Boolean    @default(true)
+  referrerUserId       Int?
+  referrerType         String?    // CANDIDATE, BOOTH_MANAGER, PANNA_PRAMUKH, WORKER, DIRECT
+  boothNumber          Int?
+  voterIdentifier      String?    // Device/browser fingerprint hash
+  ipAddress            String?
+  createdAt            DateTime   @default(now())
+
+  evmConfig            EvmConfig  @relation(fields: [evmConfigId], references: [id], onDelete: Cascade)
+
+  @@index([assemblyId])
+  @@index([referrerUserId])
+  @@index([boothNumber])
+  @@index([voterIdentifier])
+  @@index([createdAt])
+}
+
+model PollSurvey {
+  id               Int              @id @default(autoincrement())
+  assemblyId       Int
+  creatorId        Int?
+  title            String           @default("जनमत सर्वे 2026")
+  question         String
+  options          String           // JSON string of options: [{ id, name, headline2, photoUrl, partyLogoUrl }]
+  durationDays     Int?             // e.g. 1, 3, 7, 30, or null for permanent
+  expiresAt        DateTime?        // Expiry timestamp
+  isActive         Boolean          @default(true)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  assembly         Assembly         @relation(fields: [assemblyId], references: [id], onDelete: Cascade)
+  votes            PollSurveyVote[]
+
+  @@index([assemblyId])
+  @@index([isActive])
+}
+
+model PollSurveyVote {
+  id                   Int         @id @default(autoincrement())
+  surveyId             Int
+  assemblyId           Int
+  selectedOptionIndex  Int
+  ipAddress            String?
+  deviceFingerprint    String?
+  referrerUserId       Int?
+  referrerType         String?     // CANDIDATE, BOOTH_MANAGER, PANNA_PRAMUKH, WORKER, DIRECT
+  boothNumber          Int?
+  createdAt            DateTime    @default(now())
+
+  survey               PollSurvey  @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+
+  @@index([surveyId])
+  @@index([assemblyId])
+  @@index([ipAddress])
+  @@index([deviceFingerprint])
+  @@index([referrerUserId])
+  @@index([createdAt])
+}
+
+model SuperAdminEvmConfig {
+  id              Int      @id @default(1)
+  title           String   @default("सुपर एडमिन मास्टर ईवीएम")
+  slots           String   @default("[]") // JSON string of 16 slots: [{ number, name, party, symbol, isTarget }]
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model EciExpense {
+  id              Int      @id @default(autoincrement())
+  assemblyId      Int
+  expenseDate     DateTime @default(now())
+  category        String   // vehicle_fuel, publicity_material, rally_tent_sound, refreshments, digital_social, office_admin, other
+  subCategory     String?
+  amount          Float
+  vendorName      String?
+  billVoucherNo   String?
+  billPhotoUrl    String?
+  paymentMode     String   @default("cash") // cash, bank_transfer, upi, cheque
+  createdById     Int?
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  assembly        Assembly @relation(fields: [assemblyId], references: [id], onDelete: Cascade)
+
+  @@index([assemblyId])
+  @@index([category])
+  @@index([expenseDate])
+}
+
+model VigilanceAlert {
+  id              Int      @id @default(autoincrement())
+  assemblyId      Int
+  boothNumber     Int
+  reportedById    Int?
+  reportedByName  String?
+  alertType       String   // mcc_violation, cash_liquor_distribution, fake_voting_attempt, booth_tension, evm_malfunction, other
+  description     String?
+  evidencePhotoUrl String?
+  location        String?
+  status          String   @default("active") // active, escalated_to_eci, resolved, dismissed
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  assembly        Assembly @relation(fields: [assemblyId], references: [id], onDelete: Cascade)
+
+  @@index([assemblyId])
+  @@index([boothNumber])
+  @@index([status])
+}
+
+model AiChatSession {
+  id          String          @id @default(cuid())
+  userId      Int
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assemblyId  Int?
+  title       String          @default("नई बातचीत")
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  messages    AiChatMessage[]
+
+  @@index([userId])
+}
+
+model AiChatMessage {
+  id          String        @id @default(cuid())
+  sessionId   String
+  session     AiChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  senderRole  String        // 'user', 'assistant', 'superadmin'
+  senderName  String?
+  content     String
+  createdAt   DateTime      @default(now())
+
+  @@index([sessionId])
+}
+
+model SystemSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model UserActivitySession {
+  id           Int       @id @default(autoincrement())
+  userId       Int
+  role         String
+  assemblyId   Int?
+  campaignId   Int?
+  platform     String    @default("WEB") // "APP" or "WEB"
+  appVersion   String?
+  deviceInfo   String?   // e.g. "Android 14 (Samsung SM-G998B)", "Windows 11 (Chrome 128)"
+  browser      String?   // e.g. "Chrome", "Safari", "Mobile App"
+  os           String?   // e.g. "Android", "iOS", "Windows", "macOS"
+  ipAddress    String?
+  city         String?
+  currentRoute String?
+  loginAt      DateTime  @default(now())
+  lastActiveAt DateTime  @default(now())
+  isOnline     Boolean   @default(true)
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assembly     Assembly? @relation(fields: [assemblyId], references: [id])
+
+  @@index([userId])
+  @@index([assemblyId])
+  @@index([lastActiveAt])
+  @@index([isOnline])
+  @@index([platform])
+}
+
+model SupportTicket {
+  id              Int       @id @default(autoincrement())
+  ticketNumber    String    @unique // e.g. "TKT-1001"
+  userId          Int
+  userName        String
+  userPhone       String?
+  userRole        String
+  assemblyId      Int?
+  assemblyName    String?
+  candidateName   String?   // किस कैंडिडेट की टीम का है
+  category        String    @default("तकनीकी समस्या") // तकनीकी समस्या, डेटा / वोटर लिस्ट, लॉगिन / अकाउंट, ईवीएम, अन्य
+  subject         String
+  description     String
+  mediaUrls       String?   // JSON array of uploaded screenshot URLs
+  deviceInfo      String?   // User Agent / OS / Device info
+  status          String    @default("Open") // Open, In-Progress, Resolved, Closed
+  priority        String    @default("Normal") // Normal, High, Urgent
+  resolutionNotes String?   // समाधान विवरण (क्या समाधान किया गया)
+  resolvedAt      DateTime?
+  isDismissed     Boolean   @default(false) // क्या यूजर ने फ्लोटिंग कार्ड बंद कर दिया
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@index([assemblyId])
+}
+
+model BoothTransport {
+  id                 Int      @id @default(autoincrement())
+  assemblyId         Int
+  pollingStationName String?
+  boothNumbers       String?  // Comma-separated list of covered booths, e.g. "1, 2, 3"
+  boothNumber        Int?     // Primary/First booth number
+  vehicleType        String
+  vehicleNumber      String?
+  driverName         String
+  driverMobile       String
+  capacity           Int?     @default(4)
+  status             String   @default("ACTIVE")
+  notes              String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([assemblyId])
+  @@index([boothNumber])
+  @@index([pollingStationName])
+}
+

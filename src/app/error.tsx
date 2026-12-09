@@ -16,33 +16,53 @@ export default function ErrorBoundary({
 
         console.error('[App ErrorBoundary caught]:', error);
 
-        const isChunkError =
+        const errMsg = error?.message || '';
+        const isDeploymentOrChunkMismatch =
             error?.name === 'ChunkLoadError' ||
-            error?.message?.includes('Failed to load chunk') ||
-            error?.message?.includes('Loading chunk');
+            errMsg.includes('Failed to load chunk') ||
+            errMsg.includes('Loading chunk') ||
+            errMsg.includes('Failed to find Server Action') ||
+            errMsg.includes('older or newer deployment') ||
+            errMsg.includes('digest');
 
-        if (isChunkError) {
+        if (isDeploymentOrChunkMismatch) {
             try {
-                const lastReload = Number(sessionStorage.getItem('va_error_reload_ts') || 0);
+                const lastReload = Number(sessionStorage.getItem('va_deployment_reload_ts') || 0);
                 const now = Date.now();
-                if (now - lastReload > 30000) {
-                    sessionStorage.setItem('va_error_reload_ts', String(now));
-                    window.location.reload();
+                if (now - lastReload > 15000) {
+                    sessionStorage.setItem('va_deployment_reload_ts', String(now));
+                    if (typeof window !== 'undefined') {
+                        const win = window as any;
+                        if ('caches' in win) {
+                            win.caches.keys().then((keys: any[]) => Promise.all(keys.map((k: any) => win.caches.delete(k)))).finally(() => {
+                                win.location.replace(win.location.pathname);
+                            });
+                        } else {
+                            win.location.replace(win.location.pathname);
+                        }
+                    }
                 }
             } catch (e) {}
         }
     }, [error]);
 
-    const handleRetry = () => {
+    const handleRetry = async () => {
         setRetrying(true);
         if (typeof window !== 'undefined') {
             try {
                 if ('caches' in window) {
-                    caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
+                    const keys = await caches.keys();
+                    await Promise.all(keys.map((k) => caches.delete(k)));
                 }
-                sessionStorage.removeItem('va_error_reload_ts');
+                if ('serviceWorker' in navigator) {
+                    const registrations = await navigator.serviceWorker.getRegistrations();
+                    for (const registration of registrations) {
+                        await registration.unregister();
+                    }
+                }
+                sessionStorage.clear();
             } catch (e) {}
-            window.location.href = window.location.pathname + '?_r=' + Date.now();
+            window.location.replace(window.location.pathname);
         } else {
             reset();
         }

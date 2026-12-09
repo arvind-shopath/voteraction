@@ -4,19 +4,20 @@
  */
 'use client';
 
-import React, { useState, useEffect, useMemo, memo } from 'react';
+import React, { useState, useEffect, useMemo, useRef, memo } from 'react';
 import Link from 'next/link';
 import {
     AlertTriangle, TrendingUp, CheckCircle2, Clock, MapPin, Search, Eye, X,
     Phone, MessageSquare, Send, Megaphone, Users, ShieldAlert, ArrowUpRight,
     Loader2, Check, UserCheck, AlertOctagon, Sparkles, ExternalLink, RefreshCw,
-    Activity
+    Activity, Truck, Building2
 } from 'lucide-react';
 import {
     getWarRoomStats, updateIssueStatus, getBoothWarRoomDetails,
     sendWarRoomAlert, getAssemblyWorkersList
 } from '@/app/actions/dashboard';
 import { getVigilanceAlerts, updateVigilanceAlertStatus } from '@/app/actions/voters';
+import { getBoothTransports } from '@/app/actions/transport';
 import { useSession } from '@/hooks/useSafeSession';
 
 // Isolated clock component that only re-renders itself every second
@@ -91,6 +92,44 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
     const [incidentDesc, setIncidentDesc] = useState('');
     const [incidentPriority, setIncidentPriority] = useState('High');
     const [submittingIncident, setSubmittingIncident] = useState(false);
+
+    // --- BOOTH TRANSPORT MODAL STATE ---
+    const [transportModalBooth, setTransportModalBooth] = useState<{ boothNumber: number; boothName: string } | null>(null);
+    const [boothTransportsList, setBoothTransportsList] = useState<any[]>([]);
+    const [transportIncharge, setTransportIncharge] = useState<{ name: string; mobile: string } | null>(null);
+    const [loadingBoothTransports, setLoadingBoothTransports] = useState(false);
+    const boothTransportsCacheRef = useRef<Map<number, any[]>>(new Map());
+
+    const openBoothTransportModal = async (boothNum: number, bName: string) => {
+        setTransportModalBooth({ boothNumber: boothNum, boothName: bName });
+        const cached = boothTransportsCacheRef.current.get(boothNum);
+        if (cached) {
+            setBoothTransportsList(cached);
+            setLoadingBoothTransports(false);
+        } else {
+            setBoothTransportsList([]);
+            setLoadingBoothTransports(true);
+        }
+        try {
+            const res = await getBoothTransports(assemblyId, boothNum);
+            if (res.success && Array.isArray(res.data)) {
+                boothTransportsCacheRef.current.set(boothNum, res.data);
+                setBoothTransportsList(res.data);
+                setTransportIncharge(res.transportIncharge || null);
+            } else if (!cached) {
+                setBoothTransportsList([]);
+                setTransportIncharge(null);
+            }
+        } catch (e) {
+            console.error('Error fetching booth transports:', e);
+            if (!cached) {
+                setBoothTransportsList([]);
+                setTransportIncharge(null);
+            }
+        } finally {
+            setLoadingBoothTransports(false);
+        }
+    };
 
     const load = async () => {
         try {
@@ -282,31 +321,6 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
         }
     };
 
-    if (loading) {
-        return (
-            <div style={{ height: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748B', flexDirection: 'column', gap: '20px' }}>
-                <div className="animate-spin" style={{ width: '40px', height: '40px', border: '4px solid #F1F5F9', borderTopColor: '#2563EB', borderRadius: '50%' }}></div>
-                <p style={{ fontWeight: '700' }}>वार रूम डेटा लोड हो रहा है...</p>
-            </div>
-        );
-    }
-
-    if (!data) {
-        return (
-            <div style={{ height: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748B', flexDirection: 'column', gap: '16px', textAlign: 'center', padding: '20px' }}>
-                <AlertTriangle size={48} color="#F59E0B" />
-                <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0F172A' }}>वार रूम डेटा लोड नहीं हो सका</h3>
-                <p style={{ fontSize: '14px', color: '#64748B' }}>कृपया इंटरनेट कनेक्शन जाँचें या पुनः प्रयास करें।</p>
-                <button
-                    onClick={load}
-                    style={{ background: '#2563EB', color: '#fff', border: 'none', padding: '10px 20px', borderRadius: '12px', fontWeight: '700', cursor: 'pointer' }}
-                >
-                    पुनः लोड करें
-                </button>
-            </div>
-        );
-    }
-
     const filteredBooths = useMemo(() => {
         if (!data?.booths) return [];
         let filtered = [...data.booths];
@@ -335,6 +349,31 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
             return a.number - b.number;
         });
     }, [data?.booths, filter, searchTerm, session?.user]);
+
+    if (loading) {
+        return (
+            <div style={{ height: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748B', flexDirection: 'column', gap: '20px' }}>
+                <div className="animate-spin" style={{ width: '40px', height: '40px', border: '4px solid #F1F5F9', borderTopColor: '#2563EB', borderRadius: '50%' }}></div>
+                <p style={{ fontWeight: '700' }}>वार रूम डेटा लोड हो रहा है...</p>
+            </div>
+        );
+    }
+
+    if (!data) {
+        return (
+            <div style={{ height: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748B', flexDirection: 'column', gap: '16px', textAlign: 'center', padding: '20px' }}>
+                <AlertTriangle size={48} color="#F59E0B" />
+                <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0F172A' }}>वार रूम डेटा लोड नहीं हो सका</h3>
+                <p style={{ fontSize: '14px', color: '#64748B' }}>कृपया इंटरनेट कनेक्शन जाँचें या पुनः प्रयास करें।</p>
+                <button
+                    onClick={load}
+                    style={{ background: '#2563EB', color: '#fff', border: 'none', padding: '10px 20px', borderRadius: '12px', fontWeight: '700', cursor: 'pointer' }}
+                >
+                    पुनः लोड करें
+                </button>
+            </div>
+        );
+    }
 
     const stats = {
         avgTurnout: 0,
@@ -421,7 +460,7 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
                     const partyList = (stats.partyStats && stats.partyStats.length > 0)
                         ? stats.partyStats.map((ps: any) => ({
                             ...ps,
-                            symbol: ps.symbol || (ps.name?.includes('सपा') ? '🚴' : ps.name?.includes('भाजपा') ? '🪷' : ps.name?.includes('बसपा') ? '🐘' : '🏛️'),
+                            symbol: ps.symbol || (ps.name?.includes('सपा') ? '🚴' : ps.name?.includes('भाजपा') ? '🪷' : ps.name?.includes('बसपा') ? '🐘' : ps.name?.includes('पता नहीं') ? '❓' : '🏛️'),
                             isTarget: ps.isTarget || ps.name?.includes('सपा') || ps.name?.includes('SP')
                         }))
                         : defaultParties;
@@ -845,9 +884,37 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
 
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px', fontWeight: '800', color: '#64748B', borderTop: '1px solid #F1F5F9', paddingTop: '12px' }}>
                                 <span>{b.voted} / {b.total} वोट पड़े</span>
-                                <span style={{ color: '#2563EB', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                    कमांड <ArrowUpRight size={14} />
-                                </span>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <button
+                                        type="button"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            openBoothTransportModal(b.number, b.name || `बूथ संख्या ${b.number}`);
+                                        }}
+                                        style={{
+                                            background: '#FEF3C7',
+                                            color: '#92400E',
+                                            border: '1px solid #FCD34D',
+                                            padding: '4px 9px',
+                                            borderRadius: '8px',
+                                            fontSize: '11.5px',
+                                            fontWeight: '900',
+                                            cursor: 'pointer',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '4px',
+                                            boxShadow: '0 2px 4px rgba(180, 83, 9, 0.1)',
+                                            transition: 'transform 0.1s ease'
+                                        }}
+                                        title="इस बूथ के पोलिंग स्टेशन का वाहन व ड्राइवर देखें"
+                                    >
+                                        <Truck size={13} />
+                                        <span>वाहन</span>
+                                    </button>
+                                    <span style={{ color: '#2563EB', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                                        कमांड <ArrowUpRight size={14} />
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     );
@@ -1797,6 +1864,237 @@ export default function CandidateWarRoom({ assemblyId }: { assemblyId: number })
                         </div>
                     </div>
                 </>
+            )}
+
+            {/* 🚗 BOOTH TRANSPORT / DRIVER DETAILS MODAL */}
+            {transportModalBooth && (
+                <div style={{
+                    position: 'fixed',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    background: 'rgba(15, 23, 42, 0.75)',
+                    backdropFilter: 'blur(6px)',
+                    zIndex: 9999,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '16px'
+                }}>
+                    <div style={{
+                        background: '#FFFFFF',
+                        borderRadius: '28px',
+                        maxWidth: '520px',
+                        width: '100%',
+                        maxHeight: '90vh',
+                        overflowY: 'auto',
+                        padding: '24px',
+                        boxShadow: '0 25px 60px -15px rgba(15, 23, 42, 0.35)',
+                        border: '2px solid #FFFFFF'
+                    }}>
+                        {/* Header */}
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', borderBottom: '1px solid #F1F5F9', paddingBottom: '14px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                <div style={{
+                                    width: '42px',
+                                    height: '42px',
+                                    borderRadius: '14px',
+                                    background: 'linear-gradient(135deg, #F59E0B, #D97706)',
+                                    color: 'white',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    boxShadow: '0 4px 12px rgba(217, 119, 6, 0.3)'
+                                }}>
+                                    <Truck size={22} />
+                                </div>
+                                <div>
+                                    <div style={{ fontSize: '11px', fontWeight: '900', color: '#92400E', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+                                        पोलिंग स्टेशन वाहन व ड्राइवर
+                                    </div>
+                                    <h3 style={{ fontSize: '17px', fontWeight: '950', color: '#0F172A', margin: '2px 0 0 0' }}>
+                                        बूथ #{transportModalBooth.boothNumber} - {transportModalBooth.boothName}
+                                    </h3>
+                                </div>
+                            </div>
+                            <button
+                                onClick={() => setTransportModalBooth(null)}
+                                style={{
+                                    width: '34px',
+                                    height: '34px',
+                                    borderRadius: '10px',
+                                    border: 'none',
+                                    background: '#F1F5F9',
+                                    color: '#64748B',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    cursor: 'pointer',
+                                    fontWeight: '900',
+                                    fontSize: '15px'
+                                }}
+                            >
+                                ✕
+                            </button>
+                        </div>
+
+                        {loadingBoothTransports ? (
+                            <div style={{ padding: '40px 16px', textAlign: 'center', color: '#64748B' }}>
+                                <Loader2 size={32} className="animate-spin" style={{ margin: '0 auto 12px', color: '#2563EB' }} />
+                                <div style={{ fontSize: '14px', fontWeight: '800' }}>वाहन जानकारी लोड हो रही है...</div>
+                            </div>
+                        ) : boothTransportsList.length === 0 ? (
+                            <div style={{ textAlign: 'center', padding: '36px 16px', background: '#F8FAFC', borderRadius: '20px', border: '1.5px dashed #CBD5E1' }}>
+                                <div style={{ fontSize: '38px', marginBottom: '8px' }}>🚗</div>
+                                <h4 style={{ fontSize: '16px', fontWeight: '950', color: '#0F172A', margin: '0 0 6px 0' }}>
+                                    इस पोलिंग स्टेशन पर अभी कोई वाहन नियुक्त नहीं है
+                                </h4>
+                                <p style={{ fontSize: '12.5px', color: '#64748B', margin: '0 0 18px 0' }}>
+                                    {transportIncharge?.mobile
+                                        ? 'मतदाता आवागमन अथवा वाहन सहायता के लिए ट्रांसपोर्ट इंचार्ज से संपर्क करें या नया वाहन नियुक्त करें।'
+                                        : 'मतदाता आवागमन सहायता हेतु इस स्टेशन के लिए नया वाहन नियुक्त करें।'}
+                                </p>
+                                <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                                    {transportIncharge?.mobile ? (
+                                        <a
+                                            href={`tel:${transportIncharge.mobile}`}
+                                            style={{
+                                                display: 'inline-flex',
+                                                alignItems: 'center',
+                                                gap: '8px',
+                                                background: '#16A34A',
+                                                color: 'white',
+                                                padding: '10px 18px',
+                                                borderRadius: '12px',
+                                                fontWeight: '900',
+                                                fontSize: '13px',
+                                                textDecoration: 'none',
+                                                boxShadow: '0 4px 12px rgba(22, 163, 74, 0.3)'
+                                            }}
+                                        >
+                                            <Phone size={15} />
+                                            <span>ट्रांसपोर्ट इंचार्ज को कॉल ({transportIncharge.name ? `${transportIncharge.name} - ` : ''}{transportIncharge.mobile})</span>
+                                        </a>
+                                    ) : null}
+                                    <Link
+                                        href="/transport"
+                                        style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '6px',
+                                            background: '#2563EB',
+                                            color: 'white',
+                                            padding: '10px 18px',
+                                            borderRadius: '12px',
+                                            fontWeight: '900',
+                                            fontSize: '13px',
+                                            textDecoration: 'none',
+                                            boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)'
+                                        }}
+                                    >
+                                        <Truck size={15} />
+                                        <span>वाहन नियुक्त करें ➔</span>
+                                    </Link>
+                                </div>
+                            </div>
+                        ) : (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                                {boothTransportsList[0]?.pollingStationName && (
+                                    <div style={{ background: '#EFF6FF', border: '1px solid #BFDBFE', padding: '10px 14px', borderRadius: '14px', fontSize: '12.5px', color: '#1E40AF', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <Building2 size={16} />
+                                        <span>संबद्ध स्टेशन: <strong>{boothTransportsList[0].pollingStationName}</strong></span>
+                                    </div>
+                                )}
+
+                                {boothTransportsList.map((t: any) => {
+                                    const cleanMobile = (t.driverMobile || '').replace(/[^0-9]/g, '').slice(-10);
+                                    return (
+                                        <div
+                                            key={t.id}
+                                            style={{
+                                                background: '#FFFFFF',
+                                                border: '1.5px solid #FDE68A',
+                                                borderRadius: '18px',
+                                                padding: '14px',
+                                                boxShadow: '0 4px 12px rgba(245, 158, 11, 0.08)',
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                gap: '10px'
+                                            }}
+                                        >
+                                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                                <div>
+                                                    <div style={{ fontSize: '15px', fontWeight: '950', color: '#0F172A' }}>
+                                                        {t.vehicleType} {t.vehicleNumber && `· ${t.vehicleNumber}`}
+                                                    </div>
+                                                    <div style={{ fontSize: '12.5px', color: '#475569', fontWeight: '800', marginTop: '2px' }}>
+                                                        चालक: <strong style={{ color: '#0F172A' }}>{t.driverName}</strong> (क्षमता: {t.capacity || 4} सीट्स)
+                                                    </div>
+                                                </div>
+                                                <span style={{ background: '#DCFCE7', color: '#166534', padding: '3px 9px', borderRadius: '8px', fontSize: '11px', fontWeight: '900' }}>
+                                                    ✓ सक्रिय तैनात
+                                                </span>
+                                            </div>
+
+                                            {t.notes && (
+                                                <div style={{ fontSize: '12px', color: '#64748B', background: '#F8FAFC', padding: '6px 10px', borderRadius: '8px' }}>
+                                                    📝 {t.notes}
+                                                </div>
+                                            )}
+
+                                            <div style={{ display: 'flex', gap: '10px' }}>
+                                                <a
+                                                    href={`tel:${cleanMobile}`}
+                                                    style={{
+                                                        flex: 1,
+                                                        background: '#16A34A',
+                                                        color: 'white',
+                                                        padding: '10px',
+                                                        borderRadius: '12px',
+                                                        fontSize: '13px',
+                                                        fontWeight: '900',
+                                                        textDecoration: 'none',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        gap: '6px',
+                                                        boxShadow: '0 3px 8px rgba(22, 163, 74, 0.25)'
+                                                    }}
+                                                >
+                                                    <Phone size={14} />
+                                                    <span>कॉल करें ({cleanMobile})</span>
+                                                </a>
+                                                <a
+                                                    href={`https://wa.me/91${cleanMobile}?text=${encodeURIComponent(`नमस्कार ${t.driverName} जी, प्रत्याशी वॉर रूम से संपर्क किया जा रहा है। बूथ #${transportModalBooth.boothNumber} (${t.pollingStationName || ''}) के संबंध में।`)}`}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    style={{
+                                                        background: '#25D366',
+                                                        color: 'white',
+                                                        padding: '10px 16px',
+                                                        borderRadius: '12px',
+                                                        fontSize: '13px',
+                                                        fontWeight: '900',
+                                                        textDecoration: 'none',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        gap: '6px',
+                                                        boxShadow: '0 3px 8px rgba(37, 211, 102, 0.25)'
+                                                    }}
+                                                >
+                                                    <MessageSquare size={14} />
+                                                    <span>व्हाट्सएप</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </div>
+                </div>
             )}
 
             {(stats.activeIncidents || 0) > 0 && <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', border: '6px solid #EF4444', pointerEvents: 'none', zIndex: 9990, animation: 'emergency-flash 1.5s infinite' }}></div>}

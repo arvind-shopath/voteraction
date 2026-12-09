@@ -105,6 +105,7 @@ function getRoleCode(type?: string): string {
     if (t === 'FIELD' || t.includes('GROUND') || t.includes('FIELD')) return 'GW';
     if (t.includes('SOCIAL_MEDIA')) return 'SM';
     if (t.includes('CALL_CENTER')) return 'CC';
+    if (t === 'TRANSPORT_INCHARGE' || t.includes('TRANSPORT')) return 'TI';
     if (t.includes('OFFICE') || t.includes('WAR_ROOM')) return 'WR';
     return 'VK';
 }
@@ -217,6 +218,7 @@ const DigitalIdCard: React.FC<DigitalIdCardProps> = ({ worker, assemblyName, ass
         if (type === 'PANNA_PRAMUKH') return { name: 'पन्ना प्रमुख', icon: '📄' };
         if (type === 'FIELD') return { name: 'ग्राउंड वालंटियर', icon: '🤝' };
         if (type === 'SOCIAL_MEDIA' || type === 'SOCIAL_MEDIA_INCHARGE') return { name: 'सोशल मीडिया प्रभारी', icon: '📱' };
+        if (type === 'TRANSPORT_INCHARGE') return { name: 'ट्रांसपोर्ट प्रभारी', icon: '🚙' };
         if (type === 'CALL_CENTER') return { name: 'कॉल सेंटर वालंटियर', icon: '📞' };
         if (type === 'OFFICE_STAFF') return { name: 'वार रूम स्टाफ', icon: '🏢' };
         return { name: 'चुनाव वालंटियर', icon: '🎖️' };
@@ -567,6 +569,16 @@ const DigitalIdCard: React.FC<DigitalIdCardProps> = ({ worker, assemblyName, ass
                                     <div style={{ fontSize: '11px', color: '#0D9488', fontWeight: '700', marginTop: '2px' }}>
                                         {worker.connectedBoothsText || 'सम्बद्ध बूथ: #1, #2, #3'}
                                     </div>
+                                </div>
+                            </div>
+                        ) : worker.type === 'TRANSPORT_INCHARGE' ? (
+                            <div style={{ display: 'grid', gridTemplateColumns: '85px 12px 1fr', alignItems: 'flex-start', fontSize: '13px' }}>
+                                <span style={{ color: '#64748B', fontWeight: '800' }}>कार्यक्षेत्र</span>
+                                <span style={{ color: '#94A3B8', fontWeight: '800' }}>:</span>
+                                <div>
+                                    <span style={{ color: '#0F172A', fontWeight: '800' }}>
+                                        समस्त विधानसभा (वाहन व फ्लीट प्रबंधन)
+                                    </span>
                                 </div>
                             </div>
                         ) : (

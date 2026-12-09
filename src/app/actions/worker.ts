@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { auth } from '@/auth';
 import { validatePasswordStrength } from '@/lib/validation';
 import bcrypt from 'bcryptjs';
+import { WORKER_ROLE_TO_FEATURE_KEY } from '@/lib/features';
 
 const prisma = prismaClient as any;
 
@@ -501,6 +502,36 @@ export async function createWorker(data: {
     if (currentUser?.role === 'CANDIDATE' && currentUser?.assemblyId !== data.assemblyId) {
         throw new Error("You can only create workers for your own assigned assembly.");
     }
+
+    // 🛡️ Enforce Volunteer Limit & User Role Permissions for Candidate
+    if (['CANDIDATE', 'ELECTION_MANAGER'].includes(currentUser?.role)) {
+        const asm = await prisma.assembly.findUnique({
+            where: { id: data.assemblyId },
+            select: { volunteerLimit: true, enabledFeatures: true }
+        });
+        const limit = asm?.volunteerLimit !== undefined && asm?.volunteerLimit !== null ? asm.volunteerLimit : 100;
+        if (limit > 0) {
+            const currentWorkersCount = await prisma.worker.count({
+                where: { assemblyId: data.assemblyId, deletedAt: null }
+            });
+            if (currentWorkersCount >= limit) {
+                throw new Error(`आपकी कार्यकर्ता सीमा (${limit} कार्यकर्ता) पूरी हो चुकी है। अतिरिक्त कार्यकर्ता जोड़ने के लिए कृपया सुपर एडमिन से संपर्क करें।`);
+            }
+        }
+
+        // 🛡️ User Role Creation Permission Check
+        const roleFeatKey = WORKER_ROLE_TO_FEATURE_KEY[data.type];
+        if (roleFeatKey && asm?.enabledFeatures) {
+            try {
+                const parsed = JSON.parse(asm.enabledFeatures);
+                if (Array.isArray(parsed) && parsed.some((k: string) => k.startsWith('role_'))) {
+                    if (!parsed.includes(roleFeatKey)) {
+                        throw new Error(`आपके प्लान में इस पद के यूजर/कार्यकर्ता बनाने की अनुमति नहीं है। यह पद एक्टिवेट करवाने के लिए सुपर एडमिन से संपर्क करें।`);
+                    }
+                }
+            } catch {}
+        }
+    }
     // 1. Create User Account if password is provided
     let userId = null;
     const isElectionManager = data.type === 'ELECTION_MANAGER';
@@ -637,6 +668,30 @@ export async function updateWorker(workerId: number, data: {
         where: { id: workerId },
         include: { user: true }
     });
+
+    if (!worker) throw new Error("Worker not found");
+
+    const session = await auth();
+    const currentUser = session?.user as any;
+    if (data.type && data.type !== worker.type && ['CANDIDATE', 'ELECTION_MANAGER'].includes(currentUser?.role)) {
+        const asm = await prisma.assembly.findUnique({
+            where: { id: worker.assemblyId },
+            select: { enabledFeatures: true }
+        });
+        const roleFeatKey = WORKER_ROLE_TO_FEATURE_KEY[data.type];
+        if (roleFeatKey && asm?.enabledFeatures) {
+            try {
+                const parsed = JSON.parse(asm.enabledFeatures);
+                if (Array.isArray(parsed) && parsed.some((k: string) => k.startsWith('role_'))) {
+                    if (!parsed.includes(roleFeatKey)) {
+                        throw new Error(`आपके प्लान में इस पद में बदलने की अनुमति नहीं है।`);
+                    }
+                }
+            } catch (err: any) {
+                if (err.message?.includes('अनुमति नहीं है')) throw err;
+            }
+        }
+    }
 
     const idsJson = data.boothIds !== undefined
         ? (data.boothIds && data.boothIds.length > 0 ? JSON.stringify(data.boothIds) : null)

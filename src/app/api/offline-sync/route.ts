@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { prisma as db } from '@/lib/prisma';
 import { cookies } from 'next/headers';
+import { getParties } from '@/app/actions/admin';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -71,7 +72,7 @@ export async function GET(req: NextRequest) {
                             booth: { select: { number: true } }
                         }
                     }).catch(() => []),
-                    (db as any).party.findMany({ select: { id: true, name: true, color: true, logo: true } }).catch(() => []),
+                    getParties(assemblyId).catch(() => []),
                     (db as any).assembly.findUnique({
                         where: { id: assemblyId },
                         select: { id: true, number: true, name: true, nameHindi: true, district: true, totalVoters: true }

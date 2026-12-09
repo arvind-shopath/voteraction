@@ -1,0 +1,50 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# Testing
+/coverage
+
+# Next.js Build
+/.next/
+/out/
+/build
+/dist
+
+# Capacitor & Android
+android/app/build/
+android/build/
+android/.gradle/
+android/captures/
+.gradle/
+
+# Production & Deployment
+deploy.zip
+*.exe
+*.apk
+*.zip
+
+# Uploads & Media (Avoid committing raw uploaded PDFs & large dumps)
+public/uploads/
+jdk21_home/
+scripts/mohan_dump/
+*.sql
+*.sql.gz
+*.csv
+
+# Misc
+.DS_Store
+*.pem
+
+# Local env files
+.env*.local
+.env
+
+# Vercel & Editor
+.vercel
+.idea
+.vscode
+*.tsbuildinfo
+next-env.d.ts

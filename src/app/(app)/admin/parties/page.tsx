@@ -28,7 +28,7 @@ export default function PartiesPage() {
 
     async function fetchParties() {
         try {
-            const data = await getParties();
+            const data = await getParties('All');
             if (data && Array.isArray(data)) {
                 setParties(data);
                 try { localStorage.setItem('va_cached_parties', JSON.stringify(data)); } catch {}

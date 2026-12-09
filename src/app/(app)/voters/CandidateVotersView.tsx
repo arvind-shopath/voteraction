@@ -592,6 +592,7 @@ export default function CandidateVotersView() {
             // Always update local IndexedDB first for instant 0ms latency
             await updateLocalVoter(viewVoter.id, finalEditData);
             setViewVoter({ ...viewVoter, ...finalEditData });
+            setVoters(prev => prev.map(p => p.id === viewVoter.id ? { ...p, ...finalEditData } : p));
 
             // Try sending to server if online
             try {

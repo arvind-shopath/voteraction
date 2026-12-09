@@ -3,8 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { getAssemblies, getUsers, updateAssembly, updateCandidateFeatures } from '@/app/actions/admin';
-import { ArrowLeft, Save, Loader, ShieldCheck, Sliders, Lock, Sparkles } from 'lucide-react';
-import { APP_FEATURES, DEFAULT_ENABLED_FEATURES } from '@/lib/features';
+import { ArrowLeft, Save, Loader, ShieldCheck, Sliders, Lock, Sparkles, Users } from 'lucide-react';
+import { APP_FEATURES, DEFAULT_ENABLED_FEATURES, FEATURE_CATEGORIES, CAMPAIGN_PLANS } from '@/lib/features';
 
 export default function CandidateSettingsPage() {
     const params = useParams();
@@ -18,6 +18,9 @@ export default function CandidateSettingsPage() {
 
     // Feature Toggles State
     const [enabledFeatures, setEnabledFeatures] = useState<string[]>(DEFAULT_ENABLED_FEATURES);
+
+    // Volunteer Limit State
+    const [volunteerLimit, setVolunteerLimit] = useState<number | string>(100);
 
     // Security Settings
     const [proxyEnabled, setProxyEnabled] = useState(false);
@@ -58,6 +61,12 @@ export default function CandidateSettingsPage() {
             if (currentAssembly) {
                 setAssembly(currentAssembly);
 
+                // Volunteer Limit
+                const vLimit = currentAssembly.volunteerLimit !== undefined && currentAssembly.volunteerLimit !== null
+                    ? currentAssembly.volunteerLimit
+                    : 100;
+                setVolunteerLimit(vLimit);
+
                 // Enabled Features
                 const featuresStr = foundUser?.enabledFeatures || currentAssembly.enabledFeatures;
                 if (featuresStr) {
@@ -86,6 +95,7 @@ export default function CandidateSettingsPage() {
                     name: 'अनिर्धारित विधानसभा',
                     candidateName: foundUser.name
                 });
+                setVolunteerLimit(100);
             }
         } catch (err) {
             console.error('fetchData error:', err);
@@ -109,9 +119,15 @@ export default function CandidateSettingsPage() {
         setEnabledFeatures(DEFAULT_ENABLED_FEATURES);
     };
 
+    const handleApplyPlan = (planKey: 'BOOTH_SAARTHI' | 'VIJAY_SANKALP' | 'WAR_ROOM_PRO') => {
+        const plan = CAMPAIGN_PLANS[planKey];
+        if (!plan) return;
+        setEnabledFeatures([...plan.features]);
+        setVolunteerLimit(plan.volunteerLimit);
+    };
+
     const handleResetToBasic = () => {
-        // Basic core election features only
-        setEnabledFeatures(['dashboard', 'voter_management', 'booth_management', 'worker_management']);
+        handleApplyPlan('BOOTH_SAARTHI');
     };
 
     const handleSave = async () => {
@@ -119,9 +135,12 @@ export default function CandidateSettingsPage() {
         try {
             const featStr = JSON.stringify(enabledFeatures);
             const targetAssemblyId = assembly?.id;
+            const parsedLimit = Number(volunteerLimit) >= 0 ? Number(volunteerLimit) : 100;
+
             if (targetAssemblyId && targetAssemblyId > 0) {
                 await updateAssembly(targetAssemblyId, {
                     enabledFeatures: featStr,
+                    volunteerLimit: parsedLimit,
                     // Security
                     proxyEnabled,
                     proxyHost,
@@ -131,10 +150,10 @@ export default function CandidateSettingsPage() {
                 } as any);
             }
             if (candidateUser?.id) {
-                await updateCandidateFeatures(candidateUser.id, featStr);
+                await updateCandidateFeatures(candidateUser.id, featStr, parsedLimit);
             }
 
-            alert('✅ फीचर परमिशन व सेटिंग्स सफलतापूर्वक सुरक्षित हो गई!');
+            alert('✅ फीचर परमिशन, वालंटियर लिमिट व सेटिंग्स सुरक्षित हो गईं!');
             router.push('/admin/candidates');
         } catch (error: any) {
             alert('❌ Error saving settings: ' + (error?.message || error));
@@ -155,13 +174,11 @@ export default function CandidateSettingsPage() {
         );
     }
 
-    const categories = [
-        { id: 'core', title: '🏛️ मुख्य चुनाव प्रबंधन (Core Features)', subtitle: 'प्रत्याशी डैशबोर्ड, मतदाता सूची, बूथ व कार्यकर्ता' },
-        { id: 'campaign', title: '📢 अभियान, प्रचार व आयोग (Campaign & ECI)', subtitle: 'सोशल मीडिया, कैंपेन प्रोग्रेस, चुनाव आयोग अपडेट व खर्चे' },
-        { id: 'analytics', title: '🗳️ ईवीएम सिमुलेटर व वॉर रूम (EVM & War Room)', subtitle: 'ईवीएम सिमुलेटर, सुपर एडमिन ईवीएम व लाइव वॉर रूम' },
-        { id: 'fieldwork', title: '🗺️ फील्ड ऑपरेशंस व टास्क (Fieldwork & Tasks)', subtitle: 'मैप, परिवार क्लस्टर, जनसंपर्क, इवेंट्स, टास्क व जनशिकायतें' },
-        { id: 'communication', title: '📞 संवाद व कॉलिंग (Communication)', subtitle: 'सीधी फोन कॉलिंग व संवाद सुविधाएं' }
-    ];
+    const categories = Object.entries(FEATURE_CATEGORIES).map(([id, cat]) => ({
+        id,
+        title: `${cat.icon} ${cat.title}`,
+        subtitle: cat.description
+    }));
 
     return (
         <div style={{ paddingBottom: '60px', maxWidth: '1100px', margin: '0 auto' }}>
@@ -232,7 +249,82 @@ export default function CandidateSettingsPage() {
                 </div>
             </div>
 
-            {/* 🎛️ SECTION 1: FEATURE PERMISSION MATRIX */}
+            {/* 👥 SECTION: VOLUNTEER LIMIT CONTROL */}
+            <div style={{
+                background: 'rgba(255, 255, 255, 0.9)',
+                backdropFilter: 'blur(12px)',
+                padding: '24px 28px',
+                borderRadius: '20px',
+                border: '1.5px solid rgba(255, 255, 255, 0.95)',
+                marginBottom: '24px',
+                boxShadow: '0 4px 15px rgba(0,0,0,0.03)'
+            }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+                    <div style={{ maxWidth: '580px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: '#ECFDF5', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#059669', fontSize: '18px' }}>
+                                👥
+                            </div>
+                            <h2 style={{ fontSize: '17px', fontWeight: '900', color: '#0F172A', margin: 0 }}>
+                                वालंटियर व कार्यकर्ता अनुमति सीमा (Volunteer Limit)
+                            </h2>
+                        </div>
+                        <p style={{ color: '#64748B', fontSize: '13px', margin: '6px 0 0 0', lineHeight: '1.4' }}>
+                            तय करें कि यह प्रत्याशी अधिकतम कितने कार्यकर्ता (बूथ अध्यक्ष, पन्ना प्रमुख आदि) जोड़ सकते हैं। <strong style={{ color: '#0F172A' }}>0 दर्ज करने पर असीमित (Unlimited) कार्यकर्ता</strong> की अनुमति रहेगी।
+                        </p>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <input
+                                type="number"
+                                min="0"
+                                max="100000"
+                                value={volunteerLimit}
+                                onChange={(e) => setVolunteerLimit(e.target.value)}
+                                style={{
+                                    width: '130px',
+                                    padding: '10px 14px',
+                                    borderRadius: '12px',
+                                    border: '2px solid #3B82F6',
+                                    fontSize: '16px',
+                                    fontWeight: '900',
+                                    color: '#1E293B',
+                                    textAlign: 'center',
+                                    outline: 'none',
+                                    background: '#F0F9FF'
+                                }}
+                            />
+                            <span style={{ fontSize: '14px', fontWeight: '800', color: '#475569' }}>कार्यकर्ता</span>
+                        </div>
+
+                        {/* Quick Presets */}
+                        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                            {[50, 100, 250, 500, 1000, 0].map((preset) => (
+                                <button
+                                    key={preset}
+                                    type="button"
+                                    onClick={() => setVolunteerLimit(preset)}
+                                    style={{
+                                        padding: '4px 10px',
+                                        borderRadius: '8px',
+                                        fontSize: '11px',
+                                        fontWeight: '800',
+                                        border: Number(volunteerLimit) === preset ? '1.5px solid #2563EB' : '1px solid #CBD5E1',
+                                        background: Number(volunteerLimit) === preset ? '#EFF6FF' : '#FFFFFF',
+                                        color: Number(volunteerLimit) === preset ? '#1D4ED8' : '#64748B',
+                                        cursor: 'pointer'
+                                    }}
+                                >
+                                    {preset === 0 ? '♾️ असीमित' : preset}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* 🎛️ SECTION 2: FEATURE PERMISSION MATRIX */}
             <div style={{
                 background: 'rgba(255, 255, 255, 0.85)',
                 backdropFilter: 'blur(12px)',
@@ -255,41 +347,82 @@ export default function CandidateSettingsPage() {
                         </p>
                     </div>
 
-                    <div style={{ display: 'flex', gap: '8px' }}>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                         <button
                             type="button"
-                            onClick={handleEnableAll}
+                            onClick={() => handleApplyPlan('BOOTH_SAARTHI')}
+                            title="बेसिक प्लान: 6 बुनियादी फीचर्स, 10 कार्यकर्ता सीमा व केवल बूथ मैनेजर अनुमति"
                             style={{
-                                padding: '8px 16px',
+                                padding: '8px 14px',
                                 borderRadius: '10px',
-                                background: '#ECFDF5',
-                                border: '1px solid #A7F3D0',
-                                color: '#059669',
+                                background: '#EFF6FF',
+                                border: '1.5px solid #BFDBFE',
+                                color: '#1D4ED8',
                                 fontSize: '12px',
                                 fontWeight: '800',
                                 cursor: 'pointer',
                                 display: 'flex',
                                 alignItems: 'center',
-                                gap: '4px'
+                                gap: '5px'
                             }}
                         >
-                            ✓ सभी ऑन करें
+                            🔵 प्लान 1: बेसिक प्लान (10 कार्यकर्ता)
                         </button>
                         <button
                             type="button"
-                            onClick={handleResetToBasic}
+                            onClick={() => handleApplyPlan('VIJAY_SANKALP')}
+                            title="इलेक्शन प्लान: 14 फीचर्स, 100 कार्यकर्ता सीमा व बूथ, इलेक्शन, ट्रांसपोर्ट मैनेजर अनुमति"
                             style={{
-                                padding: '8px 16px',
+                                padding: '8px 14px',
                                 borderRadius: '10px',
-                                background: '#F8FAFC',
-                                border: '1px solid #E2E8F0',
-                                color: '#64748B',
+                                background: '#FEF2F2',
+                                border: '1.5px solid #FECACA',
+                                color: '#DC2626',
                                 fontSize: '12px',
+                                fontWeight: '800',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '5px'
+                            }}
+                        >
+                            ⭐ प्लान 2: इलेक्शन प्लान (100 कार्यकर्ता)
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => handleApplyPlan('WAR_ROOM_PRO')}
+                            title="इलेक्शन मैनेजमेंट प्रो: सभी 20 फीचर्स, असीमित कार्यकर्ता व सभी 7 यूजर रोल ऑन"
+                            style={{
+                                padding: '8px 14px',
+                                borderRadius: '10px',
+                                background: '#F5F3FF',
+                                border: '1.5px solid #DDD6FE',
+                                color: '#6D28D9',
+                                fontSize: '12px',
+                                fontWeight: '800',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '5px'
+                            }}
+                        >
+                            👑 प्लान 3: इलेक्शन मैनेजमेंट प्रो (Unlimited)
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleEnableAll}
+                            style={{
+                                padding: '8px 12px',
+                                borderRadius: '10px',
+                                background: '#ECFDF5',
+                                border: '1px solid #A7F3D0',
+                                color: '#059669',
+                                fontSize: '11.5px',
                                 fontWeight: '800',
                                 cursor: 'pointer'
                             }}
                         >
-                            केवल बेसिक ऑन
+                            ✓ सभी ऑन
                         </button>
                     </div>
                 </div>
@@ -303,10 +436,10 @@ export default function CandidateSettingsPage() {
                         return (
                             <div key={cat.id}>
                                 <div style={{ marginBottom: '12px', borderBottom: '1.5px solid #F1F5F9', paddingBottom: '8px' }}>
-                                    <h3 style={{ fontSize: '14px', fontWeight: '900', color: '#1E293B', margin: 0 }}>
+                                    <h3 style={{ fontSize: '14.5px', fontWeight: '900', color: '#1E293B', margin: 0 }}>
                                         {cat.title}
                                     </h3>
-                                    <p style={{ fontSize: '11px', color: '#64748B', margin: '2px 0 0 0' }}>
+                                    <p style={{ fontSize: '11.5px', color: '#64748B', margin: '2px 0 0 0' }}>
                                         {cat.subtitle}
                                     </p>
                                 </div>

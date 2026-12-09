@@ -1,6 +1,8 @@
 import type { NextAuthConfig } from "next-auth";
 
 export const authConfig = {
+    trustHost: true,
+    secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "voteraction-secret-local-key",
     providers: [], // Defined in auth.ts to avoid Edge issues
     pages: {
         signIn: "/login",

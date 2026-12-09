@@ -327,8 +327,18 @@ function ClayFilterCard({
 
 export default function VillageWardPage() {
     const { data: session }: any = useSession();
-    const { effectiveRole, simulationPersona } = useView();
+    const { effectiveRole, effectiveWorkerType, simulationPersona } = useView();
     const assemblyId = (simulationPersona as any)?.assemblyId || (session?.user as any)?.assemblyId || 13;
+
+    const activeRole = effectiveRole || (session?.user as any)?.role;
+    const activeWorkerType = effectiveWorkerType || (session?.user as any)?.workerType || (simulationPersona as any)?.workerType;
+    const isBoothManager = activeRole === 'WORKER' && activeWorkerType === 'BOOTH_MANAGER';
+    const currentBoothNumber = isBoothManager ? (
+        Number((simulationPersona as any)?.boothNumber || (session?.user as any)?.boothNumber || 1)
+    ) : null;
+    const coverageCacheKey = currentBoothNumber 
+        ? `va_jansampark_coverage_${assemblyId}_booth_${currentBoothNumber}`
+        : `va_jansampark_coverage_${assemblyId}`;
 
     const [villageCoverage, setVillageCoverage] = useState<any[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
@@ -371,7 +381,7 @@ export default function VillageWardPage() {
     // ⚡ Instant Cache Hydration (0ms load)
     useEffect(() => {
         try {
-            const cachedCov = localStorage.getItem(`va_jansampark_coverage_${assemblyId}`);
+            const cachedCov = localStorage.getItem(coverageCacheKey);
             if (cachedCov) {
                 const parsedCov = JSON.parse(cachedCov);
                 if (Array.isArray(parsedCov) && parsedCov.length > 0) {
@@ -380,7 +390,7 @@ export default function VillageWardPage() {
                 }
             }
         } catch {}
-    }, [assemblyId]);
+    }, [assemblyId, coverageCacheKey]);
 
     const loadData = async () => {
         try {
@@ -399,6 +409,9 @@ export default function VillageWardPage() {
                             const cached = localStorage.getItem(`va_booths_cache_${assemblyId}`) || localStorage.getItem('va_booths_cache');
                             if (cached) booths = JSON.parse(cached);
                         } catch {}
+                    }
+                    if (currentBoothNumber) {
+                        booths = booths.filter((b: any) => Number(b.number || b.boothNumber) === Number(currentBoothNumber));
                     }
                     const villageMap: Record<string, any> = {};
                     booths.forEach((b: any) => {
@@ -460,11 +473,11 @@ export default function VillageWardPage() {
                 return;
             }
 
-            const data = await getVillageCoverageData(assemblyId);
+            const data = await getVillageCoverageData(assemblyId, currentBoothNumber || undefined);
             if (data && Array.isArray(data)) {
                 setVillageCoverage(data);
                 try {
-                    localStorage.setItem(`va_jansampark_coverage_${assemblyId}`, JSON.stringify(data));
+                    localStorage.setItem(coverageCacheKey, JSON.stringify(data));
                 } catch {}
             }
         } catch (err) {
@@ -476,7 +489,7 @@ export default function VillageWardPage() {
 
     useEffect(() => {
         loadData();
-    }, [assemblyId]);
+    }, [assemblyId, currentBoothNumber]);
 
     // ⚡ Infinite Scroll Observer
     useEffect(() => {
@@ -636,8 +649,21 @@ export default function VillageWardPage() {
                         <MapPin size={isMobile ? 24 : 28} color="#2563EB" />
                     </div>
                     <div>
-                        <div style={{ fontSize: isMobile ? '11px' : '12px', fontWeight: '850', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
-                            कुल गांव / वार्ड
+                        <div style={{ fontSize: isMobile ? '11px' : '12px', fontWeight: '850', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <span>कुल गांव / वार्ड</span>
+                            {isBoothManager && currentBoothNumber && (
+                                <span style={{
+                                    background: 'linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%)',
+                                    color: '#78350F',
+                                    padding: '2px 8px',
+                                    borderRadius: '6px',
+                                    fontSize: '10.5px',
+                                    fontWeight: '900',
+                                    border: '1px solid #FCD34D'
+                                }}>
+                                    🎪 बूथ #{currentBoothNumber}
+                                </span>
+                            )}
                         </div>
                         <div style={{ fontSize: isMobile ? '26px' : '32px', fontWeight: '950', color: '#0F172A', lineHeight: 1.1, display: 'flex', alignItems: 'baseline', gap: '6px' }}>
                             <span>{filteredVillages.length}</span>

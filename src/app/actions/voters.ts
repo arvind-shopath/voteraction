@@ -715,13 +715,20 @@ export async function updateVoter(voterId: number, data: any) {
         casteCategory: data.casteCategory,
         surname: data.surname,
         mobile: data.mobile, // ALSO SAVED TO MASTER VOTER RECORD
-        isHead: data.isHead,
-        isPwD: data.isPwD,
-        isImportant: data.isImportant,
+        isHead: data.isHead !== undefined ? Boolean(data.isHead) : undefined,
+        isPwD: data.isPwD !== undefined ? Boolean(data.isPwD) : undefined,
+        isImportant: data.isImportant !== undefined ? Boolean(data.isImportant) : undefined,
+        isOutstation: data.isOutstation !== undefined ? Boolean(data.isOutstation) : undefined,
+        outstationCity: data.outstationCity !== undefined ? (data.outstationCity || null) : undefined,
+        isInfluencer: data.isInfluencer !== undefined ? Boolean(data.isInfluencer) : undefined,
+        influencerDesignation: data.influencerDesignation !== undefined ? (data.influencerDesignation || null) : undefined,
+        needsPickup: data.needsPickup !== undefined ? Boolean(data.needsPickup) : undefined,
         // SYNC POLL DAY DATA TO GLOBAL TABLE
-        isVoted: data.isVoted,
-        votedPartyId: data.votedPartyId ? parseInt(data.votedPartyId.toString()) : undefined,
-        votedSentiment: data.votedSentiment
+        isVoted: data.isVoted !== undefined ? Boolean(data.isVoted) : undefined,
+        votedPartyId: data.votedPartyId !== undefined ? (data.votedPartyId ? parseInt(data.votedPartyId.toString()) : null) : undefined,
+        votedSentiment: data.votedSentiment !== undefined ? (data.votedSentiment || null) : undefined,
+        supportStatus: data.supportStatus !== undefined ? data.supportStatus : undefined,
+        notes: data.notes !== undefined ? (data.notes || null) : undefined
     };
 
     const feedbackFields = {
@@ -776,9 +783,8 @@ export async function updateVoter(voterId: number, data: any) {
     }
 
     // 2. Update Shared Voter Table (Universal sync)
-    // CRITICAL: ECI Confirmation Flow
     if (Object.keys(cleanShared).length > 0) {
-        const userRole = (user as any).role;
+        const userRole = (user as any)?.role;
 
         // If Admin/Candidate, update directly
         if (['ADMIN', 'SUPERADMIN', 'CANDIDATE'].includes(userRole)) {
@@ -790,28 +796,58 @@ export async function updateVoter(voterId: number, data: any) {
                 }
             });
         } else {
-            // Worker: Create Request instead of direct update
-            let realWorkerId = (user as any).workerId;
-            if (!realWorkerId) {
-                const w = await prisma.worker.findUnique({ where: { userId: parseInt((user as any).id) } });
-                realWorkerId = w?.id;
-            }
+            // Worker / Demo / Ground role:
+            // Survey and operational tag fields MUST directly update the Voter table
+            // so workers/booths see immediate changes!
+            const operationalKeys = [
+                'isOutstation', 'outstationCity', 'isInfluencer', 'influencerDesignation',
+                'needsPickup', 'isPwD', 'isImportant', 'caste', 'subCaste', 'casteCategory',
+                'surname', 'mobile', 'supportStatus', 'notes', 'isVoted', 'votedPartyId', 'votedSentiment', 'isHead'
+            ];
+            const directUpdateData: any = {};
+            const requestData: any = {};
 
-            if (realWorkerId) {
-                const assemblyId = (user as any).assemblyId;
-                if (assemblyId) {
-                    await (prisma as any).voterEditRequest.create({
-                        data: {
-                            voterId,
-                            workerId: realWorkerId,
-                            assemblyId,
-                            changes: JSON.stringify(cleanShared),
-                            status: 'PENDING'
-                        }
-                    });
+            for (const [key, val] of Object.entries(cleanShared)) {
+                if (operationalKeys.includes(key)) {
+                    directUpdateData[key] = val;
+                } else {
+                    requestData[key] = val;
                 }
             }
-            // We do NOT update the Voter table here.
+
+            if (Object.keys(directUpdateData).length > 0) {
+                await prisma.voter.update({
+                    where: { id: voterId },
+                    data: {
+                        ...directUpdateData,
+                        updatedByName: updatedByName || 'कार्यकर्ता'
+                    }
+                });
+            }
+
+            // Only core ECI legal fields (name, epic, age, relativeName, etc.) create pending edit requests for workers
+            if (Object.keys(requestData).length > 0) {
+                let realWorkerId = (user as any).workerId;
+                if (!realWorkerId) {
+                    const w = await prisma.worker.findUnique({ where: { userId: parseInt((user as any).id) } });
+                    realWorkerId = w?.id;
+                }
+
+                if (realWorkerId) {
+                    const assemblyId = (user as any).assemblyId;
+                    if (assemblyId) {
+                        await (prisma as any).voterEditRequest.create({
+                            data: {
+                                voterId,
+                                workerId: realWorkerId,
+                                assemblyId,
+                                changes: JSON.stringify(requestData),
+                                status: 'PENDING'
+                            }
+                        });
+                    }
+                }
+            }
         }
     }
 

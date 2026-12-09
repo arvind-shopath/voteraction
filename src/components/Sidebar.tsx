@@ -176,8 +176,8 @@ const Sidebar = ({ candidateName, candidateImageUrl, partyLogoUrl, partyThemeCol
                 ...(can('worker_management') ? [{ section: secCandTeam, name: lang === 'hi' ? 'टीम' : 'Team', path: '/workers', icon: Users }] : []),
                 ...(can('tasks') ? [{ section: secCandTeam, name: lang === 'hi' ? 'कार्य' : 'Tasks', path: '/tasks', icon: ListTodo }] : []),
 
-                // 4. प्रचार व सोशल मीडिया (Campaign & Social Media)
-                ...(can('social_sena') ? [{ section: secCandMedia, name: lang === 'hi' ? 'सोशल मीडिया' : 'Social Media Hub', path: '/social/approvals', icon: Share2 }] : []),
+                // 4. प्रचार व सामग्री (Campaign & Media)
+                ...(can('posters_reels') ? [{ section: secCandMedia, name: lang === 'hi' ? 'पोस्टर व रील' : 'Posters & Reels', path: '/social/posters-reels', icon: Megaphone }] : []),
                 ...(can('campaign_progress') ? [{ section: secCandMedia, name: lang === 'hi' ? 'कैंपेन प्रोग्रेस' : 'Campaign Progress', path: '/campaign-progress', icon: TrendingUp }] : []),
 
                 // 5. सर्वे, ईवीएम व मतदान दिवस (Surveys, EVM & Poll Day)

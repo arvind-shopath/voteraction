@@ -37,7 +37,7 @@ export async function getAssemblies(forceFresh = false) {
                     select: { id: true, status: true, progress: true, totalVoters: true }
                 },
                 campaigns: {
-                    select: { id: true, name: true, party: true, accessToSocialSena: true, allowMasterMobileAccess: true }
+                    select: { id: true, name: true, accessToSocialSena: true, allowMasterMobileAccess: true }
                 },
                 users: {
                     select: {
@@ -235,7 +235,8 @@ export async function updateAssembly(idRaw: any, data: {
     importantCastes?: string,
     facebookUrl?: string,
     instagramUrl?: string,
-    twitterUrl?: string
+    twitterUrl?: string,
+    volunteerLimit?: number
 }) {
     const id = parseInt(idRaw.toString());
     try {
@@ -243,6 +244,7 @@ export async function updateAssembly(idRaw: any, data: {
 
         const updateData: any = {};
         if (displayName) updateData.name = displayName;
+        if (data.volunteerLimit !== undefined) updateData.volunteerLimit = Number(data.volunteerLimit) || 0;
         if (data.number !== undefined) {
             const num = parseInt(String(data.number));
             if (!isNaN(num)) {
@@ -923,7 +925,7 @@ export async function createCampaign(data: { name: string, assemblyId: number, c
     return campaign;
 }
 
-export async function updateCandidateFeatures(candidateUserId: number, enabledFeatures: string) {
+export async function updateCandidateFeatures(candidateUserId: number, enabledFeatures: string, volunteerLimit?: number) {
     const session = await auth();
     const currentUser = session?.user as any;
 
@@ -937,16 +939,28 @@ export async function updateCandidateFeatures(candidateUserId: number, enabledFe
     });
 
     if (updatedUser.assemblyId) {
+        const asmUpdate: any = { enabledFeatures };
+        if (volunteerLimit !== undefined) {
+            asmUpdate.volunteerLimit = Number(volunteerLimit) || 0;
+        }
         await prisma.assembly.update({
             where: { id: updatedUser.assemblyId },
-            data: { enabledFeatures }
+            data: asmUpdate
         }).catch(() => {});
+
+        if (updatedUser.campaignId) {
+            await prisma.campaign.update({
+                where: { id: updatedUser.campaignId },
+                data: asmUpdate
+            }).catch(() => {});
+        }
     }
 
     revalidatePath('/admin/candidates');
     revalidatePath('/dashboard');
     revalidatePath('/evm');
     revalidatePath('/surveys');
+    revalidatePath('/workers');
     return { success: true };
 }
 
@@ -1204,26 +1218,61 @@ export async function getGlobalIssues() {
     });
 }
 
-export async function getParties(state?: string) {
+export async function getParties(stateOrAssemblyId?: string | number) {
+    let targetState: string | undefined = undefined;
+
+    if (stateOrAssemblyId !== undefined && stateOrAssemblyId !== null) {
+        if (typeof stateOrAssemblyId === 'number' || /^\d+$/.test(String(stateOrAssemblyId).trim())) {
+            try {
+                const asm = await prisma.assembly.findUnique({
+                    where: { id: Number(stateOrAssemblyId) },
+                    select: { state: true }
+                });
+                if (asm?.state) {
+                    targetState = asm.state;
+                }
+            } catch (e) {
+                console.error('Error resolving assembly state for parties:', e);
+            }
+        } else if (typeof stateOrAssemblyId === 'string' && stateOrAssemblyId.trim()) {
+            targetState = stateOrAssemblyId.trim();
+        }
+    }
+
+    // Auto-resolve from session if not specified
+    if (!targetState) {
+        try {
+            const session = await auth();
+            const sessionAssemblyId = (session?.user as any)?.assemblyId;
+            if (sessionAssemblyId) {
+                const asm = await prisma.assembly.findUnique({
+                    where: { id: Number(sessionAssemblyId) },
+                    select: { state: true }
+                });
+                if (asm?.state) {
+                    targetState = asm.state;
+                }
+            }
+        } catch (e) {}
+    }
+
     let where: any = {};
-    if (state && state !== 'All') {
-        const sLower = state.toLowerCase().trim();
+    if (targetState && targetState !== 'All' && targetState !== 'ALL') {
+        const sLower = targetState.toLowerCase().trim();
         const orConditions: any[] = [
             { state: 'National' },
             { state: 'NATIONAL' },
-            { state: state }
+            { state: 'All' },
+            { state: targetState }
         ];
 
         if (sLower.includes('bihar') || sLower.includes('बिहार')) {
             orConditions.push({ state: 'BIHAR' }, { state: 'Bihar' });
-        }
-        if (sLower.includes('uttar pradesh') || sLower.includes('उत्तर प्रदेश')) {
+        } else if (sLower.includes('uttar pradesh') || sLower.includes('उत्तर प्रदेश') || sLower === 'up') {
             orConditions.push({ state: 'UTTAR PRADESH' }, { state: 'Uttar Pradesh' });
-        }
-        if (sLower.includes('madhya pradesh') || sLower.includes('मध्य प्रदेश')) {
+        } else if (sLower.includes('madhya pradesh') || sLower.includes('मध्य प्रदेश') || sLower === 'mp') {
             orConditions.push({ state: 'MADHYA PRADESH' }, { state: 'Madhya Pradesh' });
-        }
-        if (sLower.includes('rajasthan') || sLower.includes('राजस्थान')) {
+        } else if (sLower.includes('rajasthan') || sLower.includes('राजस्थान')) {
             orConditions.push({ state: 'RAJASTHAN' }, { state: 'Rajasthan' });
         }
 
