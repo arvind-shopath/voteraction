@@ -271,6 +271,10 @@ const Header = ({ candidateName, candidateImageUrl, realUserName, realUserImage,
                                 'va_tasks_cache',
                                 'va_households_cache',
                                 'va_worker_tasks_cache',
+                                'va_cached_session',
+                                'va_cached_assemblies',
+                                'va_offline_voter_count',
+                                'va_last_offline_sync',
                                 'effectiveRole',
                                 'effectiveWorkerType'
                             ];
@@ -281,11 +285,12 @@ const Header = ({ candidateName, candidateImageUrl, realUserName, realUserImage,
                             if (typeof window !== 'undefined' && 'caches' in window) {
                                 const keys = await caches.keys();
                                 for (const k of keys) {
-                                    if (k.includes('dynamic')) await caches.delete(k);
+                                    if (k.includes('dynamic') || k.includes('voteraction')) await caches.delete(k);
                                 }
                             }
                         } catch (e) {}
-                        signOut({ callbackUrl: '/' });
+                        await signOut({ redirect: false });
+                        window.location.href = '/login';
                     }}
                     style={{
                         background: '#F1F5F9',
